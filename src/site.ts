@@ -9,6 +9,6 @@ export function linkWhatsapp(mensagem = `Olá! Vim pelo site ${NOME_SITE}.`): st
 	return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
 }
 
-// Caminho base do site: '/' em desenvolvimento e '/torrez/' no GitHub Pages.
+// Caminho base do site: '/' (domínio próprio torrez.com.br).
 export const BASE = import.meta.env.BASE_URL;
 export const caminho = (rota: string) => `${BASE.replace(/\/$/, '')}/${rota.replace(/^\//, '')}`;

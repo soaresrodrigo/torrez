@@ -1,0 +1,239 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Menu from '../../components/Menu.astro';
+import CardPrestador from '../../components/guia/CardPrestador.astro';
+import { CATEGORIAS } from '../../data/categorias.ts';
+import { prestadoresVisiveis } from '../../data/prestadores.ts';
+import { NOME_SITE, linkWhatsapp } from '../../site.ts';
+
+const lista = prestadoresVisiveis(import.meta.env.DEV);
+// Categorias com card, as mais cheias primeiro (empate: ordem da lista, reforma antes).
+const usadas = CATEGORIAS.map((c) => ({ ...c, total: lista.filter((p) => p.categorias.includes(c.id)).length }))
+	.filter((c) => c.total > 0)
+	.sort((a, b) => b.total - a.total);
+// Só as principais ficam à vista; o resto abre em "Mais categorias".
+const VISIVEIS = 7;
+const principais = usadas.slice(0, VISIVEIS);
+const outras = usadas.slice(VISIVEIS);
+const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do ${NOME_SITE}.`);
+---
+
+<Layout
+	title={`Guia de prestadores | ${NOME_SITE}`}
+	description="Profissionais de reforma e serviços para apartamento em Salvador e região: pintura, gesso, elétrica, piso e mais. Contato direto pelo WhatsApp."
+>
+	<Menu />
+	<main id="conteudo" class="bg-slate-50">
+		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
+			<div class="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 md:pt-14">
+				<h1 class="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores</h1>
+				<p class="mt-3 max-w-2xl text-slate-600">
+					Profissionais de reforma e serviços para apartamento. Veja o que cada um faz e fale direto pelo WhatsApp.
+				</p>
+
+				<form id="busca" role="search" class="mt-6 space-y-4" onsubmit="return false">
+					<label class="relative block">
+						<span class="sr-only">Buscar prestador ou serviço</span>
+						<svg
+							class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							aria-hidden="true"
+						>
+							<circle cx="11" cy="11" r="7"></circle>
+							<path d="m20 20-3.5-3.5"></path>
+						</svg>
+						<input
+							type="search"
+							name="q"
+							autocomplete="off"
+							placeholder="Buscar: pintor, sanca, bolo, personal..."
+							class="min-h-12 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-200"
+						/>
+					</label>
+					<fieldset>
+						<legend class="sr-only">Categoria</legend>
+						<div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+							<label class="chip">
+								<input type="radio" name="cat" value="" checked class="sr-only" />
+								<span>Todas <span class="opacity-60">{lista.length}</span></span>
+							</label>
+							{principais.map((c) => (
+									<label class="chip">
+										<input type="radio" name="cat" value={c.id} class="sr-only" />
+										<span>
+											{c.nome} <span class="opacity-60">{c.total}</span>
+										</span>
+									</label>
+								))}
+							{
+								outras.length > 0 && (
+									<span id="mais-categorias" hidden class="contents">
+										{outras.map((c) => (
+									<label class="chip">
+										<input type="radio" name="cat" value={c.id} class="sr-only" />
+										<span>
+											{c.nome} <span class="opacity-60">{c.total}</span>
+										</span>
+									</label>
+								))}
+									</span>
+								)
+							}
+							{
+								outras.length > 0 && (
+									<button
+										type="button"
+										id="botao-mais"
+										aria-expanded="false"
+										aria-controls="mais-categorias"
+										class="chip !border-dashed !text-teal-800"
+										data-mais={`+ ${outras.length} categorias`}
+									>
+										+ {outras.length} categorias
+									</button>
+								)
+							}
+						</div>
+					</fieldset>
+				</form>
+			</div>
+		</section>
+
+		<section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+			<p id="contagem" class="mb-4 text-sm text-slate-500" aria-live="polite">{lista.length} prestadores</p>
+			<ul id="cards" class="grid grid-flow-dense gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+				{lista.map((p) => <CardPrestador p={p} />)}
+			</ul>
+
+			<div id="vazio" hidden class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+				<p class="font-semibold text-slate-900">Ninguém encontrado com essa busca.</p>
+				<p class="mt-1 text-sm text-slate-600">Tente outra palavra ou outra categoria. Ou me conte o que você procura:</p>
+				<a
+					href={linkWhatsapp(`Olá! Procuro um prestador no ${NOME_SITE} e não achei.`)}
+					target="_blank"
+					rel="noopener"
+					class="aperta mt-4 inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-700"
+				>
+					Falar no WhatsApp
+				</a>
+			</div>
+
+			<aside class="mt-10 flex flex-col gap-4 rounded-2xl border border-teal-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<p class="font-semibold text-slate-900">Você presta serviço?</p>
+					<p class="mt-1 text-sm text-slate-600">Entre na vitrine de graça: nome, fotos do seu trabalho e o seu WhatsApp.</p>
+				</div>
+				<a
+					href={convite}
+					target="_blank"
+					rel="noopener"
+					class="aperta inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800"
+				>
+					Quero aparecer aqui
+				</a>
+			</aside>
+
+			<p class="mt-8 text-xs leading-5 text-slate-500">
+				O {NOME_SITE} publica o contato informado pelo próprio prestador, com a autorização dele. A contratação é direta com o
+				prestador: não indicamos nem garantimos serviços. Para pedir a remoção de um cadastro, fale pelo WhatsApp do rodapé.
+			</p>
+		</section>
+	</main>
+</Layout>
+
+<style>
+	.chip {
+		display: inline-flex;
+		flex-shrink: 0;
+		white-space: nowrap;
+		min-height: 2.75rem;
+		cursor: pointer;
+		align-items: center;
+		border-radius: 9999px;
+		border: 1px solid var(--color-slate-300);
+		background: white;
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--color-slate-700);
+		transition: background-color 120ms, border-color 120ms;
+	}
+	.chip:hover {
+		border-color: var(--color-teal-500);
+	}
+	.chip:has(input:checked) {
+		border-color: var(--color-teal-700);
+		background: var(--color-teal-700);
+		color: white;
+	}
+	.chip:has(input:focus-visible) {
+		outline: 2px solid var(--color-teal-600);
+		outline-offset: 2px;
+	}
+</style>
+
+<script>
+	import { combina } from '../../lib/guia/filtrar.ts';
+
+	const form = document.querySelector<HTMLFormElement>('#busca')!;
+	const campo = form.elements.namedItem('q') as HTMLInputElement;
+	const cards = [...document.querySelectorAll<HTMLElement>('[data-prestador]')];
+	const contagem = document.querySelector<HTMLElement>('#contagem')!;
+	const vazio = document.querySelector<HTMLElement>('#vazio')!;
+	const itens = cards.map((el) => ({
+		el,
+		categorias: (el.dataset.categorias ?? '').split(' '),
+		indice: el.dataset.indice ?? '',
+	}));
+
+	function categoriaAtual(): string {
+		return (form.querySelector<HTMLInputElement>('input[name="cat"]:checked')?.value ?? '').trim();
+	}
+
+	function aplicar(gravar = true) {
+		const q = campo.value;
+		const cat = categoriaAtual();
+		let n = 0;
+		for (const i of itens) {
+			const ok = combina(i, q, cat);
+			i.el.hidden = !ok;
+			if (ok) n++;
+		}
+		vazio.hidden = n > 0;
+		contagem.textContent = n === 1 ? '1 prestador' : `${n} prestadores`;
+		if (gravar) {
+			const url = new URL(location.href);
+			q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
+			cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
+			history.replaceState(null, '', url);
+		}
+	}
+
+	// Estado vindo do link (ex.: ?cat=pintura&q=textura).
+	const params = new URLSearchParams(location.search);
+	campo.value = params.get('q') ?? '';
+	const cat = params.get('cat');
+	const radio = cat && form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(cat)}"]`);
+	if (radio) radio.checked = true;
+
+	// "Mais categorias": abre e fecha o resto dos filtros.
+	const mais = document.querySelector<HTMLElement>('#mais-categorias');
+	const botaoMais = document.querySelector<HTMLButtonElement>('#botao-mais');
+	function abrirMais(aberto: boolean) {
+		if (!mais || !botaoMais) return;
+		mais.hidden = !aberto;
+		botaoMais.setAttribute('aria-expanded', String(aberto));
+		botaoMais.textContent = aberto ? 'Menos categorias' : (botaoMais.dataset.mais ?? '');
+	}
+	botaoMais?.addEventListener('click', () => abrirMais(mais?.hidden ?? false));
+	// Categoria escondida escolhida pelo link: já abre a lista.
+	if (radio && mais?.contains(radio)) abrirMais(true);
+	aplicar(false);
+
+	form.addEventListener('input', () => aplicar());
+	form.addEventListener('change', () => aplicar());
+</script>
