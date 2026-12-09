@@ -10,7 +10,7 @@ export function linkWhatsapp(mensagem = `Olá! Vim pelo site ${NOME_SITE}.`): st
 }
 
 // Código da conta no GoatCounter (https://<codigo>.goatcounter.com). Vazio desliga a medição.
-export const GOATCOUNTER = 'torrez';
+export const GOATCOUNTER = 'torrezbr';
 
 // Caminho base do site: '/' (domínio próprio torrez.com.br).
 export const BASE = import.meta.env.BASE_URL;
