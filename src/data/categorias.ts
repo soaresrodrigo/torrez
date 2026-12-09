@@ -13,7 +13,7 @@ export const CATEGORIAS = [
 	{ id: 'hidraulica', nome: 'Hidráulica', sinonimos: ['encanador', 'vazamento', 'torneira', 'cano'] },
 	{ id: 'marcenaria', nome: 'Marcenaria', sinonimos: ['marceneiro', 'moveis planejados', 'armario'] },
 	{ id: 'montagem', nome: 'Montagem de móveis', sinonimos: ['montador', 'moveis', 'guarda-roupa'] },
-	{ id: 'ar-condicionado', nome: 'Ar-condicionado', sinonimos: ['climatizacao', 'split', 'instalacao de ar'] },
+	{ id: 'ar-condicionado', nome: 'Ar-condicionado', sinonimos: ['instalador', 'instalador de ar', 'instalacao de ar', 'ar condicionado', 'split', 'climatizacao', 'manutencao', 'refrigeracao'] },
 	{ id: 'limpeza', nome: 'Limpeza', sinonimos: ['diarista', 'faxina', 'limpeza pos-obra'] },
 	{ id: 'festas', nome: 'Festas', sinonimos: ['decoracao', 'baloes', 'aniversario', 'buffet'] },
 	{ id: 'confeitaria', nome: 'Confeitaria', sinonimos: ['bolo', 'doces', 'docinhos', 'confeiteira'] },

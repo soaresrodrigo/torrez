@@ -9,13 +9,21 @@ const fotoTopo = 'https://images.unsplash.com/photo-1757524503555-b62633f47670?a
 const icones = {
 	calculadora:
 		'<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
-	juros:
-		'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+	sobras:
+		'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
 	prestadores:
 		'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 
 const ferramentas = [
+	{
+		icone: icones.prestadores,
+		titulo: 'Guia de prestadores',
+		texto: 'Profissionais de reforma e serviços para apartamento, com o que cada um faz e contato direto.',
+		itens: ['Busca por serviço e categoria', 'Contato direto pelo WhatsApp'],
+		href: caminho('guia-prestadores'),
+		acao: 'Ver prestadores',
+	},
 	{
 		icone: icones.calculadora,
 		titulo: 'Calculadora de reforma',
@@ -25,19 +33,11 @@ const ferramentas = [
 		acao: 'Abrir a calculadora',
 	},
 	{
-		icone: icones.juros,
-		titulo: 'Simulador de juros de obra',
-		texto: 'Entenda por que a parcela sobe durante a obra e quanto ela deve chegar até a entrega das chaves.',
-		itens: ['Curva mês a mês até 100% da obra', 'Explicação em linguagem simples'],
+		icone: icones.sobras,
+		titulo: 'Sobras de obra e coisas de casa',
+		texto: 'Sobrou material ou quer se desfazer de algo? Anuncie para vender, trocar ou doar, e veja o que está disponível antes de comprar.',
+		itens: ['Cimento, piso, tinta, louças e móveis', 'Contato direto pelo WhatsApp'],
 		emBreve: true,
-	},
-	{
-		icone: icones.prestadores,
-		titulo: 'Guia de prestadores',
-		texto: 'Profissionais de reforma e serviços para apartamento, com o que cada um faz e contato direto.',
-		itens: ['Busca por serviço e categoria', 'Contato direto pelo WhatsApp'],
-		href: caminho('guia-prestadores'),
-		acao: 'Ver prestadores',
 	},
 ];
 
@@ -49,8 +49,8 @@ const passos = [
 ---
 
 <Layout
-	title={`${NOME_SITE} | Ferramentas para reforma de apartamento`}
-	description="Calculadora grátis de reforma de apartamento: quantidades de material e faixa de preço de mão de obra em Salvador e região."
+	title={`${NOME_SITE} | Prestadores e ferramentas para quem mora em condomínio`}
+	description="Encontre prestadores de serviço para o seu apartamento e use a calculadora grátis de reforma: material e faixa de preço de mão de obra em Salvador e região."
 >
 	<Menu />
 	<main id="conteudo">
@@ -62,16 +62,41 @@ const passos = [
 						Grátis · sem cadastro
 					</p>
 					<h1 class="anima-entrar mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl" style="--atraso: 80ms">
-						Quanto vai custar a reforma do seu apartamento?
+						Encontre quem faz o serviço no seu apartamento
 					</h1>
 					<p class="anima-entrar mt-5 text-lg text-slate-600" style="--atraso: 160ms">
-						Marque os cômodos e os serviços na planta e veja na hora quanto material comprar e uma faixa de preço de mão de
-						obra em Salvador e região.
+						Pintor, eletricista, instalador de ar-condicionado, gesseiro, piso e mais. Veja quem presta serviço na região e
+						chame direto no WhatsApp.
 					</p>
-					<div class="anima-entrar mt-8 flex flex-wrap gap-3" style="--atraso: 240ms">
+					<form
+						action={caminho('guia-prestadores')}
+						method="get"
+						role="search"
+						class="anima-entrar mt-7 flex max-w-xl flex-col gap-3 sm:flex-row"
+						style="--atraso: 220ms"
+					>
+						<label class="relative block flex-1">
+							<span class="sr-only">Buscar prestador</span>
+							<svg class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+							<input
+								type="search"
+								name="q"
+								placeholder="Buscar: pintor, eletricista, ar-condicionado, gesso..."
+								autocomplete="off"
+								class="w-full rounded-xl border border-teal-200 bg-white py-3 pl-12 pr-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-teal-500 focus:outline-2 focus:outline-offset-2 focus:outline-teal-600"
+							/>
+						</label>
+						<button
+							type="submit"
+							class="aperta rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-md"
+						>
+							Buscar prestador
+						</button>
+					</form>
+					<div class="anima-entrar mt-5 flex flex-wrap items-center gap-3" style="--atraso: 280ms">
 						<a
 							href={caminho('simulador-reforma')}
-							class="aperta rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-md"
+							class="aperta rounded-xl border border-teal-200 px-5 py-2.5 text-sm font-semibold text-teal-800 transition hover:-translate-y-0.5 hover:bg-teal-50"
 						>
 							Calcular minha reforma
 						</a>
@@ -79,7 +104,7 @@ const passos = [
 							href={linkWhatsapp()}
 							target="_blank"
 							rel="noopener"
-							class="aperta rounded-xl border border-teal-200 px-6 py-3 text-sm font-semibold text-teal-800 transition hover:-translate-y-0.5 hover:bg-teal-50"
+							class="aperta rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:text-teal-800"
 						>
 							Tirar uma dúvida no WhatsApp
 						</a>
@@ -98,10 +123,10 @@ const passos = [
 						style="--atraso: 200ms"
 					/>
 					<a
-						href={caminho('simulador-reforma')}
-						class="aperta absolute bottom-5 left-5 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-teal-800 shadow-lg transition hover:bg-white"
+						href={caminho('guia-prestadores')}
+						class="aperta absolute bottom-5 left-5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-teal-800 shadow-lg transition hover:bg-teal-50"
 					>
-						Calculadora grátis →
+						Ver prestadores →
 					</a>
 				</div>
 			</div>
