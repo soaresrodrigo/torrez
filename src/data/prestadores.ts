@@ -15,6 +15,7 @@ const dados = [
 		categorias: ['sites'],
 		descricao: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
 		whatsapp: '5571987784959',
+		foto: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&h=900&q=75',
 		tags: ['fez este site'],
 		status: 'ativo',
 		consentimento_em: '2026-12-09',

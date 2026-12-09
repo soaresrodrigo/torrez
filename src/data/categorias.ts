@@ -24,7 +24,7 @@ export const CATEGORIAS = [
 	{ id: 'aulas', nome: 'Aulas', sinonimos: ['reforco escolar', 'professor', 'ingles', 'musica'] },
 	{ id: 'fotografia', nome: 'Fotografia', sinonimos: ['fotografo', 'ensaio', 'video'] },
 	{ id: 'costura', nome: 'Costura', sinonimos: ['costureira', 'ajustes', 'cortina', 'bainha'] },
-	{ id: 'sites', nome: 'Sites e sistemas', sinonimos: ['site', 'desenvolvedor', 'programador', 'landing page'] },
+	{ id: 'sites', nome: 'Desenvolvedor web', sinonimos: ['site', 'sites', 'sistema', 'sistemas', 'desenvolvedor', 'programador', 'landing page', 'loja virtual', 'aplicativo'] },
 ] as const;
 
 export type Categoria = (typeof CATEGORIAS)[number]['id'];

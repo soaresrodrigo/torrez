@@ -132,6 +132,8 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Olá, ${pr
 					></path>
 				</svg>
 			</a>
+			<!-- Dica visual do botão (o leitor de tela já usa o aria-label do link) -->
+			<span class="dica" aria-hidden="true">Chamar no WhatsApp</span>
 		</div>
 	</div>
 
@@ -217,6 +219,46 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Olá, ${pr
 	@media (prefers-reduced-motion: no-preference) {
 		.card:hover .contorno {
 			transform: translate(0.9rem, -0.9rem);
+		}
+	}
+	/* Dica do botão do WhatsApp: pílula escura sólida (sem transparência), à esquerda do botão. */
+	.dica {
+		position: absolute;
+		bottom: 1.25rem;
+		right: 5.1rem;
+		padding: 0.4rem 0.8rem;
+		border-radius: 9999px;
+		background: var(--color-slate-900);
+		color: white;
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.1rem;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transform: translateX(0.4rem);
+	}
+	/* Setinha apontando para o botão */
+	.dica::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 100%;
+		width: 0.55rem;
+		height: 0.55rem;
+		margin-left: -0.3rem;
+		background: var(--color-slate-900);
+		transform: translateY(-50%) rotate(45deg);
+		border-radius: 0.1rem;
+	}
+	[data-whatsapp]:hover ~ .dica,
+	[data-whatsapp]:focus-visible ~ .dica {
+		opacity: 1;
+		transform: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.dica {
+			transition: opacity 0.15s ease, transform 0.15s ease;
 		}
 	}
 	.recorte {
