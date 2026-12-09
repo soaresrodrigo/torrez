@@ -256,7 +256,8 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 </style>
 
 <script>
-	import { combina } from '../../lib/guia/filtrar.ts';
+	import { combina, normalizar } from '../../lib/guia/filtrar.ts';
+	import { contar } from '../../lib/medir.ts';
 
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
 	const campo = form.elements.namedItem('q') as HTMLInputElement;
@@ -392,6 +393,20 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	});
 	form.addEventListener('change', () => aplicar());
 
+	// Medição: o que as pessoas buscam (termo normalizado, depois de 1,5 s parado) e quais categorias clicam.
+	let espera: ReturnType<typeof setTimeout> | undefined;
+	campo.addEventListener('input', () => {
+		clearTimeout(espera);
+		espera = setTimeout(() => {
+			const termo = normalizar(campo.value).trim().slice(0, 40);
+			if (termo.length >= 3) contar(`busca/${termo}`, `Busca: ${termo}`);
+		}, 1500);
+	});
+	form.addEventListener('change', (e) => {
+		const r = e.target as HTMLInputElement;
+		if (r.name === 'cat' && r.value) contar(`categoria/${r.value}`, `Categoria: ${r.value}`);
+	});
+
 	// Modal de cuidados: no 1º clique no WhatsApp de um prestador, mostra os cuidados antes de abrir.
 	// Depois de "Entendi", não aparece mais neste navegador (guardado no localStorage, se disponível).
 	const cuidados = document.querySelector<HTMLDialogElement>('#cuidados')!;
@@ -405,17 +420,24 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		}
 	};
 	function abrirCuidados(href?: string) {
+		if (!href) seguir.dataset.slug = '';
 		seguir.hidden = !href;
 		if (href) seguir.href = href;
 		cuidados.showModal();
 	}
 	document.addEventListener('click', (e) => {
 		const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-whatsapp]');
-		if (!link || jaViu()) return;
+		if (!link) return;
+		if (jaViu()) {
+			contar(`whatsapp/${link.dataset.whatsapp}`, `WhatsApp: ${link.dataset.whatsapp}`);
+			return;
+		}
 		e.preventDefault();
+		seguir.dataset.slug = link.dataset.whatsapp ?? '';
 		abrirCuidados(link.href);
 	});
 	seguir.addEventListener('click', () => {
+		if (seguir.dataset.slug) contar(`whatsapp/${seguir.dataset.slug}`, `WhatsApp: ${seguir.dataset.slug}`);
 		try {
 			localStorage.setItem(CHAVE, '1');
 		} catch {

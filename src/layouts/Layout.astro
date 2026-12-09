@@ -1,7 +1,10 @@
 ---
 import '../styles/global.css';
 import Rodape from '../components/Rodape.astro';
-import { NOME_SITE, caminho } from '../site.ts';
+import { GOATCOUNTER, NOME_SITE, caminho } from '../site.ts';
+
+// Conta visitas só no site publicado (sem cookies; ver /privacidade).
+const medir = import.meta.env.PROD && GOATCOUNTER;
 
 interface Props {
 	title?: string;
@@ -31,6 +34,7 @@ const {
 		<meta property="og:locale" content="pt_BR" />
 		<!-- Marca que o JS está ativo: só então elementos [data-revelar] começam escondidos. -->
 		<script is:inline>document.documentElement.classList.add('js');</script>
+		{medir && <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>}
 	</head>
 	<body class={bodyClass}>
 		<slot />
