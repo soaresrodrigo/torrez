@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
 import { linkWhatsapp, NOME_SITE, WHATSAPP_VISIVEL } from '../site.ts';
 
-const atualizada = '16 de novembro de 2026';
+const atualizada = '9 de dezembro de 2026';
 ---
 
 <Layout title={`Privacidade | ${NOME_SITE}`} description={`Como a ${NOME_SITE} trata os seus dados.`}>
@@ -40,8 +40,24 @@ const atualizada = '16 de novembro de 2026';
 			<section>
 				<h2 class="text-lg font-semibold text-slate-900">Cookies e medição</h2>
 				<p class="mt-2">
-					O site não usa cookies de propaganda nem de rastreamento. O serviço de hospedagem pode registrar dados técnicos de
+					O site não usa cookies, nem de propaganda nem de rastreamento. O serviço de hospedagem pode registrar dados técnicos de
 					acesso (como endereço IP e navegador) por segurança e funcionamento, como qualquer site.
+				</p>
+				<p class="mt-2">
+					Para saber se o site está sendo útil, uso o <a href="https://www.goatcounter.com" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">GoatCounter</a>,
+					um contador de visitas que não usa cookies e não identifica quem visita. Ele registra só números gerais: quais
+					páginas foram abertas, de que site a pessoa veio, tipo de aparelho e país, quais termos foram buscados na vitrine de
+					prestadores, quais categorias foram escolhidas e quantas vezes o WhatsApp de cada prestador foi aberto. Não guardo
+					endereço IP nem consigo saber quem você é a partir desses números.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="text-lg font-semibold text-slate-900">Vitrine de prestadores</h2>
+				<p class="mt-2">
+					Nome, telefone, fotos e descrição de cada prestador são publicados com a autorização dele, dada por escrito, e
+					servem só para divulgar o serviço. O prestador pode pedir para corrigir ou remover o cadastro a qualquer momento,
+					pelo WhatsApp abaixo. O {NOME_SITE} não verifica prestadores e não intermedia contratações.
 				</p>
 			</section>
 
