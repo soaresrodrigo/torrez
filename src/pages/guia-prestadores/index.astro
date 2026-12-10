@@ -30,7 +30,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	<main id="conteudo" class="bg-slate-50">
 		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
 			<div class="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 md:pt-14">
-				<h1 class="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores</h1>
+				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores</h1>
 				{
 					import.meta.env.DEV && (
 						<p id="modo-dev" class="mt-2 inline-flex flex-wrap gap-x-3 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white">
@@ -39,12 +39,12 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 						</p>
 					)
 				}
-				<p class="mt-3 text-slate-600">
+				<p class="anima-entrar mt-3 text-slate-600" style="--atraso: 80ms">
 					Profissionais de reforma e serviços para apartamento. Veja o que cada um faz e fale direto pelo WhatsApp.
 				</p>
 
 				<form id="busca" role="search" class="mt-6 space-y-4" onsubmit="return false">
-					<label class="relative block">
+					<label class="anima-entrar relative block" style="--atraso: 160ms">
 						<span class="sr-only">Buscar prestador ou serviço</span>
 						<svg
 							class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400"
@@ -75,7 +75,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 						</button>
 					</label>
-					<fieldset>
+					<fieldset class="anima-entrar min-w-0" style="--atraso: 240ms">
 						<legend class="sr-only">Categoria</legend>
 						<div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
 							<label class="chip">
@@ -137,7 +137,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				{substituidos.map((p) => <CardPrestador p={p} substituido />)}
 			</ul>
 
-			<div id="vazio" hidden class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+			<div id="vazio" hidden class="anima-entrar rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
 				<p class="font-semibold text-slate-900">Ninguém encontrado com essa busca.</p>
 				<p class="mt-1 text-sm text-slate-600">Tente outra palavra ou outra categoria. Ou me conte o que você procura:</p>
 				<div class="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -159,7 +159,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				</div>
 			</div>
 
-			<aside class="mt-10 flex flex-col gap-4 rounded-2xl border border-teal-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+			<aside data-revelar class="mt-10 flex flex-col gap-4 rounded-2xl border border-teal-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<p class="font-semibold text-slate-900">Você presta serviço?</p>
 					<p class="mt-1 text-sm text-slate-600">Entre na vitrine de graça: nome, fotos do seu trabalho e o seu WhatsApp.</p>
@@ -255,6 +255,8 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 
 <style>
 	.chip {
+		/* relative: o input escondido (sr-only, absoluto) fica preso ao chip; sem isso ele "vaza" da faixa rolável e alarga a página no celular */
+		position: relative;
 		display: inline-flex;
 		flex-shrink: 0;
 		white-space: nowrap;
@@ -288,6 +290,38 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	:global(dialog) {
 		overscroll-behavior: contain;
 	}
+	/* ---- Animações da vitrine (somem com "reduzir movimento", ver global.css) ---- */
+	/* Cards entram de baixo, um depois do outro; o script põe .entra e --atraso. */
+	:global(.js) #cards > :global([data-prestador]) {
+		opacity: 0;
+	}
+	#cards > :global([data-prestador].entra) {
+		animation: entrar 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		animation-delay: var(--atraso, 0ms);
+	}
+	/* O botão do WhatsApp "estala" logo depois do card chegar. */
+	#cards > :global([data-prestador].entra [data-whatsapp]) {
+		animation: estalar 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		animation-delay: calc(var(--atraso, 0ms) + 250ms);
+	}
+	/* Card sobe um pouco ao passar o mouse. */
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		#cards :global(.caixa) {
+			transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease;
+		}
+		#cards > :global([data-prestador]:hover .caixa) {
+			transform: translateY(-4px);
+		}
+	}
+	/* Chip escolhido dá um pulinho; contagem também, quando muda. */
+	.chip:has(input:checked) {
+		animation: pulso 0.35s ease-out;
+	}
+	#contagem.mudou {
+		animation: pulso 0.35s ease-out;
+		display: inline-block;
+	}
+
 	/* Balão "ler mais" vira gaveta no celular */
 	@media (max-width: 639px) {
 		:global(dialog.sobre) {
@@ -407,6 +441,35 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	}
 	new ResizeObserver(() => ajustarColunas()).observe(grade);
 
+	// Animação de entrada dos cards: na carga, quando chegam na tela ao rolar, e de novo a cada busca/filtro.
+	const vistos = new IntersectionObserver(
+		(entradas) => {
+			let n = 0;
+			for (const e of entradas) {
+				if (!e.isIntersecting) continue;
+				const el = e.target as HTMLElement;
+				el.style.setProperty('--atraso', `${Math.min(n++, 8) * 70}ms`);
+				el.classList.add('entra');
+				vistos.unobserve(el);
+			}
+		},
+		{ rootMargin: '0px 0px -40px 0px' },
+	);
+	let visiveisAntes = '';
+	function animarCards() {
+		// Só reanima quando a lista visível muda (digitar letra por letra não fica piscando).
+		const agora = itens.map((i) => (i.el.hidden ? 0 : 1)).join('');
+		if (agora === visiveisAntes) return;
+		visiveisAntes = agora;
+		for (const i of itens) {
+			i.el.classList.remove('entra');
+			vistos.unobserve(i.el);
+		}
+		void grade.offsetWidth; // reinicia a animação
+		for (const i of itens) if (!i.el.hidden) vistos.observe(i.el);
+	}
+	let contagemAnterior = '';
+
 	function aplicar(gravar = true) {
 		const q = campo.value;
 		const cat = categoriaAtual();
@@ -418,12 +481,20 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		}
 		vazio.hidden = n > 0;
 		ajustarColunas();
+		animarCards();
 		botaoLimpar.hidden = q.length === 0;
 		// O número de cada categoria mostra quantos prestadores ela tem para a busca atual (sem busca, o total).
 		for (const c of contasVivas) {
 			c.textContent = String(itens.filter((i) => combina(i, q, c.dataset.conta ?? '')).length);
 		}
-		contagem.textContent = n === 1 ? '1 prestador' : `${n} prestadores`;
+		const texto = n === 1 ? '1 prestador' : `${n} prestadores`;
+		if (contagemAnterior && texto !== contagemAnterior) {
+			contagem.classList.remove('mudou');
+			void contagem.offsetWidth;
+			contagem.classList.add('mudou');
+		}
+		contagemAnterior = texto;
+		contagem.textContent = texto;
 		if (gravar) {
 			const url = new URL(location.href);
 			q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
