@@ -10,6 +10,25 @@ import { exemplos } from './prestadores-exemplo.ts';
 
 const dados = [
 	{
+		// Wesley respondeu "MANDA BALA" ao pedido de autorização no WhatsApp em 10/12/2026.
+		// Texto e foto enviados por ele em 10/12/2026 (foto gerada com IA, escolhida por ele).
+		slug: 'ibw-tecnologia',
+		nome: 'IBW Tecnologia',
+		pessoa: 'Wesley',
+		categorias: ['informatica'],
+		descricao: 'Assistência técnica e loja de informática: conserto de notebook e PC, placa-mãe, upgrade de SSD e memória, e notebooks com garantia.',
+		bairro: 'Lauro de Freitas e região metropolitana de Salvador',
+		whatsapp: '5571987465932',
+		foto: 'prestadores/ibw-tecnologia.jpg',
+		fotoOriginal: 'prestadores/ibw-tecnologia-original.jpg',
+		descricaoLonga:
+			'Somos uma assistência técnica e loja de informática especializada em computadores e notebooks em Lauro de Freitas – BA. Realizamos venda de notebooks novos e seminovos revisados com garantia, além de consultoria de compra, manutenção, diagnóstico e reparo avançado de placa-mãe, placa de vídeo e carcaça. Também oferecemos upgrades de SSD e memória RAM, formatação e recuperação de arquivos. Cada máquina passa por análise técnica rigorosa em bancada e testes de estabilidade antes da entrega. Contamos com laboratório completo para garantir soluções seguras e eficientes.\n\n📍 Atendimento em Lauro de Freitas e região metropolitana de Salvador.\n📞 Solicite seu orçamento ou cotação.',
+		tags: ['ibw', 'loja de informatica', 'notebook novo', 'consultoria de compra', 'carcaca'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
 		slug: 'rodrigo-soares',
 		nome: 'Rodrigo Soares',
 		categorias: ['sites'],

@@ -26,6 +26,7 @@ export const CATEGORIAS = [
 	{ id: 'aulas', nome: 'Aulas', sinonimos: ['reforco escolar', 'professor', 'ingles', 'musica'] },
 	{ id: 'fotografia', nome: 'Fotografia', sinonimos: ['fotografo', 'ensaio', 'video'] },
 	{ id: 'costura', nome: 'Costura', sinonimos: ['costureira', 'ajustes', 'cortina', 'bainha'] },
+	{ id: 'informatica', nome: 'Informática', sinonimos: ['notebook', 'computador', 'pc', 'assistencia tecnica', 'conserto de notebook', 'manutencao de computador', 'formatacao', 'ssd', 'memoria ram', 'upgrade', 'placa mae', 'placa de video', 'recuperacao de arquivos', 'notebook seminovo'] },
 	{ id: 'sites', nome: 'Desenvolvedor', sinonimos: ['site', 'sites', 'sistema', 'sistemas', 'desenvolvedor', 'programador', 'landing page', 'loja virtual', 'aplicativo'] },
 ] as const;
 
