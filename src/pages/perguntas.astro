@@ -1,0 +1,151 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import { linkWhatsapp, NOME_SITE, caminho } from '../site.ts';
+
+// Perguntas frequentes só sobre o próprio site (decisão de 09/12/2026, nota "18 FAQ" no Obsidian).
+// Nada de construtora, banco, financiamento ou condomínio específico.
+// `resposta` aceita HTML simples (links); o texto é nosso, não vem de usuário.
+const atualizada = '10 de dezembro de 2026';
+const link = (href: string, texto: string, externo = false) =>
+	`<a href="${href}" class="font-medium text-teal-700 underline underline-offset-4"${externo ? ' target="_blank" rel="noopener"' : ''}>${texto}</a>`;
+
+const grupos: { titulo: string; perguntas: { pergunta: string; resposta: string }[] }[] = [
+	{
+		titulo: 'Sobre o site',
+		perguntas: [
+			{
+				pergunta: `O que é o ${NOME_SITE}?`,
+				resposta: `Um site gratuito para quem mora em Salvador e Lauro de Freitas, em casa ou apartamento: um ${link(caminho('guia-prestadores/'), 'guia com contatos de prestadores de serviço')}, de pedreiro e eletricista a comida e festas, e uma ${link(caminho('simulador-reforma/'), 'calculadora de reforma')} para saber quanto material comprar. Não é uma empresa de reforma e não vende serviço.`,
+			},
+			{
+				pergunta: 'Quem faz o site?',
+				resposta: `Eu, Rodrigo, desenvolvedor de sites e sistemas. Mantenho o ${NOME_SITE} sozinho. O site não é ligado a nenhuma construtora, banco, administradora ou condomínio.`,
+			},
+			{
+				pergunta: 'É grátis? Preciso de cadastro?',
+				resposta: 'Usar a calculadora e ver o guia é grátis e não pede cadastro nem login.',
+			},
+			{
+				pergunta: 'Quais dados o site coleta?',
+				resposta: `O que você marca na calculadora fica só no seu navegador e no link que você compartilha. O site conta visitas sem cookies e sem identificar quem visita. Se você me chamar no WhatsApp, uso seu número só para responder. Detalhes na ${link(caminho('privacidade/'), 'página de privacidade')}.`,
+			},
+		],
+	},
+	{
+		titulo: 'Calculadora de reforma',
+		perguntas: [
+			{
+				pergunta: 'O resultado da calculadora é um orçamento?',
+				resposta: 'Não. É uma estimativa: a quantidade de material (com uma margem para perdas) e uma faixa de preço de mão de obra para Salvador e região, com a data da atualização. Peça sempre orçamento por escrito a quem vai fazer o serviço.',
+			},
+			{
+				pergunta: 'De onde vêm os preços?',
+				resposta: 'De uma busca na internet, atualizada à mão e com data. O preço muda de prestador para prestador, de material e de época. Use como ponto de partida para comparar, não como preço fechado.',
+			},
+			{
+				pergunta: 'Serve para casa ou só para apartamento?',
+				resposta: 'Serve para apartamento e para casa de um andar. A planta começa com um modelo de 2 quartos e cerca de 40 m², mas dá para mudar medidas, altura do teto e adicionar, remover ou mover cômodos até ficar parecida com a sua. Casas de mais de um andar ainda não são calculadas. Confira as medidas no local antes de comprar material.',
+			},
+			{
+				pergunta: 'O que a calculadora não faz?',
+				resposta: 'Não soma o preço do material (mostra só a quantidade), não calcula estrutura nem projeto de elétrica ou hidráulica, e não substitui a visita de um profissional.',
+			},
+			{
+				pergunta: 'Como compartilho o resultado?',
+				resposta: 'Pelo botão de compartilhar. O link guarda suas escolhas e mostra o mesmo resultado para quem abrir, sem criar conta.',
+			},
+		],
+	},
+	{
+		titulo: 'Guia de prestadores',
+		perguntas: [
+			{
+				pergunta: `O ${NOME_SITE} indica ou recomenda os prestadores?`,
+				resposta: 'Não. O guia publica o contato de quem autorizou aparecer. Não avalio, não garanto a qualidade do serviço e não participo da contratação, que é direta entre você e o prestador.',
+			},
+			{
+				pergunta: 'Por que não tem avaliações nem depoimentos?',
+				resposta: 'Para não fazer papel de intermediário nem publicar opinião de terceiros. As fotos de serviço são do próprio prestador, com autorização dele.',
+			},
+			{
+				pergunta: 'Prestador paga para aparecer?',
+				resposta: 'O card no guia, com o contato no WhatsApp, é gratuito. O prestador pode contratar uma página própria mais completa, com fotos e lista de serviços. Isso é divulgação paga pelo prestador, não recomendação do site.',
+			},
+			{
+				pergunta: 'Como contrato um prestador com mais segurança?',
+				resposta: 'Algumas dicas gerais: peça orçamento por escrito e de mais de uma pessoa; combine escopo, prazo e valor por escrito; prefira pagar por etapa concluída e não pague tudo adiantado; guarde fotos, mensagens e comprovantes.',
+			},
+			{
+				pergunta: 'Tive um problema com um prestador do guia. O que faço?',
+				resposta: `A contratação é entre você e ele, então comece pela conversa e pelos registros que guardou. Para disputa de valor ou serviço, procure o Procon ou um advogado. Eu não intermedeio a disputa, mas ${link(linkWhatsapp(`Olá! Quero relatar um problema com um prestador do ${NOME_SITE}.`), 'você pode me avisar', true)}.`,
+			},
+		],
+	},
+	{
+		titulo: 'Para prestadores',
+		perguntas: [
+			{
+				pergunta: 'Presto serviço. Como entro no guia?',
+				resposta: `${link(linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do ${NOME_SITE}.`), 'Me chame no WhatsApp', true)}. Só publico o contato com a sua autorização por escrito (vale mensagem). Você pode pedir para corrigir ou sair a qualquer momento.`,
+			},
+			{
+				pergunta: 'Meu nome, foto ou telefone estão no guia e eu não autorizei. O que faço?',
+				resposta: `${link(linkWhatsapp(`Olá! Quero pedir a remoção de um cadastro da vitrine do ${NOME_SITE}. Nome do prestador: `), 'Me avise pelo WhatsApp', true)} que eu removo. Pela LGPD, você pode pedir para saber, corrigir ou apagar seus dados.`,
+			},
+		],
+	},
+];
+
+// Dados estruturados de FAQ (texto puro, sem HTML).
+const semHtml = (t: string) => t.replace(/<[^>]+>/g, '');
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: grupos.flatMap((g) =>
+		g.perguntas.map((p) => ({
+			'@type': 'Question',
+			name: p.pergunta,
+			acceptedAnswer: { '@type': 'Answer', text: semHtml(p.resposta) },
+		})),
+	),
+};
+---
+
+<Layout
+	title={`Perguntas frequentes | ${NOME_SITE}`}
+	description={`Como funcionam o guia de prestadores e a calculadora de reforma do ${NOME_SITE}, o que o site coleta e como contratar com mais segurança.`}
+>
+	<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	<Menu />
+	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-12">
+		<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900">Perguntas frequentes</h1>
+		<p class="anima-entrar mt-2 text-sm text-slate-500" style="--atraso: 60ms">Atualizadas em {atualizada}.</p>
+
+		<div class="anima-entrar mt-8 space-y-10" style="--atraso: 120ms">
+			{
+				grupos.map((g) => (
+					<section>
+						<h2 class="text-lg font-semibold text-slate-900">{g.titulo}</h2>
+						<div class="mt-3 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+							{g.perguntas.map((p) => (
+								<details class="group px-5 py-4">
+									<summary class="flex cursor-pointer list-none items-start justify-between gap-4 font-medium text-teal-700 [&::-webkit-details-marker]:hidden">
+										<span>{p.pergunta}</span>
+										<span class="mt-0.5 shrink-0 text-teal-700 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+									</summary>
+									<p class="mt-3 leading-7 text-slate-700" set:html={p.resposta} />
+								</details>
+							))}
+						</div>
+					</section>
+				))
+			}
+		</div>
+
+		<p class="mt-10 text-sm text-slate-600">
+			Não achou sua dúvida?
+			<a href={linkWhatsapp('Olá! Tenho uma dúvida sobre o site.')} class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">Fale comigo no WhatsApp</a>.
+		</p>
+	</main>
+</Layout>

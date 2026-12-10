@@ -26,7 +26,7 @@ const ferramentas = [
 	{
 		icone: icones.prestadores,
 		titulo: 'Guia de prestadores',
-		texto: 'Profissionais de reforma e serviços para apartamento, com o que cada um faz e contato direto.',
+		texto: 'Profissionais de reforma e serviços para casa e apartamento, com o que cada um faz e contato direto.',
 		itens: ['Busca por serviço e categoria', 'Contato direto pelo WhatsApp'],
 		href: caminho('guia-prestadores'),
 		acao: 'Ver prestadores',
@@ -49,15 +49,15 @@ const ferramentas = [
 ];
 
 const passos = [
-	{ titulo: 'Marque na planta', texto: 'Toque nos cômodos e escolha os serviços, ou use um pacote pronto para o apartamento todo.' },
-	{ titulo: 'Ajuste ao seu apê', texto: 'Mude medidas, adicione ou remova cômodos e arraste para deixar a planta igual à sua.' },
+	{ titulo: 'Marque na planta', texto: 'Toque nos cômodos e escolha os serviços, ou use um pacote pronto para o imóvel todo.' },
+	{ titulo: 'Ajuste à sua planta', texto: 'Mude medidas, adicione ou remova cômodos e arraste para deixar a planta igual à sua.' },
 	{ titulo: 'Compartilhe', texto: 'O resultado vai num link: mande para quem vai fazer o orçamento e compare.' },
 ];
 ---
 
 <Layout
 	title={`${NOME_SITE} | Prestadores e ferramentas para quem mora em condomínio`}
-	description="Encontre prestadores de serviço para o seu apartamento e use a calculadora grátis de reforma: material e faixa de preço de mão de obra em Salvador e região."
+	description="Encontre prestadores de serviço para sua casa ou apartamento e use a calculadora grátis de reforma: material e faixa de preço de mão de obra em Salvador e região."
 >
 	<Menu />
 	<main id="conteudo">
@@ -69,7 +69,7 @@ const passos = [
 						Grátis · sem cadastro
 					</p>
 					<h1 class="anima-entrar mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl" style="--atraso: 80ms">
-						Encontre quem faz o serviço no seu apartamento
+						Encontre quem faz o serviço na sua casa ou apartamento
 					</h1>
 					<p class="anima-entrar mt-5 text-lg text-slate-600" style="--atraso: 160ms">
 						Pintor, eletricista, instalador de ar-condicionado, gesseiro, piso e mais. Veja quem presta serviço na região e
@@ -145,7 +145,7 @@ const passos = [
 			<div class="mx-auto max-w-6xl px-6">
 				<div class="max-w-2xl" data-revelar>
 					<h2 class="text-3xl font-bold tracking-tight text-slate-900">Ferramentas para quem mora em condomínio</h2>
-					<p class="mt-3 text-slate-600">Feitas para apartamento: começam pela reforma e vão crescendo.</p>
+					<p class="mt-3 text-slate-600">Feitas para casa e apartamento: começam pela reforma e vão crescendo.</p>
 				</div>
 				<div class="mt-10 grid gap-5 md:grid-cols-3" data-revelar-filhos>
 					{
