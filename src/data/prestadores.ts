@@ -10,6 +10,21 @@ import { exemplos } from './prestadores-exemplo.ts';
 
 const dados = [
 	{
+		// Maicon autorizou por escrito no WhatsApp em 10/12/2026. Nº 7 da lista da nota 15 (10x no grupo).
+		// Instagram: não colocar (pedido do Rodrigo). Telefone da lista da nota 15: confirmar.
+		slug: 'maicon-matos-gesso',
+		nome: 'Maicon Matos Gesso',
+		pessoa: 'Maicon Matos',
+		categorias: ['gesso'],
+		descricao: 'Gesso liso, sancas, barrados e rebaixamento decorado.',
+		whatsapp: '5571991286779',
+		foto: 'prestadores/maicon-matos-gesso.jpg',
+		tags: ['gesseiro', 'sanca', 'barrado', 'rebaixamento', 'gesso liso', 'forro'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
 		// Tribo Gelada: mesma empresa, dois cards a pedido dela (contatos e faturamento separados).
 		// Autorizou por escrito no WhatsApp em 10/12/2026 ("Sim, autorizo!"). Instagram @tribogelada: só no perfil completo.
 		slug: 'tribo-gelada-delivery',
