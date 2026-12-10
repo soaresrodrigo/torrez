@@ -10,21 +10,23 @@ export const CATEGORIAS = [
 	{ id: 'marmoraria', nome: 'Marmoraria', sinonimos: ['marmore', 'granito', 'bancada', 'pia'] },
 	{ id: 'fechadura', nome: 'Fechaduras', sinonimos: ['chaveiro', 'fechadura digital'] },
 	{ id: 'arquitetura', nome: 'Arquitetura', sinonimos: ['arquiteto', 'projeto', 'interiores'] },
+	{ id: 'vistoria', nome: 'Vistoria', sinonimos: ['vistoria de imovel novo', 'vistoria de entrega', 'entrega das chaves', 'recebimento do imovel', 'laudo', 'relatorio tecnico'] },
+	{ id: 'engenharia', nome: 'Engenharia', sinonimos: ['engenheiro', 'engenheira', 'engenharia civil', 'acompanhamento de obra', 'acompanhamento de reforma', 'fiscalizacao', 'art'] },
 	{ id: 'hidraulica', nome: 'Hidráulica', sinonimos: ['encanador', 'vazamento', 'torneira', 'cano'] },
 	{ id: 'marcenaria', nome: 'Marcenaria', sinonimos: ['marceneiro', 'moveis planejados', 'armario'] },
 	{ id: 'montagem', nome: 'Montagem de móveis', sinonimos: ['montador', 'moveis', 'guarda-roupa'] },
 	{ id: 'ar-condicionado', nome: 'Ar-condicionado', sinonimos: ['instalador', 'instalador de ar', 'instalacao de ar', 'ar condicionado', 'split', 'climatizacao', 'manutencao', 'refrigeracao'] },
 	{ id: 'limpeza', nome: 'Limpeza', sinonimos: ['diarista', 'faxina', 'limpeza pos-obra'] },
 	{ id: 'festas', nome: 'Festas', sinonimos: ['decoracao', 'baloes', 'aniversario', 'buffet'] },
-	{ id: 'confeitaria', nome: 'Confeitaria', sinonimos: ['bolo', 'doces', 'docinhos', 'confeiteira'] },
-	{ id: 'comida', nome: 'Comida caseira', sinonimos: ['marmita', 'quentinha', 'salgados', 'congelados'] },
+	// Comida e doces numa categoria só, para não poluir a vitrine de serviços. Futuro: tela própria de vendas de produtos.
+	{ id: 'comida', nome: 'Comida', sinonimos: ['comida caseira', 'marmita', 'quentinha', 'salgados', 'congelados', 'lanche', 'confeitaria', 'confeiteira', 'bolo', 'doces', 'docinhos', 'brigadeiro', 'sobremesa', 'encomenda'] },
 	{ id: 'personal', nome: 'Personal trainer', sinonimos: ['treino', 'academia', 'musculacao', 'funcional'] },
 	{ id: 'beleza', nome: 'Beleza', sinonimos: ['manicure', 'cabelo', 'maquiagem', 'sobrancelha'] },
 	{ id: 'pets', nome: 'Pets', sinonimos: ['cachorro', 'banho e tosa', 'passeador', 'gato'] },
 	{ id: 'aulas', nome: 'Aulas', sinonimos: ['reforco escolar', 'professor', 'ingles', 'musica'] },
 	{ id: 'fotografia', nome: 'Fotografia', sinonimos: ['fotografo', 'ensaio', 'video'] },
 	{ id: 'costura', nome: 'Costura', sinonimos: ['costureira', 'ajustes', 'cortina', 'bainha'] },
-	{ id: 'sites', nome: 'Desenvolvedor web', sinonimos: ['site', 'sites', 'sistema', 'sistemas', 'desenvolvedor', 'programador', 'landing page', 'loja virtual', 'aplicativo'] },
+	{ id: 'sites', nome: 'Desenvolvedor', sinonimos: ['site', 'sites', 'sistema', 'sistemas', 'desenvolvedor', 'programador', 'landing page', 'loja virtual', 'aplicativo'] },
 ] as const;
 
 export type Categoria = (typeof CATEGORIAS)[number]['id'];

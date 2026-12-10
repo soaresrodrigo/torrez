@@ -71,7 +71,7 @@ export const exemplos: unknown[] = [
 		plano: 'pagina',
 	},
 	ex(1, 'ana-baloes', 'Ana Paula Balões & Festas', ['festas'], 'Decoração de aniversário, chá de bebê e mesa posta. Arco de balões desconstruído.', 'balloons', { bairro: 'Piatã e Itapuã' }),
-	ex(2, 'doces-da-cris', 'Doces da Cris', ['confeitaria'], 'Bolos decorados, docinhos finos e bolo de pote por encomenda.', 'cake', { plano: 'pagina', instagram: '@docesdacris', fotos: ['cake', 'cake2', 'party'].map((t) => foto(t)) }),
+	ex(2, 'doces-da-cris', 'Doces da Cris', ['comida'], 'Bolos decorados, docinhos finos e bolo de pote por encomenda.', 'cake', { plano: 'pagina', instagram: '@docesdacris', fotos: ['cake', 'cake2', 'party'].map((t) => foto(t)) }),
 	ex(3, 'leo-personal', 'Léo Santana Personal', ['personal'], 'Treino funcional e musculação no seu condomínio ou na academia do prédio.', 'trainer', { plano: 'pagina', instagram: '@leopersonal', fotos: ['trainer', 'gym', 'food2'].map((t) => foto(t)) }),
 	ex(4, 'joao-pintor', 'João Pinturas', ['pintura'], 'Pintura de apartamento, textura, grafiato e massa corrida.', 'paint'),
 	ex(5, 'gesso-arte', 'Gesso Arte Salvador', ['gesso'], 'Rebaixamento, sanca aberta e fechada, cortineiro e drywall.', 'living'),

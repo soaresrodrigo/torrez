@@ -13,8 +13,10 @@ import { NOME_SITE, caminho } from '../../site.ts';
 
 interface Props {
 	p: Prestador;
+	/** Só dev: card real escondido atrás de um exemplo de mesmo slug. */
+	substituido?: boolean;
 }
-const { p } = Astro.props;
+const { p, substituido = false } = Astro.props;
 
 const pago = p.plano === 'pagina';
 const rascunho = p.status === 'pendente';
@@ -22,23 +24,31 @@ const url = (f: string) => (/^https?:/.test(f) ? f : caminho(f));
 // Página completa com várias fotos ganha carrossel; o resto mostra uma foto só.
 const galeria = (pago && p.fotos?.length ? p.fotos : p.foto ? [p.foto] : []).map(url);
 const slider = galeria.length > 1;
-const primeiroNome = p.nome.split(' ')[0];
+// Saudação: nome de quem atende (campo `pessoa`) ou, sem ele, o primeiro nome do card.
+const primeiroNome = (p.pessoa ?? p.nome).split(' ')[0];
+const usaNomeDoServico = !p.pessoa && p.nome.split(' ').length > 3;
 const iniciais = p.nome
 	.split(/[\s·]+/)
-	.filter((s) => /^\p{L}/u.test(s))
+	.filter((s) => /^\p{L}/u.test(s) && s.length > 2) // pula "de", "e", "da"...
 	.slice(0, 2)
 	.map((s) => s[0].toUpperCase())
 	.join('');
 
 const sinonimos = CATEGORIAS.filter((c) => p.categorias.includes(c.id)).flatMap((c) => [c.nome, ...c.sinonimos]);
-const indice = normalizar([p.nome, p.descricao, p.bairro ?? '', ...sinonimos, ...p.tags].join(' '));
-const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Olá, ${primeiroNome}! Vi o seu serviço no ${NOME_SITE}.`)}`;
+// O texto completo (descricaoLonga) também entra na busca, mesmo só aparecendo no balão "ler mais".
+const indice = normalizar([p.nome, p.descricao, (p.descricaoLonga ?? '').replaceAll('*', ''), p.bairro ?? '', ...sinonimos, ...p.tags].join(' '));
+const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(usaNomeDoServico ? `Olá! Vi o seu serviço no ${NOME_SITE}.` : `Olá, ${primeiroNome}! Vi o seu serviço no ${NOME_SITE}.`)}`;
 ---
 
 <li
 	data-prestador
 	data-categorias={p.categorias.join(' ')}
 	data-indice={indice}
+	data-exemplo={p.status === 'exemplo' ? '' : undefined}
+	data-substituido={substituido ? '' : undefined}
+	data-texto-completo={p.descricaoLonga ?? p.descricao}
+	data-tem-longo={p.descricaoLonga ? '' : undefined}
+	hidden={substituido}
 	class:list={['card group', pago && 'perfil-completo sm:col-span-2']}
 >
 	<div
@@ -125,7 +135,7 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Olá, ${pr
 				target="_blank"
 				rel="noopener"
 				data-whatsapp={p.slug}
-				aria-label={`Chamar ${primeiroNome} no WhatsApp`}
+				aria-label={`Chamar ${usaNomeDoServico ? p.nome : primeiroNome} no WhatsApp`}
 				class="aperta absolute bottom-1.5 right-1.5 grid size-[3.75rem] place-items-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-600 motion-safe:hover:-rotate-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
 			>
 				<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -142,6 +152,16 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Olá, ${pr
 	<div class:list={['texto', pago ? 'pr-2' : 'mt-5 px-1 pb-1']}>
 		<h3 class:list={['titulo font-bold leading-snug text-slate-900', pago ? 'text-2xl' : 'text-lg']}>{p.nome}</h3>
 		<p class:list={['desc mt-1 text-sm leading-6 text-slate-500', pago ? 'sm:text-base' : 'line-clamp-2']}>{p.descricao}</p>
+		<!-- Aparece (via script da página) quando o texto foi cortado ou há texto completo; abre o balão sem crescer o card -->
+		<button
+			type="button"
+			data-ler-mais
+			hidden
+			class="mt-0.5 text-xs font-semibold text-teal-700 underline-offset-2 hover:text-teal-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+			aria-label={`Ler mais sobre ${p.nome}`}
+		>
+			ler mais
+		</button>
 		{p.bairro && <p class="mt-1 text-xs text-slate-400">Atende: {p.bairro}</p>}
 		<ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Categorias">
 			{

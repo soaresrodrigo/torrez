@@ -21,6 +21,61 @@ const dados = [
 		consentimento_em: '2026-12-09',
 		plano: 'gratis',
 	},
+	{
+		// Viviane autorizou por escrito em 10/12/2026, 08:42 ("Autorizo sim"), do número 71 99301-2737.
+		// O contato começou pelo noivo (71 98875-3159). WhatsApp do card: o dela (confirmar). Título e texto enviados por ela.
+		slug: 'viviane-santos',
+		nome: 'Batataê!',
+		pessoa: 'Viviane Santos',
+		categorias: ['comida'],
+		descricao: 'Batatas recheadas cremosas e caprichadas, sobremesas variadas e brigadeiros gourmet. Faça sua encomenda!',
+		// Como ela escreveu no WhatsApp: *negrito* vira negrito no balão, e as quebras de linha são mantidas.
+		descricaoLonga: [
+			'🥔 *Sabor, cremosidade e muito recheio!* ❤️',
+			'',
+			'Batatas recheadas preparadas com ingredientes selecionados, muito capricho e aquele sabor que conquista na primeira garfada!',
+			'',
+			'E para adoçar seu dia, também temos sobremesas variadas e brigadeiros gourmet. 🍫🍓',
+			'',
+			'*Qualidade, sabor e carinho em cada pedido. Faça já sua encomenda!* 😋',
+		].join('\n'),
+		whatsapp: '5571993012737',
+		foto: 'prestadores/viviane-santos.jpg',
+		tags: ['batatae', 'batata recheada', 'batata no pote', 'brigadeiro', 'brigadeiro gourmet', 'doces', 'lanche', 'sobremesas', 'encomenda', 'viviane santos'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
+		// Autorizou por escrito no WhatsApp em 09/12/2026, 22:01 ("Eu Martim dias autorizo..."). Foto de capa enviada por ele.
+		slug: 'martim-dias',
+		nome: 'Martim Dias · Gesso Designer',
+		pessoa: 'Martim Dias',
+		categorias: ['gesso', 'eletrica', 'pintura'],
+		descricao: 'Gesso liso, sanca e decoração de teto, perfil de LED, automação residencial, elétrica e pintura.',
+		whatsapp: '5571993451901',
+		foto: 'prestadores/martim-dias.jpg',
+		tags: ['transformando ambientes', 'gesseiro', 'casa inteligente', 'alexa', 'iluminacao'],
+		status: 'ativo',
+		consentimento_em: '2026-12-09',
+		plano: 'gratis',
+	},
+	{
+		// Autorizou por escrito no WhatsApp ("Autorizado 100%"). Foto ainda não enviada: card sai com as iniciais.
+		// Engenharia: conferir o registro no CREA-BA antes de oferecer perfil completo ou selo.
+		slug: 'vistoria-imovel-novo',
+		nome: 'Vistoria de Imóvel Novo e Acompanhamento de Reformas',
+		categorias: ['vistoria', 'engenharia'],
+		descricao: 'Engenharia civil: vistoria antes de receber as chaves, com fotos e relatório técnico, e acompanhamento de pequenas reformas.',
+		// Texto completo enviado pelo prestador (aparece no balão "ler mais").
+		descricaoLonga:
+			'Atuação em Engenharia Civil com foco em vistorias técnicas de imóveis novos e acompanhamento de pequenas reformas residenciais. As vistorias contemplam a inspeção detalhada dos ambientes visando identificar falhas construtivas, vícios aparentes e inconformidades antes do recebimento das chaves. O serviço inclui registro fotográfico das ocorrências e elaboração de relatório técnico. Também realizo acompanhamento de pequenas reformas, com orientação técnica, fiscalização da execução e verificação da qualidade dos serviços.',
+		whatsapp: '5571988472724',
+		tags: ['vistoria de entrega', 'falhas construtivas', 'vicios aparentes', 'recebimento do imovel'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
 ];
 
 const servico = z.object({ titulo: z.string().min(1), texto: z.string().min(1) });
@@ -29,6 +84,8 @@ const prestadorSchema = z
 	.object({
 		slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug: minúsculas, números e hífen'),
 		nome: z.string().min(2),
+		// Nome de quem atende, quando o card usa o nome do serviço/negócio. Vai na saudação do WhatsApp.
+		pessoa: z.string().optional(),
 		categorias: z.array(z.enum(IDS_CATEGORIAS)).min(1),
 		descricao: z.string().min(5).max(140, 'descrição do card: uma linha (até 140 caracteres)'),
 		bairro: z.string().optional(),
@@ -76,6 +133,12 @@ const ordenar = (l: Prestador[]) => [...l].sort((a, b) => a.nome.localeCompare(b
  * Site publicado: só os ativos (com autorização).
  * `astro dev`: também pendentes e os cards de exemplo; um exemplo com o mesmo slug substitui o real.
  */
+/** `astro dev`: cards reais que um exemplo de mesmo slug substitui (para o modo `?reais`). */
+export const reaisSubstituidos = (): Prestador[] => {
+	const slugsExemplo = new Set(listaExemplos.map((p) => p.slug));
+	return lista.filter((p) => p.status === 'ativo' && slugsExemplo.has(p.slug));
+};
+
 export const prestadoresVisiveis = (dev: boolean): Prestador[] => {
 	if (!dev) return ordenar(lista.filter((p) => p.status === 'ativo'));
 	const slugsExemplo = new Set(listaExemplos.map((p) => p.slug));
