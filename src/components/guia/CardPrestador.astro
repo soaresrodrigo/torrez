@@ -48,6 +48,7 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(usaNomeDoSe
 	data-substituido={substituido ? '' : undefined}
 	data-texto-completo={p.descricaoLonga ?? p.descricao}
 	data-tem-longo={p.descricaoLonga ? '' : undefined}
+	data-foto-grande={!pago && (p.fotoOriginal ?? p.foto) ? url((p.fotoOriginal ?? p.foto)!) : undefined}
 	hidden={substituido}
 	class:list={['card group', pago && 'perfil-completo sm:col-span-2']}
 >
@@ -128,6 +129,12 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(usaNomeDoSe
 				{rascunho && <span class="rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">Rascunho · não publica</span>}
 			</div>
 
+			{
+				// Card grátis: tocar na foto abre o balão com a foto inteira e o texto completo.
+				!pago && (
+					<button type="button" data-ampliar class="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white" aria-label={`Ver foto e detalhes de ${p.nome}`}></button>
+				)
+			}
 			<!-- Recorte no canto inferior direito, com o WhatsApp dentro -->
 			<span class="recorte" aria-hidden="true"></span>
 			<a
