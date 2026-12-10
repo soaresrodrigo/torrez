@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
-import { NOME_SITE } from '../site.ts';
+import BannerFoto from '../components/BannerFoto.astro';
+import { NOME_SITE, caminho } from '../site.ts';
 import Planta from '../components/reforma/Planta.astro';
 import { plantaComum as planta } from '../data/planta.ts';
 import { precos } from '../data/precos.ts';
@@ -13,9 +14,14 @@ import { htmlLinhasMedidas, htmlPontos, htmlSlides } from '../lib/ui/paineis.ts'
 
 const dados = { planta, precos, regras };
 const card = 'relative rounded-2xl border border-slate-200 bg-white shadow-sm';
-// Número do passo: círculo flutuando no canto superior esquerdo, metade para fora do card.
+// Título do passo como legenda de fieldset: em cima da borda, ao lado do número, na cor primária.
+// Centralizado na linha da borda (28px de altura, borda a 14px). Sem fundo: um desfoque atrás do texto
+// espalha a linha fina da borda até ela sumir, deixando passar a cor da página e do card.
+const legenda =
+	'absolute -top-3.5 left-9 z-10 whitespace-nowrap rounded-full px-2 text-lg font-semibold leading-7 text-teal-700 backdrop-blur-[6px]';
+// Número do passo: círculo no canto superior esquerdo, centrado na linha da borda (como a legenda).
 const passo =
-	'pointer-events-none absolute -left-4 -top-4 z-10 flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-lg font-extrabold leading-none text-white shadow-md shadow-teal-900/25 ring-[3px] ring-white';
+	'pointer-events-none absolute -left-4 -top-5 z-10 flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-lg font-extrabold leading-none text-white shadow-md shadow-teal-900/25 ring-[3px] ring-white';
 ---
 
 <Layout
@@ -24,21 +30,20 @@ const passo =
 	bodyClass="bg-slate-50 text-slate-800 antialiased"
 >
 	<Menu />
-	<main
-		id="conteudo"
-		class="mx-auto flex max-w-6xl flex-col px-4 pb-6 sm:px-6 lg:h-[calc(100dvh-57px)] lg:pb-4"
-	>
+	<!-- Mesmo fundo do guia de prestadores: verde-claro no topo, slate-50 no resto. -->
+	<div class="bg-gradient-to-b from-teal-50 to-slate-50 bg-[length:100%_22rem] bg-no-repeat">
+	<main id="conteudo" class="mx-auto flex max-w-6xl flex-col px-4 pb-10 sm:px-6">
 		<!-- Título + prévia do total. No celular gruda no topo. -->
 		<header
-			class="sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-4 lg:backdrop-blur-none"
+			class="sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-6 lg:pt-14 lg:backdrop-blur-none"
 		>
 			<div class="anima-entrar min-w-0">
-				<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">Calculadora de reforma</h1>
-				<p class="hidden text-sm text-slate-600 sm:block">
+				<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">Calculadora de reforma</h1>
+				<p class="mt-3 hidden text-slate-600 sm:block">
 					Simulador não oficial · para apartamentos de 2 quartos com cerca de 40 m² · toque nos cômodos e marque os serviços
 				</p>
 			</div>
-			<div class="anima-entrar flex shrink-0 items-center gap-2" style="--atraso: 80ms">
+			<div class="anima-entrar relative flex shrink-0 items-center gap-2" style="--atraso: 80ms">
 				<div
 					id="previa"
 					class="rounded-xl bg-teal-600 px-3 py-1.5 text-right text-white shadow-sm sm:px-4 sm:py-2"
@@ -60,19 +65,25 @@ const passo =
 						></path>
 					</svg>
 				</button>
+				<!-- Aviso rápido depois de copiar o link (some sozinho) -->
+				<span
+					id="aviso-copiado"
+					role="status"
+					class="pointer-events-none absolute right-0 top-full z-40 mt-2 flex translate-y-1 items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition duration-200"
+				></span>
 			</div>
 		</header>
 
 		<form
 			id="calc"
-			class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:mt-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+			class="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
 			novalidate
 		>
 			<!-- 1. Planta -->
-			<section class:list={[card, 'anima-entrar flex min-h-0 flex-col p-4']} style="--atraso: 60ms" aria-labelledby="t-planta">
+			<section class:list={[card, 'anima-entrar flex flex-col self-start p-5 sm:p-6']} style="--atraso: 60ms" aria-labelledby="t-planta">
 				<span class:list={[passo, 'anima-estalar']} style="--atraso: 300ms" aria-hidden="true">1</span>
-				<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-					<h2 id="t-planta" class="whitespace-nowrap pl-5 font-semibold text-slate-900"><span class="sr-only">Passo 1: </span>Sua planta</h2>
+				<div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+					<h2 id="t-planta" class={legenda}><span class="sr-only">Passo 1: </span>Sua planta</h2>
 					<div class="flex items-center gap-2">
 					<button
 						type="button"
@@ -142,12 +153,12 @@ const passo =
 				</div>
 			</section>
 
-			<div class="flex min-h-0 flex-col gap-6">
+			<div class="flex flex-col gap-8">
 				<!-- 2. Serviços: um slide por cômodo -->
-				<section class:list={[card, 'anima-entrar p-4']} style="--atraso: 140ms" aria-labelledby="t-servicos" aria-roledescription="carrossel">
+				<section class:list={[card, 'anima-entrar p-5 sm:p-6']} style="--atraso: 140ms" aria-labelledby="t-servicos" aria-roledescription="carrossel">
 				<span class:list={[passo, 'anima-estalar']} style="--atraso: 380ms" aria-hidden="true">2</span>
-					<div class="flex items-center justify-between gap-2">
-						<h2 id="t-servicos" class="whitespace-nowrap pl-5 font-semibold text-slate-900"><span class="sr-only">Passo 2: </span>Serviços</h2>
+					<div class="flex items-center justify-end gap-2">
+						<h2 id="t-servicos" class={legenda}><span class="sr-only">Passo 2: </span>Serviços</h2>
 						<div class="flex items-center gap-1">
 							<button
 								type="button"
@@ -178,10 +189,10 @@ const passo =
 				</section>
 
 				<!-- 3. Resultado: ocupa o resto da altura e rola por dentro -->
-				<section class:list={[card, 'anima-entrar flex min-h-0 flex-1 flex-col p-4']} style="--atraso: 220ms" aria-labelledby="t-resultado">
+				<section class:list={[card, 'anima-entrar flex flex-1 flex-col p-5 sm:p-6']} style="--atraso: 220ms" aria-labelledby="t-resultado">
 				<span class:list={[passo, 'anima-estalar']} style="--atraso: 460ms" aria-hidden="true">3</span>
-					<div class="flex items-center justify-between gap-3">
-						<h2 id="t-resultado" class="whitespace-nowrap pl-5 font-semibold text-slate-900"><span class="sr-only">Passo 3: </span>Resultado</h2>
+					<div class="flex items-center justify-end gap-3">
+						<h2 id="t-resultado" class={legenda}><span class="sr-only">Passo 3: </span>Resultado</h2>
 						<label class="flex items-center gap-1.5 text-xs text-slate-600" title="Sobra de material para cortes e quebras">
 							Perda
 							<input
@@ -204,22 +215,92 @@ const passo =
 							porcentagem à quantidade a comprar. Ela não altera a mão de obra, que é cobrada pela área.
 						</p>
 					</details>
-					<output id="resultado" for="calc" class="mt-2 block min-h-0 flex-1 overflow-y-auto" aria-live="polite">
+					<output id="resultado" for="calc" class="mt-3 block flex-1 lg:max-h-[32rem] lg:overflow-y-auto lg:pr-2" aria-live="polite">
 						<p class="text-sm text-slate-500">Toque em um cômodo da planta ou escolha um pacote.</p>
 					</output>
-					<p class="mt-2 border-t border-slate-100 pt-2 text-[11px] leading-snug text-slate-600">
-						<strong class="font-semibold text-slate-800">Esta é uma simulação ilustrativa.</strong> Quem define a quantidade
-						de material e o orçamento final é o profissional que vai fazer a obra, depois de conferir o apartamento na vistoria.
-					</p>
-					<p class="mt-1.5 text-[11px] leading-snug text-slate-500">
-						Preços de referência para Salvador e região (BA), de uma busca rápida na internet (nov/2026). Piso, rodapé,
-						pintura e revestimento são só mão de obra; o material está em “comprar”. Não é cotação: peça orçamento antes de fechar. Medidas de uma planta típica de 2 quartos com cerca de 40 m² (34,9 m² de piso, sem contar as paredes). Em apartamentos desse tamanho, as quantidades mudam pouco; portas e janelas têm tamanho padrão.
-					</p>
+					<!-- Informações de apoio em uma linha discreta; o conteúdo abre em janela (como os cuidados no guia). -->
+					<div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-slate-100 pt-3 text-sm">
+						<button type="button" data-abrir-dialogo="dlg-condominio" class="inline-flex items-start gap-1.5 text-left text-slate-500 underline-offset-2 hover:text-amber-800 hover:underline">
+							<svg class="mt-0.5 size-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg>
+							<span>Confira no seu condomínio<span id="condominio-qtd"></span></span>
+						</button>
+						<button type="button" data-abrir-dialogo="dlg-calculo" class="inline-flex items-center gap-1.5 text-slate-500 underline-offset-2 hover:text-teal-800 hover:underline">
+							<svg class="size-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
+							Simulação ilustrativa: como calculamos
+						</button>
+					</div>
 				</section>
 			</div>
 		</form>
 	</main>
+	</div>
 
+	<!-- 4. Ordem ideal da obra: sai dos serviços marcados (campo `etapa` em servicos.ts) -->
+	<section class="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-labelledby="t-sequencia">
+		<div class:list={[card, 'p-5 sm:p-6']}>
+			<span class={passo} aria-hidden="true">4</span>
+			<h2 id="t-sequencia" class:list={[legenda, 'scroll-mt-24']}><span class="sr-only">Passo 4: </span>Ordem ideal da obra</h2>
+			<div id="sequencia" class="mt-2" aria-live="polite">
+				<p class="pl-5 text-sm text-slate-500">Marque dois serviços ou mais para ver em que ordem fazer, sem estragar o que já ficou pronto.</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- Banner: profissionais de construção e reforma do guia. Foto: rolo pintando parede branca,
+	     de Andrew Itaga (Unsplash, Unsplash License). -->
+	<BannerFoto
+		foto="photo-1693985120993-e9b203ce7631"
+		posicao="object-[center_40%]"
+		titulo="Pronto para tirar a reforma do papel?"
+		texto="Encontre pedreiro, pintor, gesseiro, eletricista, engenheiro e outros profissionais de reforma da região, e fale direto pelo WhatsApp."
+	>
+		<a
+			href={caminho('guia-prestadores')}
+			class="aperta inline-flex w-fit items-center rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+		>
+			Ver profissionais de reforma
+		</a>
+	</BannerFoto>
+
+
+	<!-- Janela: itens para conferir no regimento do condomínio (lista preenchida pelo script) -->
+	<dialog id="dlg-condominio" aria-labelledby="t-condominio" class="janela m-auto max-h-[90vh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-3xl bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60">
+		<div class="p-6 sm:p-7">
+			<div class="flex items-center gap-3 text-amber-700">
+				<span class="grid size-11 shrink-0 place-items-center rounded-full bg-amber-100"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg></span>
+				<h2 id="t-condominio" class="text-xl font-bold text-slate-900">Confira no seu condomínio</h2>
+			</div>
+			<p class="mt-4 text-sm leading-6 text-slate-600">
+				Antes de começar, veja no regimento interno ou pergunte à administração. Muitos condomínios têm regras para estes pontos.
+			</p>
+			<ul id="condominio-lista" class="mt-4 space-y-2.5 text-sm leading-6"></ul>
+			<form method="dialog" class="mt-6 flex justify-end">
+				<button class="aperta min-h-11 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white hover:bg-teal-700">Entendi</button>
+			</form>
+		</div>
+	</dialog>
+
+	<!-- Janela: o que a simulação é e como os números saem -->
+	<dialog id="dlg-calculo" aria-labelledby="t-calculo" class="janela m-auto max-h-[90vh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-3xl bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60">
+		<div class="p-6 sm:p-7">
+			<div class="flex items-center gap-3 text-teal-700">
+				<span class="grid size-11 shrink-0 place-items-center rounded-full bg-teal-100"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg></span>
+				<h2 id="t-calculo" class="text-xl font-bold text-slate-900">Como a simulação é feita</h2>
+			</div>
+			<p class="mt-4 text-sm leading-6 text-slate-600">
+				<strong class="text-slate-900">É uma simulação ilustrativa.</strong> Quem define a quantidade de material e o orçamento final é o
+				profissional que vai fazer a obra, depois de conferir o apartamento na vistoria.
+			</p>
+			<ul class="mt-4 space-y-2.5 text-sm leading-6">
+				<li class="flex gap-2"><span aria-hidden="true">💰</span><span><strong>Preços de referência</strong> para Salvador e região (BA), de uma busca rápida na internet (nov/2026). Não é cotação: peça orçamento antes de fechar.</span></li>
+				<li class="flex gap-2"><span aria-hidden="true">🧱</span><span>Piso, rodapé, pintura e revestimento são <strong>só mão de obra</strong>. O material está em “comprar”.</span></li>
+				<li class="flex gap-2"><span aria-hidden="true">📐</span><span>Medidas de uma <strong>planta típica de 2 quartos</strong> com cerca de 40 m² (34,9 m² de piso, sem contar as paredes). Em apartamentos desse tamanho as quantidades mudam pouco, e portas e janelas têm tamanho padrão.</span></li>
+			</ul>
+			<form method="dialog" class="mt-6 flex justify-end">
+				<button class="aperta min-h-11 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white hover:bg-teal-700">Entendi</button>
+			</form>
+		</div>
+	</dialog>
 
 	<dialog
 		id="medidas"
@@ -315,6 +396,16 @@ const passo =
 			</footer>
 		</form>
 	</dialog>
+
+	<style is:global>
+		/* Com uma janela aberta, a página do fundo não rola (igual ao guia de prestadores). */
+		html:has(dialog[open]) {
+			overflow: hidden;
+		}
+		dialog {
+			overscroll-behavior: contain;
+		}
+	</style>
 
 	<script type="application/json" id="dados-reforma" set:html={JSON.stringify(dados)} />
 	<script>

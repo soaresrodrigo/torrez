@@ -56,6 +56,36 @@ export interface ResultadoReforma {
 	regras: RegraCondominio[];
 	regrasGerais: RegraCondominio[];
 	avisos: string[];
+	/** ordem ideal de execução dos serviços marcados (só os que têm `etapa`) */
+	sequencia: PassoObra[];
+}
+
+/** Um passo da ordem de execução: serviços da mesma etapa saem juntos. */
+export interface PassoObra {
+	/** 1, 2, 3… na ordem em que aparece para a pessoa (não o número da etapa) */
+	ordem: number;
+	etapa: number;
+	servicos: { servico: string; nome: string }[];
+	/** onde o passo acontece: nomes dos cômodos, ou "Apartamento todo" nos extras */
+	onde: string[];
+}
+
+/** Agrupa os itens marcados por `etapa` e numera os passos em sequência. */
+export function sequenciaExecucao(itens: ItemQuantidade[]): PassoObra[] {
+	const porEtapa = new Map<number, ItemQuantidade[]>();
+	for (const item of itens) {
+		const etapa = SERVICOS.find((s) => s.id === item.servico)?.etapa;
+		if (etapa === undefined || item.porComodo.length === 0) continue;
+		porEtapa.set(etapa, [...(porEtapa.get(etapa) ?? []), item]);
+	}
+	return [...porEtapa.entries()]
+		.sort(([a], [b]) => a - b)
+		.map(([etapa, doPasso], i) => ({
+			ordem: i + 1,
+			etapa,
+			servicos: doPasso.map((it) => ({ servico: it.servico, nome: it.nome })),
+			onde: [...new Set(doPasso.flatMap((it) => it.porComodo.map((c) => c.nome)))],
+		}));
 }
 
 function quantidadeBase(servico: ServicoDef, planta: Planta, comodoId: string): number {
@@ -168,5 +198,8 @@ export function calcularReforma(entrada: EntradaReforma, dados: DadosReforma): R
 		avisos.push(`O total não inclui: ${semPreco.join(', ')} (ainda sem preço de referência).`);
 	}
 
-	return { itens, precos, total, semPreco, regras, regrasGerais, avisos };
+	// 5. Ordem ideal de execução.
+	const sequencia = sequenciaExecucao(itens);
+
+	return { itens, precos, total, semPreco, regras, regrasGerais, avisos, sequencia };
 }

@@ -1,35 +1,143 @@
 ---
 // Rodapé comum a todas as páginas (incluído pelo Layout).
+import { CATEGORIAS } from '../data/categorias.ts';
+import { prestadoresVisiveis } from '../data/prestadores.ts';
 import { linkWhatsapp, NOME_SITE, WHATSAPP_VISIVEL, caminho } from '../site.ts';
 import Logo from './Logo.astro';
 const ano = new Date().getFullYear();
+
+// Atalhos para as categorias com mais prestadores (mesma conta da vitrine), para nunca levar a uma lista vazia.
+const lista = prestadoresVisiveis(import.meta.env.DEV);
+const categorias = CATEGORIAS.map((c) => ({ ...c, total: lista.filter((p) => p.categorias.includes(c.id)).length }))
+	.filter((c) => c.total > 0)
+	.sort((a, b) => b.total - a.total)
+	.slice(0, 6);
+
+// Ícones das colunas (traço no estilo Lucide, como os da home).
+const icones = {
+	ferramentas:
+		'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+	prestadores:
+		'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+	contato: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>',
+};
+
+type Link = { rotulo: string; href?: string; externo?: boolean; emBreve?: boolean };
+const colunas: { titulo: string; icone: string; links: Link[] }[] = [
+	{
+		titulo: 'Ferramentas',
+		icone: icones.ferramentas,
+		links: [
+			{ rotulo: 'Calculadora de reforma', href: caminho('simulador-reforma') },
+			{ rotulo: 'Guia de prestadores', href: caminho('guia-prestadores') },
+			{ rotulo: 'Sobras de obra', emBreve: true },
+		],
+	},
+	{
+		titulo: 'Prestadores',
+		icone: icones.prestadores,
+		links: [
+			...categorias.map((c) => ({ rotulo: c.nome, href: caminho(`guia-prestadores?cat=${c.id}`) })),
+			{ rotulo: 'Todas as categorias →', href: caminho('guia-prestadores') },
+		],
+	},
+	{
+		titulo: 'Contato',
+		icone: icones.contato,
+		links: [
+			{ rotulo: 'Falar no WhatsApp', href: linkWhatsapp(), externo: true },
+			{
+				rotulo: 'Quero entrar na vitrine',
+				href: linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do ${NOME_SITE}.`),
+				externo: true,
+			},
+			{
+				rotulo: 'Pedir remoção de cadastro',
+				href: linkWhatsapp(`Olá! Quero pedir a remoção de um cadastro da vitrine do ${NOME_SITE}. Nome do prestador: `),
+				externo: true,
+			},
+			{ rotulo: 'Privacidade', href: caminho('privacidade') },
+		],
+	},
+];
 ---
 
-<footer class="border-t border-slate-200 bg-white">
-	<div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8 md:flex-row md:items-center md:justify-between">
-		<div>
-			<p class="flex items-center gap-2 text-lg font-semibold text-slate-900"><Logo class="h-8 w-auto" />{NOME_SITE}</p>
-			<p class="mt-1 text-sm text-slate-600">Ferramentas para quem mora em condomínio.</p>
+<footer class="bg-slate-900 text-slate-300">
+	<div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+		<!-- Marca -->
+		<div class="sm:col-span-2 lg:col-span-1">
+			<a href={caminho('')} class="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-white">
+				<Logo class="h-9 w-auto" />{NOME_SITE}
+			</a>
+			<p class="mt-3 max-w-xs text-sm leading-6 text-slate-400">
+				Guia de prestadores e ferramentas grátis para quem mora em condomínio, em Salvador e região.
+			</p>
+			<a
+				href={linkWhatsapp()}
+				target="_blank"
+				rel="noopener"
+				class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-emerald-400"
+			>
+				<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<path
+						d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.4 11.4 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"
+					></path>
+				</svg>
+				{WHATSAPP_VISIVEL}
+			</a>
 		</div>
 
-		<a
-			href={linkWhatsapp()}
-			target="_blank"
-			rel="noopener"
-			class="inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 md:self-auto"
-		>
-			<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-				<path
-					d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.4 11.4 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"
-				></path>
-			</svg>
-			<span>Fale comigo no WhatsApp <span class="whitespace-nowrap font-normal opacity-90">· {WHATSAPP_VISIVEL}</span></span>
-		</a>
+		<!-- Colunas de links -->
+		{
+			colunas.map((col) => (
+				<nav aria-label={col.titulo}>
+					<h2 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white">
+						<span class="grid size-7 place-items-center rounded-lg bg-teal-500/15 text-teal-300" aria-hidden="true">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								class="size-4"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								set:html={col.icone}
+							/>
+						</span>
+						{col.titulo}
+					</h2>
+					<ul class="mt-4 space-y-2.5 text-sm">
+						{col.links.map((l) => (
+							<li>
+								{l.emBreve ? (
+									<span class="inline-flex items-center gap-2 text-slate-500">
+										{l.rotulo}
+										<span class="rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">em breve</span>
+									</span>
+								) : (
+									<a
+										href={l.href}
+										target={l.externo ? '_blank' : undefined}
+										rel={l.externo ? 'noopener' : undefined}
+										class="transition hover:text-white"
+									>
+										{l.rotulo}
+									</a>
+								)}
+							</li>
+						))}
+					</ul>
+				</nav>
+			))
+		}
 	</div>
-	<div class="border-t border-slate-100">
-		<div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-			<p>© {ano} {NOME_SITE}</p>
-			<a href={caminho('privacidade')} class="transition hover:text-slate-900">Privacidade</a>
+
+	<div class="border-t border-slate-800">
+		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+			<p>© {ano} {NOME_SITE} · Salvador, BA</p>
+			<p class="sm:text-center">Preços de referência e cadastros são informativos: confira antes de contratar.</p>
+			<a href="#" class="inline-flex items-center gap-1 transition hover:text-white">Voltar ao topo ↑</a>
 		</div>
 	</div>
 </footer>

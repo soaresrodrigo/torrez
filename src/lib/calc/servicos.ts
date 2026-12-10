@@ -23,6 +23,11 @@ export interface ServicoDef {
 	precoRef?: string;
 	/** serviços que não podem ser marcados junto no mesmo cômodo (ex.: dois tipos de piso) */
 	exclui?: string[];
+	/**
+	 * Posição na ordem ideal de execução da obra (1 = primeiro). Serviços com o mesmo número
+	 * saem juntos no mesmo passo. Ausente = não entra na sequência (ex.: ART, transporte).
+	 */
+	etapa?: number;
 }
 
 export const SERVICOS: ServicoDef[] = [
@@ -34,6 +39,7 @@ export const SERVICOS: ServicoDef[] = [
 		perda: true,
 		precoRef: 'piso-assentamento',
 		exclui: ['piso-vinilico', 'confeccao-banheiro'],
+		etapa: 5,
 	},
 	{
 		// Cômodos secos e cozinha (com modelo colado ou SPC). Banheiro, serviço e varanda ficam de fora.
@@ -45,8 +51,9 @@ export const SERVICOS: ServicoDef[] = [
 		categorias: ['quarto', 'sala', 'circulacao', 'outro', 'cozinha'],
 		precoRef: 'piso-vinilico',
 		exclui: ['piso'],
+		etapa: 8,
 	},
-	{ id: 'rodape', nome: 'Rodapé', base: 'rodape', unidade: 'm', perda: true, tipos: ['seca'], precoRef: 'rodape-instalacao' },
+	{ id: 'rodape', nome: 'Rodapé', base: 'rodape', unidade: 'm', perda: true, tipos: ['seca'], precoRef: 'rodape-instalacao', etapa: 9 },
 	{
 		id: 'pintura-parede',
 		nome: 'Pintura de parede (massa + tinta)',
@@ -55,6 +62,7 @@ export const SERVICOS: ServicoDef[] = [
 		perda: false,
 		tipos: ['seca'],
 		precoRef: 'pintura-parede',
+		etapa: 7,
 	},
 	{
 		id: 'pintura-teto',
@@ -63,8 +71,9 @@ export const SERVICOS: ServicoDef[] = [
 		unidade: 'm²',
 		perda: false,
 		precoRef: 'pintura-teto',
+		etapa: 7,
 	},
-	{ id: 'gesso-teto', nome: 'Gesso/forro no teto', base: 'teto', unidade: 'm²', perda: true, precoRef: 'forro-gesso' },
+	{ id: 'gesso-teto', nome: 'Gesso/forro no teto', base: 'teto', unidade: 'm²', perda: true, precoRef: 'forro-gesso', etapa: 3 },
 	{
 		id: 'revestimento-parede',
 		nome: 'Revestimento de parede (cerâmica)',
@@ -74,8 +83,9 @@ export const SERVICOS: ServicoDef[] = [
 		tipos: ['molhada'],
 		precoRef: 'revestimento-assentamento',
 		exclui: ['confeccao-banheiro'],
+		etapa: 4,
 	},
-	{ id: 'bancada', nome: 'Bancada da cozinha', base: 'unidade', unidade: 'un', perda: false, categorias: ['cozinha'], precoRef: 'bancada-granito' },
+	{ id: 'bancada', nome: 'Bancada da cozinha', base: 'unidade', unidade: 'un', perda: false, categorias: ['cozinha'], precoRef: 'bancada-granito', etapa: 6 },
 	{
 		id: 'box-vidro',
 		nome: 'Box de vidro',
@@ -84,6 +94,7 @@ export const SERVICOS: ServicoDef[] = [
 		perda: false,
 		categorias: ['banheiro'],
 		precoRef: 'box-vidro',
+		etapa: 10,
 	},
 	{
 		// Qualquer cômodo com piso: útil em áreas molhadas antes de trocar o revestimento.
@@ -93,6 +104,7 @@ export const SERVICOS: ServicoDef[] = [
 		unidade: 'm²',
 		perda: false,
 		precoRef: 'remocao-piso',
+		etapa: 1,
 	},
 	{
 		// Pacote de banheiro do orçamento de referência: piso, revestimento, soleira, vaso e bancada juntos.
@@ -104,15 +116,16 @@ export const SERVICOS: ServicoDef[] = [
 		categorias: ['banheiro'],
 		precoRef: 'confeccao-banheiro',
 		exclui: ['piso', 'piso-vinilico', 'revestimento-parede'],
+		etapa: 4,
 	},
 	// Extras do apartamento inteiro: marcados uma vez, no slide "Apartamento todo".
-	{ id: 'eletrica', nome: 'Instalação elétrica (LEDs, tomadas, luminária)', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'eletrica-apto' },
-	{ id: 'hidraulica', nome: 'Instalação hidráulica (chuveiro, pia, lavanderia)', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'hidraulica-apto' },
-	{ id: 'gas', nome: 'Instalação de gás', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'gas-apto' },
+	{ id: 'eletrica', nome: 'Instalação elétrica (LEDs, tomadas, luminária)', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'eletrica-apto', etapa: 2 },
+	{ id: 'hidraulica', nome: 'Instalação hidráulica (chuveiro, pia, lavanderia)', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'hidraulica-apto', etapa: 2 },
+	{ id: 'gas', nome: 'Instalação de gás', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'gas-apto', etapa: 2 },
 	{ id: 'art', nome: 'ART (responsabilidade técnica)', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'art-apto' },
 	{ id: 'bota-fora', nome: 'Bota-fora de entulho', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'bota-fora-apto' },
 	{ id: 'transporte', nome: 'Transporte de material', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'transporte-apto' },
-	{ id: 'limpeza-final', nome: 'Limpeza final', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'limpeza-final-apto' },
+	{ id: 'limpeza-final', nome: 'Limpeza final', base: 'unidade', unidade: 'un', perda: false, escopo: 'apartamento', precoRef: 'limpeza-final-apto', etapa: 11 },
 ];
 
 export function servicoPorId(id: string): ServicoDef | undefined {

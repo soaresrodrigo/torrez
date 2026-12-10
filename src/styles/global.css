@@ -8,6 +8,21 @@
   body {
     font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
+
+  /* Mãozinha em tudo que é clicável (o Tailwind 4 deixa botões com a seta padrão). */
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label:has(input[type="checkbox"], input[type="radio"]),
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 /* Desenho da planta (svgPlanta), usado na calculadora e na home. */
 .planta-svg .comodo {

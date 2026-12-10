@@ -1,0 +1,50 @@
+---
+// Banner com foto de fundo nítida e o texto num painel de vidro fosco (estilo Apple).
+// No computador a foto ocupa os 3/5 da direita e se esfuma no fundo claro; no celular cobre tudo.
+// Fotos do Unsplash (Unsplash License): passe só o id `photo-...` e anote o crédito onde usar.
+interface Props {
+	/** id da foto no images.unsplash.com, ex.: "photo-1714647212013-760bd7d975bd" */
+	foto: string;
+	/** object-position da foto (classe Tailwind), para enquadrar a pessoa */
+	posicao?: string;
+	titulo: string;
+	texto: string;
+	/** espelha a foto na horizontal (para a pessoa não ficar escondida atrás do painel) */
+	espelhar?: boolean;
+	/** liga a animação de entrada da página (data-revelar), onde ela existe */
+	revelar?: boolean;
+}
+const { foto, posicao = 'object-center', titulo, texto, espelhar = false, revelar = false } = Astro.props;
+const src = `https://images.unsplash.com/${foto}?auto=format&w=1800&q=75`;
+---
+
+<section class="relative isolate overflow-hidden bg-slate-100 py-16 sm:py-28">
+	<img
+		src={src}
+		alt=""
+		loading="lazy"
+		decoding="async"
+		class:list={[
+			'absolute inset-y-0 right-0 -z-10 h-full w-full object-cover md:w-3/5',
+			// O esfumado é sempre do lado do painel; espelhada, a foto vira e o degradê também precisa virar.
+			espelhar
+				? '-scale-x-100 md:[mask-image:linear-gradient(to_left,transparent,black_35%)]'
+				: 'md:[mask-image:linear-gradient(to_right,transparent,black_35%)]',
+			posicao,
+		]}
+	/>
+	<div class="mx-auto max-w-6xl px-4 sm:px-6">
+		<div
+			class="flex max-w-2xl flex-col gap-5 rounded-3xl border border-white/50 bg-white/55 p-6 shadow-xl shadow-slate-900/10 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150 sm:p-8"
+			data-revelar={revelar ? '' : undefined}
+		>
+			<div>
+				<h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{titulo}</h2>
+				<p class="mt-3 text-slate-700">{texto}</p>
+			</div>
+			<div class="flex flex-wrap items-center gap-3">
+				<slot />
+			</div>
+		</div>
+	</div>
+</section>

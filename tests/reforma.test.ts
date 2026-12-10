@@ -265,3 +265,38 @@ describe('piso vinílico', () => {
 		]);
 	});
 });
+
+describe('ordem ideal da obra', () => {
+	const ordem = (selecao: Record<string, string[]>) =>
+		calcularReforma({ planta, selecao }, dados).sequencia.map((p) => p.servicos.map((s) => s.servico));
+
+	it('exemplo da arquiteta: remoção → forro → assentamento → pintura', () => {
+		// marcados fora de ordem de propósito
+		assert.deepEqual(ordem({ sala: ['pintura-parede', 'piso', 'gesso-teto', 'remocao-piso'] }), [
+			['remocao-piso'],
+			['gesso-teto'],
+			['piso'],
+			['pintura-parede'],
+		]);
+	});
+
+	it('serviço em vários cômodos vira um passo só, com os cômodos listados', () => {
+		const { sequencia } = calcularReforma({ planta, selecao: { q1: ['gesso-teto', 'piso'], sala: ['gesso-teto'] } }, dados);
+		assert.equal(sequencia.length, 2);
+		assert.deepEqual(sequencia[0].onde, ['Dormitório 01', 'Estar/jantar']);
+		assert.deepEqual(sequencia.map((p) => p.ordem), [1, 2]);
+	});
+
+	it('serviços da mesma etapa saem juntos (pintura de teto + parede, instalações)', () => {
+		const passos = ordem({ q1: ['pintura-teto', 'pintura-parede'], apartamento: ['eletrica', 'gas'] });
+		assert.deepEqual(passos, [['eletrica', 'gas'], ['pintura-parede', 'pintura-teto']]);
+	});
+
+	it('ART, transporte e bota-fora não entram na sequência', () => {
+		assert.deepEqual(ordem({ q1: ['piso'], apartamento: ['art', 'transporte', 'bota-fora'] }), [['piso']]);
+	});
+
+	it('nada marcado, nada de sequência', () => {
+		assert.deepEqual(ordem({}), []);
+	});
+});

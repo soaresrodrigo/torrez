@@ -10,6 +10,65 @@ import { exemplos } from './prestadores-exemplo.ts';
 
 const dados = [
 	{
+		// Tribo Gelada: mesma empresa, dois cards a pedido dela (contatos e faturamento separados).
+		// Autorizou por escrito no WhatsApp em 10/12/2026 ("Sim, autorizo!"). Instagram @tribogelada: só no perfil completo.
+		slug: 'tribo-gelada-delivery',
+		nome: 'Tribo Gelada · Açaí e tapioca',
+		categorias: ['comida'],
+		descricao: 'Açaí cremoso e tapioca em Salvador, com delivery. Monte o seu do seu jeito: aqui o cacique é você!',
+		bairro: 'Salvador',
+		whatsapp: '5571993155091',
+		foto: 'prestadores/tribo-gelada-delivery.jpg',
+		fotoOriginal: 'prestadores/tribo-gelada-delivery-original.jpg',
+		tags: ['acai', 'tapioca', 'delivery', 'geladinho', 'sobremesa', 'tribo gelada'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
+		// Tribo Gelada, card de eventos (contato: Fernanda). Mesma autorização de 10/12/2026.
+		slug: 'tribo-gelada-eventos',
+		nome: 'Tribo Gelada · Açaí para eventos',
+		pessoa: 'Fernanda',
+		categorias: ['festas', 'comida'],
+		descricao: 'Carrinho de açaí para aniversários, casamentos, noivados, chá de casa nova, chá de bebê e festas, com equipe uniformizada.',
+		whatsapp: '5571984242591',
+		foto: 'prestadores/tribo-gelada-eventos.jpg',
+		fotoOriginal: 'prestadores/tribo-gelada-eventos-original.jpg',
+		descricaoLonga:
+			'Levamos o melhor açaí da tribo para o seu evento: um carrinho completo para surpreender seus convidados.\n\nTambém realizamos eventos como casamentos, chá de casa nova, aniversários, noivados e festas em geral.\n\nEquipe uniformizada e treinada, copos de açaí personalizados na hora e produtos de qualidade. Consulte a disponibilidade para a sua data!',
+		tags: ['acai', 'carrinho de acai', 'casamento', 'aniversario', 'noivado', 'cha de bebe', 'cha de casa nova', 'evento', 'tribo gelada'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
+		// Thamirez autorizou por escrito no WhatsApp em 10/12/2026. Texto e foto enviados por ela.
+		// Veterinária: conferir a regra de publicidade do CRMV (número do registro no anúncio?) antes de ativar.
+		slug: 'thamirez-amorim',
+		nome: 'Thamirez Amorim · Veterinária a domicílio',
+		pessoa: 'Thamirez Amorim',
+		categorias: ['veterinaria'],
+		descricao: 'Veterinária a domicílio para cães e gatos: consultas, vacinas, testes rápidos, microchip, atestados de saúde e viagem e coleta de exames.',
+		whatsapp: '5571997297251',
+		foto: 'prestadores/thamirez-amorim.jpg',
+		fotoOriginal: 'prestadores/thamirez-amorim-original.jpg',
+		descricaoLonga:
+			[
+				'*Thamirez Amorim | Médica Veterinária à Domicílio*',
+				'',
+				'Ofereço atendimento veterinário domiciliar para cães e gatos, proporcionando cuidado, conforto e praticidade aos tutores e seus animais. Realizo consultas clínicas, vacinação, testes rápidos, microchipagem, emissão de atestados de saúde e viagem, curativos e coleta de exames laboratoriais. Meu objetivo é oferecer um atendimento individualizado, com atenção às necessidades de cada paciente, promovendo saúde, prevenção e bem-estar em todas as fases da vida.',
+				'',
+				'*Agendamentos e informações:*',
+				'📲 WhatsApp: (71) 99729-7251',
+				'🌐 Instagram: @vet.thamirez',
+			].join('\n'),
+		tags: ['medica veterinaria', 'atendimento domiciliar', 'consulta em casa', 'curativo', 'exames', 'atestado de viagem'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
 		// Wesley respondeu "MANDA BALA" ao pedido de autorização no WhatsApp em 10/12/2026.
 		// Texto e foto enviados por ele em 10/12/2026 (foto gerada com IA, escolhida por ele).
 		slug: 'ibw-tecnologia',

@@ -25,6 +25,7 @@ import type {
 	FaixaPreco,
 	ItemQuantidade,
 	Pacote,
+	PassoObra,
 	Planta,
 	PrecoReferencia,
 	RegraCondominio,
@@ -47,6 +48,20 @@ let planta: Planta = plantaPadrao;
 const form = document.querySelector<HTMLFormElement>('#calc')!;
 const saida = document.querySelector<HTMLOutputElement>('#resultado')!;
 const previa = document.querySelector<HTMLElement>('#previa-valor')!;
+const sequencia = document.querySelector<HTMLElement>('#sequencia')!;
+const condominioQtd = document.querySelector<HTMLElement>('#condominio-qtd')!;
+const condominioLista = document.querySelector<HTMLElement>('#condominio-lista')!;
+
+// Janelas de apoio do resultado (condomínio, como calculamos): abrem pelo botão, fecham no "Entendi" ou tocando fora.
+document.addEventListener('click', (e) => {
+	const botao = (e.target as Element).closest<HTMLElement>('[data-abrir-dialogo]');
+	if (botao) document.querySelector<HTMLDialogElement>(`#${botao.dataset.abrirDialogo}`)?.showModal();
+});
+for (const janela of document.querySelectorAll<HTMLDialogElement>('dialog.janela')) {
+	janela.addEventListener('click', (e) => {
+		if (e.target === janela) janela.close();
+	});
+}
 const botaoCompartilhar = document.querySelector<HTMLButtonElement>('#compartilhar')!;
 const desenho = document.querySelector<HTMLElement>('#planta-desenho')!;
 const legenda = document.querySelector<HTMLElement>('#planta-legenda')!;
@@ -426,6 +441,60 @@ function htmlItem(i: ItemQuantidade, p: FaixaPreco | undefined): string {
 		<div class="shrink-0 text-right text-sm">${preco}</div></li>`;
 }
 
+/**
+ * Passo 4, ordem ideal da obra, como linha do tempo: bolinhas ligadas por uma linha e rótulos por extenso
+ * (Primeiro, Segundo...; a página já tem os números dos passos 1 a 4). Só aparece com 2 passos ou mais.
+ * - celular: vertical, uma coluna;
+ * - computador, até 5 etapas: horizontal, numa linha só;
+ * - computador, 6 ou mais: vertical em duas colunas (desce a 1ª, depois a 2ª), para não precisar rolar de lado.
+ */
+const MAX_HORIZONTAL = 5;
+// Rótulo de cada etapa, por extenso (o catálogo tem no máximo 11 etapas).
+const ORDINAIS = ['Primeiro', 'Segundo', 'Terceiro', 'Quarto', 'Quinto', 'Sexto', 'Sétimo', 'Oitavo', 'Nono', 'Décimo', 'Décimo primeiro'];
+
+function htmlSequencia(passos: PassoObra[]): string {
+	if (passos.length < 2) return '<p class="pl-5 text-sm text-slate-500">Marque dois serviços ou mais para ver em que ordem fazer, sem estragar o que já ficou pronto.</p>';
+	const n = passos.length;
+	const horizontal = n <= MAX_HORIZONTAL;
+	const metade = Math.ceil(n / 2);
+	// A última etapa é sempre "Último", para deixar claro onde a obra termina.
+	const rotulo = (i: number) => (i === n - 1 ? 'Último' : (ORDINAIS[i] ?? `${i + 1}º`));
+	const onde = (p: PassoObra) => (p.onde.length >= planta.comodos.length ? 'Todos os cômodos' : p.onde.join(', '));
+	const passo = (p: PassoObra, i: number) => {
+		// Linha até a próxima bolinha. Sem linha no último; nas duas colunas, também no fim da 1ª coluna (só no computador).
+		const fimDaColuna = !horizontal && i === metade - 1;
+		const linha =
+			i === n - 1
+				? ''
+				: horizontal
+					? '<span class="absolute left-[5px] top-4 -bottom-5 w-0.5 bg-teal-200 lg:-right-8 lg:bottom-auto lg:left-4 lg:top-[5px] lg:h-0.5 lg:w-auto" aria-hidden="true"></span>'
+					: `<span class="absolute left-[5px] top-4 -bottom-5 w-0.5 bg-teal-200${fimDaColuna ? ' lg:hidden' : ''}" aria-hidden="true"></span>`;
+		const pontoTopo = horizontal ? 'top-1 lg:top-0' : 'top-1';
+		const recuo = horizontal ? 'pl-7 lg:pl-0 lg:pt-7' : 'pl-7';
+		return `<li class="relative ${recuo}">
+			${linha}
+			<span class="absolute left-0 ${pontoTopo} size-3 rounded-full bg-teal-600 ring-4 ring-teal-100" aria-hidden="true"></span>
+			<p class="text-[11px] font-semibold uppercase tracking-wide text-teal-700">${rotulo(i)}</p>
+			<p class="mt-0.5 text-sm font-medium text-slate-900">${esc(p.servicos.map((s) => s.nome).join(' + '))}</p>
+			<p class="mt-0.5 text-xs text-slate-500">${esc(onde(p))}</p></li>`;
+	};
+	const lista = horizontal
+		? '<ol class="grid gap-5 pl-5 lg:grid-flow-col lg:auto-cols-fr lg:gap-8">'
+		: `<ol class="grid gap-5 pl-5 lg:grid-flow-col lg:grid-cols-2 lg:gap-x-12 lg:[grid-template-rows:repeat(var(--linhas),auto)]" style="--linhas: ${metade}">`;
+	return `${lista}${passos.map(passo).join('')}</ol>`;
+}
+
+/** Janela do condomínio: os itens ligados ao que foi marcado vêm primeiro e destacados. */
+function renderCondominio(r: ResultadoReforma) {
+	const n = r.regras.length;
+	condominioQtd.textContent = n ? ` (${n > 1 ? `${n} itens ligados` : '1 item ligado'} ao que você marcou)` : '';
+	const item = (x: RegraCondominio, ligado: boolean) =>
+		ligado
+			? `<li class="flex gap-2 rounded-xl bg-amber-50 p-2.5 text-amber-950"><span aria-hidden="true">👉</span><span><strong>${esc(x.texto)}</strong><span class="block text-xs text-amber-800">Ligado ao que você marcou</span></span></li>`
+			: `<li class="flex gap-2 px-2.5"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-slate-400" aria-hidden="true"></span><span>${esc(x.texto)}</span></li>`;
+	condominioLista.innerHTML = [...r.regras.map((x) => item(x, true)), ...r.regrasGerais.map((x) => item(x, false))].join('');
+}
+
 /** Itens já mostrados no resultado: só os novos entram animados. */
 let itensMostrados = new Set<string>();
 
@@ -434,6 +503,8 @@ function render(r: ResultadoReforma) {
 	if (previa.textContent !== textoTotal && previa.textContent !== '') animar(previa.parentElement!, 'anima-pulso');
 	previa.textContent = textoTotal;
 	previa.parentElement!.classList.toggle('opacity-70', !r.total);
+	sequencia.innerHTML = htmlSequencia(r.sequencia);
+	renderCondominio(r);
 
 	if (!r.itens.length) {
 		itensMostrados = new Set();
@@ -455,15 +526,7 @@ function render(r: ResultadoReforma) {
 		.map((a) => `<p class="mt-2 text-xs text-amber-800">${esc(a)}</p>`)
 		.join('');
 
-	const regra = (x: RegraCondominio) => `<li>${esc(x.texto)}</li>`;
-	const regras =
-		r.regras.length || r.regrasGerais.length
-			? `<details class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950" ${r.regras.length ? 'open' : ''}>
-				<summary class="cursor-pointer font-semibold text-amber-900">Confira no seu condomínio${r.regras.length ? ` (${r.regras.length > 1 ? `${r.regras.length} itens ligados` : '1 item ligado'} ao que você marcou)` : ''}</summary>
-				<ul class="mt-1 list-disc space-y-0.5 pl-5">${[...r.regras, ...r.regrasGerais].map(regra).join('')}</ul></details>`
-			: '';
-
-	saida.innerHTML = `<ul class="divide-y divide-slate-100">${itens}</ul>${avisos}${regras}`;
+	saida.innerHTML = `<ul class="divide-y divide-slate-100">${itens}</ul>${avisos}`;
 }
 
 // ---------- ciclo ----------
@@ -534,6 +597,19 @@ botaoLimpar.addEventListener('click', () => {
 	atualizar();
 });
 
+// Balãozinho abaixo do botão de compartilhar: aparece por 2s e some.
+const avisoCopiado = document.querySelector<HTMLElement>('#aviso-copiado')!;
+let tempoAviso: ReturnType<typeof setTimeout> | undefined;
+function avisar(texto: string, ok: boolean) {
+	const icone = ok
+		? '<svg class="size-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+		: '';
+	avisoCopiado.innerHTML = `${icone}${esc(texto)}`;
+	avisoCopiado.classList.remove('opacity-0', 'translate-y-1');
+	clearTimeout(tempoAviso);
+	tempoAviso = setTimeout(() => avisoCopiado.classList.add('opacity-0', 'translate-y-1'), 2000);
+}
+
 botaoCompartilhar.addEventListener('click', async () => {
 	const url = location.href;
 	try {
@@ -542,15 +618,12 @@ botaoCompartilhar.addEventListener('click', async () => {
 			return;
 		}
 		await navigator.clipboard.writeText(url);
-		botaoCompartilhar.title = 'Link copiado';
-		botaoCompartilhar.classList.add('ring-2', 'ring-teal-500');
-		setTimeout(() => {
-			botaoCompartilhar.title = 'Compartilhar resultado';
-			botaoCompartilhar.classList.remove('ring-2', 'ring-teal-500');
-		}, 2000);
+		avisar('Link copiado!', true);
 	} catch (erro) {
 		// Usuário cancelou o compartilhamento: nada a fazer.
-		if ((erro as DOMException).name !== 'AbortError') console.error(erro);
+		if ((erro as DOMException).name === 'AbortError') return;
+		console.error(erro);
+		avisar('Não deu para copiar. Copie o endereço da página.', false);
 	}
 });
 
