@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import { NOME_SITE, caminho } from '../site.ts';
+---
+
+<Layout title={`Página não encontrada | ${NOME_SITE}`} description="Esta página não existe ou mudou de endereço." semIndice>
+	<Menu />
+	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-20 text-center">
+		<p class="text-sm font-semibold text-teal-700">Erro 404</p>
+		<h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Página não encontrada</h1>
+		<p class="mt-4 text-slate-600">O endereço pode ter mudado. Tente o guia ou a calculadora.</p>
+		<div class="mt-8 flex flex-wrap justify-center gap-3">
+			<a href={caminho('guia-prestadores/')} class="rounded-full bg-teal-700 px-5 py-2.5 font-semibold text-white hover:bg-teal-800">Ver prestadores</a>
+			<a href={caminho('simulador-reforma/')} class="rounded-full border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-50">Abrir a calculadora</a>
+			<a href={caminho('')} class="rounded-full px-5 py-2.5 font-semibold text-teal-700 hover:underline">Início</a>
+		</div>
+	</main>
+</Layout>

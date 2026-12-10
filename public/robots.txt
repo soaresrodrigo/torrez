@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://torrez.com.br/sitemap.xml
