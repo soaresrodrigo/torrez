@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { prestadoresVisiveis } from '../data/prestadores.ts';
 
 // Sitemap gerado no build, sem dependência extra. Pega as páginas de src/pages
 // (ignora as que começam com _ e as rotas dinâmicas).
@@ -11,7 +12,12 @@ export const GET: APIRoute = ({ site }) => {
 		.filter((p) => !/\/404\.astro$/.test(p))
 		.map((p) => p.replace(/^\.\//, '').replace(/\.astro$/, '').replace(/(^|\/)index$/, ''))
 		.sort();
-	const prioridade = (r: string) => (r === '' ? '1.0' : r === 'guia-prestadores' ? '0.9' : r === 'privacidade' ? '0.3' : '0.8');
+	// Páginas próprias (plano pago) do guia: uma rota por prestador.
+	const proprias = prestadoresVisiveis(false)
+		.filter((p) => p.plano === 'pagina')
+		.map((p) => `guia-prestadores/${p.slug}`);
+	rotas.push(...proprias);
+	const prioridade = (r: string) => (r === '' ? '1.0' : r === 'guia-prestadores' ? '0.9' : r === 'privacidade' ? '0.3' : r.startsWith('guia-prestadores/') ? '0.7' : '0.8');
 	const urls = rotas
 		.map((r) => {
 			// Com barra no fim: é a URL que o GitHub Pages serve e a canônica das páginas.

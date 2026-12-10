@@ -114,6 +114,40 @@
   }
 }
 
+/* Barra de rolagem na cor da marca (teal), fina e arredondada, no site todo. */
+:root {
+  scrollbar-color: var(--color-teal-600) var(--color-slate-100);
+}
+/* Safari (que ainda não aceita scrollbar-color) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-slate-100);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-teal-600);
+  border-radius: 9999px;
+  border: 3px solid var(--color-slate-100);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-teal-700);
+}
+/* Dentro de caixas arredondadas (ex.: balão "ler mais"): trilho transparente e longe dos cantos. */
+.rolagem {
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-teal-600) transparent;
+  scrollbar-width: thin;
+}
+.rolagem::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 1.5rem;
+}
+.rolagem::-webkit-scrollbar-thumb {
+  border-color: white;
+}
+
 /* ------------------------------------------------------------------
    Animações. Todas somem com "reduzir movimento" (fim do arquivo).
    ------------------------------------------------------------------ */

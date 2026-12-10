@@ -31,3 +31,19 @@ describe('cards de exemplo', () => {
 		assert.ok(prestadoresVisiveis(true).some((p) => p.status === 'exemplo'));
 	});
 });
+
+describe('páginas próprias (plano pago)', () => {
+	it('ativas têm serviços e área de atendimento', () => {
+		const pagas = prestadores.filter((p) => p.status === 'ativo' && p.plano === 'pagina');
+		assert.ok(pagas.length > 0);
+		for (const p of pagas) {
+			assert.ok((p.servicos?.length ?? 0) > 0, `${p.slug}: sem serviços`);
+			assert.ok(p.atendimento, `${p.slug}: sem atendimento`);
+		}
+	});
+	it('página do Rodrigo existe e tem Instagram', () => {
+		const r = prestadores.find((p) => p.slug === 'rodrigo-soares');
+		assert.equal(r?.plano, 'pagina');
+		assert.equal(r?.instagram, '@rodrigosoares.dev');
+	});
+});

@@ -1,0 +1,523 @@
+---
+// Página própria de um prestador do plano pago (modelo B: serviços, sem carrinho).
+// O desenho é o mesmo para todos (modelo); os textos, fotos e links vêm de src/data/prestadores.ts.
+// Seção sem dado não aparece. Quem não é do plano 'pagina' não ganha página. Ver nota 20 do Obsidian.
+import Layout from '../../layouts/Layout.astro';
+import Menu from '../../components/Menu.astro';
+import { nomeCategoria } from '../../data/categorias.ts';
+import { prestadoresVisiveis, type Prestador } from '../../data/prestadores.ts';
+import { NOME_SITE, caminho } from '../../site.ts';
+
+export function getStaticPaths() {
+	return prestadoresVisiveis(import.meta.env.DEV)
+		.filter((p) => p.plano === 'pagina')
+		.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Prestador };
+
+const url = (f: string) => (/^https?:/.test(f) ? f : caminho(f));
+// Carrossel do topo: capa primeiro, depois as outras fotos (sem repetir).
+const galeria = [...new Set([p.foto, ...(p.fotos ?? [])].filter((f): f is string => !!f))].map(url);
+const primeiroNome = (p.pessoa ?? p.nome).split(' ')[0];
+const zap = (mensagem: string) => `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+const msgGeral = `Olá, ${primeiroNome}! Vi a sua página no ${NOME_SITE}.`;
+const zapGeral = zap(msgGeral);
+const instagram = p.instagram?.replace(/^@/, '');
+const paragrafos = (p.descricaoLonga ?? '').split(/\n\s*\n/).filter(Boolean);
+const categorias = p.categorias.map((c) => nomeCategoria(c));
+const iniciais = p.nome
+	.split(/[\s·]+/)
+	.filter((s) => /^\p{L}/u.test(s) && s.length > 2)
+	.slice(0, 2)
+	.map((s) => s[0].toUpperCase())
+	.join('');
+
+// Ícone do link extra pelo endereço.
+const tipoLink = (u: string) => {
+	const h = new URL(u).hostname.replace(/^www\./, '');
+	if (h.endsWith('github.com')) return 'github';
+	if (h.endsWith('linkedin.com')) return 'linkedin';
+	if (h.endsWith('youtube.com') || h === 'youtu.be') return 'youtube';
+	if (h.endsWith('tiktok.com')) return 'tiktok';
+	if (h.endsWith('facebook.com')) return 'facebook';
+	return 'site';
+};
+const ICONES: Record<string, string> = {
+	github:
+		'<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/>',
+	linkedin:
+		'<path fill="currentColor" stroke="none" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4V9.5Z"/>',
+	youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path fill="currentColor" stroke="none" d="m10 9 5 3-5 3V9Z"/>',
+	tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.5 2.3 4 5 4"/>',
+	facebook: '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15V3Z"/>',
+	site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+};
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'ProfessionalService',
+	name: p.nome,
+	description: p.descricao,
+	url: Astro.url.href,
+	...(galeria[0] ? { image: new URL(galeria[0], Astro.site).href } : {}),
+	areaServed: p.atendimento ?? p.bairro ?? 'Salvador, BA',
+	sameAs: [...(instagram ? [`https://instagram.com/${instagram}`] : []), ...(p.links ?? []).map((l) => l.url)],
+	...(p.servicos?.length
+		? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Serviços', itemListElement: p.servicos.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.titulo, description: s.texto } })) } }
+		: {}),
+};
+
+const iconeWhats =
+	'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.4 11.4 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z';
+const botaoSecundario =
+	'aperta inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-teal-500 hover:text-teal-800';
+---
+
+<Layout
+	title={`${p.nome} | ${NOME_SITE}`}
+	description={`${p.descricao} Veja os serviços e chame direto pelo WhatsApp.`}
+	semIndice={p.status !== 'ativo'}
+>
+	<Menu />
+	<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	<main id="conteudo" class="bg-slate-50" data-whats={p.whatsapp} data-nome={primeiroNome} data-site={NOME_SITE}>
+		<!-- Topo: texto, botões e links à esquerda; carrossel de fotos à direita -->
+		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
+			<div class="mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-8 sm:px-6 md:grid-cols-2 md:items-center md:pt-12">
+				<div class="order-2 md:order-1">
+					<nav aria-label="Você está em" class="text-sm text-slate-500">
+						<a href={caminho('guia-prestadores')} class="underline-offset-2 hover:text-teal-800 hover:underline">← Guia de prestadores</a>
+					</nav>
+					<ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Categorias">
+						{categorias.map((c) => <li class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">{c}</li>)}
+					</ul>
+					<h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">{p.nome}</h1>
+					<p class="mt-3 text-lg leading-7 text-slate-600">{p.descricao}</p>
+					{p.bairro && <p class="mt-2 text-sm text-slate-500">Atende: {p.bairro}</p>}
+					<div class="mt-6 flex flex-wrap items-center gap-2">
+						<a
+							href={zapGeral}
+							target="_blank"
+							rel="noopener"
+							data-whatsapp={p.slug}
+							class="aperta inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={iconeWhats}></path></svg>
+							Chamar no WhatsApp
+						</a>
+						{
+							instagram && (
+								<a href={`https://instagram.com/${instagram}`} target="_blank" rel="noopener" class={`${botaoSecundario} hover:!border-pink-400 hover:!text-pink-600`}>
+									<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+									@{instagram}
+								</a>
+							)
+						}
+						{
+							p.links?.map((l) => (
+								<a href={l.url} target="_blank" rel="noopener" class={botaoSecundario}>
+									<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONES[tipoLink(l.url)]} />
+									{l.rotulo}
+								</a>
+							))
+						}
+					</div>
+				</div>
+
+				{
+					galeria.length > 0 && (
+						<div class="relative order-1 md:order-2">
+							<div class="pointer-events-none absolute inset-0 translate-x-3 -translate-y-3 rounded-[2rem] border-[3px] border-amber-400" aria-hidden="true"></div>
+							<div data-carrossel class="relative overflow-hidden rounded-[2rem] bg-teal-800" role="region" aria-roledescription="carrossel" aria-label={`Fotos de ${p.nome}`}>
+								<div data-trilho class="trilho flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto">
+									{galeria.map((src, i) => (
+										<img
+											src={src}
+											alt={`${p.nome}, foto ${i + 1} de ${galeria.length}`}
+											width="900"
+											height="675"
+											loading={i === 0 ? 'eager' : 'lazy'}
+											draggable="false"
+											class="size-full shrink-0 snap-center object-cover"
+										/>
+									))}
+								</div>
+								{galeria.length > 1 && (
+									<>
+										<button type="button" data-anterior aria-label="Foto anterior" class="seta left-3">
+											<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+										</button>
+										<button type="button" data-proxima aria-label="Próxima foto" class="seta right-3">
+											<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+										</button>
+										<div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/45 px-2 py-1.5">
+											{galeria.map((_, i) => (
+												<button
+													type="button"
+													data-ponto={i}
+													aria-label={`Ver foto ${i + 1}`}
+													aria-current={i === 0 ? 'true' : undefined}
+													class="size-2 rounded-full bg-white/50 transition-all aria-[current=true]:w-5 aria-[current=true]:bg-white"
+												></button>
+											))}
+										</div>
+									</>
+								)}
+							</div>
+						</div>
+					)
+				}
+			</div>
+		</section>
+
+		<!-- Serviços: cada um com foto; o cliente marca os que quer e pede um orçamento só -->
+		{
+			p.servicos && p.servicos.length > 0 && (
+				<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6" aria-labelledby="h-servicos">
+					<h2 id="h-servicos" class="text-2xl font-bold tracking-tight text-slate-900">Serviços</h2>
+					<p class="mt-1 text-slate-600">Marque o que você precisa e peça um orçamento só, pelo WhatsApp.</p>
+					<ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+						{p.servicos.map((s) => (
+							<li>
+								<label class="servico group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-teal-300">
+									<input type="checkbox" name="servico" value={s.titulo} class="sr-only" />
+									<div class="relative aspect-[16/9] overflow-hidden bg-teal-800">
+										{s.foto ? (
+											<img src={url(s.foto)} alt="" width="600" height="450" loading="lazy" class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+										) : (
+											<div class="sem-foto size-full" aria-hidden="true"></div>
+										)}
+										<span class="marca absolute right-3 top-3 grid size-9 place-items-center rounded-full border-2 border-white bg-black/30 text-white shadow transition" aria-hidden="true">
+											<svg class="size-5 opacity-0 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+										</span>
+									</div>
+									<div class="flex flex-1 flex-col p-5">
+										<h3 class="text-lg font-semibold text-slate-900">{s.titulo}</h3>
+										<p class="mt-2 flex-1 text-sm leading-6 text-slate-600">{s.texto}</p>
+										<span class="mt-4 text-sm font-semibold">
+											<span class="rotulo-off text-teal-700">+ Incluir no orçamento</span>
+											<span class="rotulo-on hidden text-amber-800">✓ Incluído no orçamento</span>
+										</span>
+									</div>
+								</label>
+							</li>
+						))}
+					</ul>
+					<!-- Fica grudado embaixo enquanto a lista de serviços está na tela -->
+					<div class="sticky bottom-4 z-10 mt-6 flex justify-center">
+						<a
+							id="pedir-orcamento"
+							href={zap(`${msgGeral} Quero um orçamento.`)}
+							target="_blank"
+							rel="noopener"
+							data-whatsapp={p.slug}
+							class="aperta inline-flex min-h-12 items-center gap-2 rounded-full bg-emerald-600 px-6 text-base font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-700"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={iconeWhats}></path></svg>
+							<span data-texto>Pedir orçamento</span>
+						</a>
+					</div>
+				</section>
+			)
+		}
+
+		<!-- Como funciona: linha do tempo (vertical no celular, horizontal no computador) -->
+		{
+			p.etapas && p.etapas.length > 0 && (
+				<section class="bg-white py-12" aria-labelledby="h-como">
+					<div class="mx-auto max-w-6xl px-4 sm:px-6">
+						<h2 id="h-como" class="text-2xl font-bold tracking-tight text-slate-900">Como funciona</h2>
+						<ol class="timeline mt-8 md:grid md:gap-4" style={`--etapas: ${p.etapas.length}`}>
+							{p.etapas.map((e, i) => (
+								<li class="etapa relative flex gap-4 pb-8 last:pb-0 md:block md:pb-0 md:text-center">
+									<span class="relative z-10 grid size-10 shrink-0 place-items-center rounded-full bg-amber-400 text-sm font-bold text-amber-950 ring-4 ring-white md:mx-auto" aria-hidden="true">
+										{i + 1}
+									</span>
+									<div class="pt-1.5 md:mt-4 md:px-2 md:pt-0">
+										<h3 class="font-semibold text-slate-900">{e.titulo}</h3>
+										<p class="mt-1 text-sm leading-6 text-slate-600">{e.texto}</p>
+									</div>
+								</li>
+							))}
+						</ol>
+					</div>
+				</section>
+			)
+		}
+
+		<!-- Trabalhos: foto de cada projeto -->
+		{
+			p.projetos && p.projetos.length > 0 && (
+				<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6" aria-labelledby="h-portfolio">
+					<h2 id="h-portfolio" class="text-2xl font-bold tracking-tight text-slate-900">Trabalhos</h2>
+					<ul class="mt-6 grid gap-5 sm:grid-cols-2">
+						{p.projetos.map((pr) => (
+							<li class="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+								<div class="aspect-[1200/630] overflow-hidden bg-teal-800">
+									{pr.foto ? (
+										<img src={url(pr.foto)} alt={`Projeto ${pr.titulo}`} width="1200" height="630" loading="lazy" class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+									) : (
+										<div class="sem-foto grid size-full place-items-center" aria-hidden="true">
+											<span class="text-5xl font-extrabold text-amber-300">{iniciais}</span>
+										</div>
+									)}
+								</div>
+								<div class="p-5">
+									<h3 class="text-lg font-semibold text-slate-900">{pr.titulo}</h3>
+									<p class="mt-2 text-sm leading-6 text-slate-600">{pr.texto}</p>
+									{pr.link && (
+										<a href={pr.link} target="_blank" rel="noopener" class="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-teal-700 underline-offset-2 hover:underline">
+											Ver o projeto <span aria-hidden="true">→</span>
+										</a>
+									)}
+								</div>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		<!-- Sobre e onde atende: desenho do modelo, texto de cada prestador -->
+		{
+			(paragrafos.length > 0 || p.atendimento) && (
+				<section class="bg-white py-12">
+					<div class="mx-auto grid max-w-6xl gap-5 px-4 sm:px-6 md:grid-cols-2">
+						{paragrafos.length > 0 && (
+							<div class="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200">
+								<div class="flex items-center gap-3">
+									<span class="grid size-11 place-items-center rounded-xl bg-teal-100 text-teal-700" aria-hidden="true">
+										<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+									</span>
+									<h2 class="text-2xl font-bold tracking-tight text-slate-900">Sobre</h2>
+								</div>
+								{paragrafos.map((t) => <p class="mt-4 leading-7 text-slate-700">{t}</p>)}
+							</div>
+						)}
+						{p.atendimento && (
+							<div class="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200">
+								<div class="flex items-center gap-3">
+									<span class="grid size-11 place-items-center rounded-xl bg-amber-100 text-amber-700" aria-hidden="true">
+										<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+									</span>
+									<h2 class="text-2xl font-bold tracking-tight text-slate-900">Onde atende</h2>
+								</div>
+								<p class="mt-4 leading-7 text-slate-700">{p.atendimento}</p>
+							</div>
+						)}
+					</div>
+				</section>
+			)
+		}
+
+		<!-- Perguntas -->
+		{
+			p.perguntas && p.perguntas.length > 0 && (
+				<section class="mx-auto max-w-3xl px-4 py-12 sm:px-6" aria-labelledby="h-perguntas">
+					<h2 id="h-perguntas" class="text-2xl font-bold tracking-tight text-slate-900">Perguntas frequentes</h2>
+					<div class="mt-6 divide-y divide-slate-200 rounded-2xl bg-white ring-1 ring-slate-200">
+						{p.perguntas.map((q) => (
+							<details class="group p-5">
+								<summary class="flex min-h-8 cursor-pointer list-none items-center justify-between gap-4 font-medium text-teal-700 [&::-webkit-details-marker]:hidden">
+									{q.pergunta}
+									<span class="text-xl text-slate-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+								</summary>
+								<p class="mt-3 leading-7 text-slate-600">{q.resposta}</p>
+							</details>
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		<!-- Chamada final -->
+		<section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+			<div class="rounded-3xl bg-teal-800 p-8 text-center text-white sm:p-10">
+				<h2 class="text-2xl font-bold tracking-tight">Vamos conversar?</h2>
+				<p class="mt-2 text-teal-100">A conversa é direta, pelo WhatsApp, e o orçamento não tem compromisso.</p>
+				<a
+					href={zapGeral}
+					target="_blank"
+					rel="noopener"
+					data-whatsapp={p.slug}
+					class="aperta mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-500 px-6 text-base font-semibold text-white transition hover:bg-emerald-600"
+				>
+					<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={iconeWhats}></path></svg>
+					Chamar no WhatsApp
+				</a>
+			</div>
+			<p class="mt-6 text-center text-xs leading-5 text-slate-500">
+				Página de divulgação do próprio prestador, que não é verificado pelo {NOME_SITE}. A contratação e o pagamento são direto com ele.
+				<a href={caminho('guia-prestadores')} class="underline underline-offset-2">Ver os cuidados no guia</a>.
+			</p>
+		</section>
+	</main>
+</Layout>
+
+<style>
+	.trilho {
+		scrollbar-width: none;
+		scroll-behavior: smooth;
+	}
+	.trilho::-webkit-scrollbar {
+		display: none;
+	}
+	.trilho img {
+		-webkit-user-drag: none;
+		user-select: none;
+	}
+	.seta {
+		position: absolute;
+		top: 50%;
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		place-items: center;
+		border-radius: 9999px;
+		background: var(--color-amber-400);
+		color: var(--color-amber-950);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+		transform: translateY(-50%);
+		opacity: 0;
+		transition: opacity 150ms;
+	}
+	[data-carrossel]:hover .seta,
+	.seta:focus-visible {
+		opacity: 1;
+	}
+	.seta:hover {
+		background: var(--color-amber-300);
+	}
+	.seta:disabled {
+		opacity: 0 !important;
+		pointer-events: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.trilho {
+			scroll-behavior: auto;
+		}
+	}
+	.sem-foto {
+		background:
+			radial-gradient(rgb(251 191 36 / 0.25) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
+			var(--color-teal-800);
+	}
+
+	/* Serviço marcado: contorno âmbar, check preenchido e rótulo trocado. */
+	.servico:has(input:checked) {
+		box-shadow: 0 0 0 3px var(--color-amber-400);
+	}
+	.servico:has(input:checked) .marca {
+		background: var(--color-amber-400);
+		border-color: var(--color-amber-400);
+		color: var(--color-amber-950);
+	}
+	.servico:has(input:checked) .marca svg {
+		opacity: 1;
+	}
+	.servico:has(input:checked) .rotulo-off {
+		display: none;
+	}
+	.servico:has(input:checked) .rotulo-on {
+		display: inline;
+	}
+	.servico:has(input:focus-visible) {
+		outline: 2px solid var(--color-teal-600);
+		outline-offset: 3px;
+	}
+
+	/* Linha do tempo: traço ligando as bolinhas. Celular: vertical; computador: horizontal. */
+	.etapa::before {
+		content: '';
+		position: absolute;
+		left: 1.25rem;
+		top: 2.5rem;
+		bottom: 0;
+		width: 2px;
+		margin-left: -1px;
+		background: var(--color-amber-300);
+	}
+	.etapa:last-child::before {
+		display: none;
+	}
+	@media (min-width: 48rem) {
+		.timeline {
+			grid-template-columns: repeat(var(--etapas), minmax(0, 1fr));
+		}
+		.etapa::before {
+			left: 50%;
+			right: calc(-50% - 1rem); /* atravessa o espaço entre as colunas */
+			top: 1.25rem;
+			bottom: auto;
+			width: auto;
+			height: 2px;
+			margin: -1px 0 0 0;
+		}
+	}
+</style>
+
+<script>
+	// Carrossel do topo: troca sozinho, setas, bolinhas e arrastar. Para com foco, toque, aba escondida,
+	// fora da tela e para quem pede "reduzir movimento".
+	const INTERVALO = 4500;
+	const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const el = document.querySelector<HTMLElement>('[data-carrossel]');
+	const pontos = el ? [...el.querySelectorAll<HTMLButtonElement>('[data-ponto]')] : [];
+	if (el && pontos.length > 1) {
+		const trilho = el.querySelector<HTMLElement>('[data-trilho]')!;
+		const anterior = el.querySelector<HTMLButtonElement>('[data-anterior]')!;
+		const proxima = el.querySelector<HTMLButtonElement>('[data-proxima]')!;
+		const total = pontos.length;
+		const atual = () => Math.round(trilho.scrollLeft / trilho.clientWidth);
+		const ir = (i: number) => trilho.scrollTo({ left: ((i + total) % total) * trilho.clientWidth });
+		const marcar = () => {
+			const i = atual();
+			pontos.forEach((p, j) => (j === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
+			anterior.disabled = i === 0;
+			proxima.disabled = i === total - 1;
+		};
+		let timer: number | undefined;
+		let foco = false;
+		let visivel = true;
+		const tocar = () => {
+			clearInterval(timer);
+			if (semMovimento || foco || !visivel || document.hidden) return;
+			timer = window.setInterval(() => ir(atual() + 1), INTERVALO);
+		};
+		const manual = (i: number) => (ir(i), tocar());
+		trilho.addEventListener('scroll', marcar, { passive: true });
+		anterior.addEventListener('click', () => manual(atual() - 1));
+		proxima.addEventListener('click', () => manual(atual() + 1));
+		pontos.forEach((p, i) => p.addEventListener('click', () => manual(i)));
+		trilho.addEventListener('touchstart', () => clearInterval(timer), { passive: true });
+		trilho.addEventListener('touchend', tocar, { passive: true });
+		el.addEventListener('focusin', () => ((foco = true), tocar()));
+		el.addEventListener('focusout', () => ((foco = false), tocar()));
+		document.addEventListener('visibilitychange', tocar);
+		new IntersectionObserver(([e]) => ((visivel = e.isIntersecting), tocar()), { threshold: 0.3 }).observe(el);
+		marcar();
+		tocar();
+	}
+
+	// Orçamento: um botão só, com a mensagem montada a partir dos serviços marcados.
+	const main = document.querySelector<HTMLElement>('main[data-whats]');
+	const botao = document.querySelector<HTMLAnchorElement>('#pedir-orcamento');
+	if (main && botao) {
+		const { whats, nome, site } = main.dataset;
+		const texto = botao.querySelector<HTMLElement>('[data-texto]')!;
+		const caixas = [...document.querySelectorAll<HTMLInputElement>('input[name="servico"]')];
+		const atualizar = () => {
+			const marcados = caixas.filter((c) => c.checked).map((c) => c.value);
+			const base = `Olá, ${nome}! Vi a sua página no ${site}.`;
+			const msg = marcados.length
+				? `${base} Quero um orçamento de:\n${marcados.map((m) => `• ${m}`).join('\n')}`
+				: `${base} Quero um orçamento.`;
+			botao.href = `https://wa.me/${whats}?text=${encodeURIComponent(msg)}`;
+			texto.textContent =
+				marcados.length === 0 ? 'Pedir orçamento' : marcados.length === 1 ? 'Pedir orçamento de 1 serviço' : `Pedir orçamento de ${marcados.length} serviços`;
+		};
+		caixas.forEach((c) => c.addEventListener('change', atualizar));
+		atualizar();
+	}
+</script>

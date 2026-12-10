@@ -55,21 +55,7 @@ const ex = (
 });
 
 export const exemplos: unknown[] = [
-	// Perfil completo (página própria, pago): mostra como fica quem pagar.
-	{
-		slug: 'rodrigo-soares',
-		nome: 'Rodrigo Soares',
-		categorias: ['sites'],
-		descricao: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
-		whatsapp: '5571987784959',
-		foto: foto('code'),
-		tags: ['fez este site'],
-		linkedin: 'https://www.linkedin.com/',
-		fotos: ['code', 'study', 'house'].map((t) => foto(t)),
-		status: 'exemplo',
-		consentimento_em: null,
-		plano: 'pagina',
-	},
+	// Perfil completo (página própria, pago): o real é o do Rodrigo, em prestadores.ts. Aqui ficam dois exemplos fictícios.
 	ex(1, 'ana-baloes', 'Ana Paula Balões & Festas', ['festas'], 'Decoração de aniversário, chá de bebê e mesa posta. Arco de balões desconstruído.', 'balloons', { bairro: 'Piatã e Itapuã' }),
 	ex(2, 'doces-da-cris', 'Doces da Cris', ['comida'], 'Bolos decorados, docinhos finos e bolo de pote por encomenda.', 'cake', { plano: 'pagina', instagram: '@docesdacris', fotos: ['cake', 'cake2', 'party'].map((t) => foto(t)) }),
 	ex(3, 'leo-personal', 'Léo Santana Personal', ['personal'], 'Treino funcional e musculação no seu condomínio ou na academia do prédio.', 'trainer', { plano: 'pagina', instagram: '@leopersonal', fotos: ['trainer', 'gym', 'food2'].map((t) => foto(t)) }),

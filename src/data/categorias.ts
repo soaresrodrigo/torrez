@@ -1,5 +1,5 @@
 // Categorias da vitrine de prestadores. Lista fixa: o filtro só mostra as que têm card.
-// Saúde (psicologia, fisioterapia) fica fora. Personal trainer (educação física) tem regra de
+// Saúde (psicologia, fisioterapia) e advocacia (regras de publicidade da OAB) ficam fora. Personal trainer (educação física) tem regra de
 // publicidade do conselho (CREF): conferir antes de publicar um card real nessa categoria.
 export const CATEGORIAS = [
 	{ id: 'pintura', nome: 'Pintura', sinonimos: ['pintor', 'textura', 'lixar parede'] },

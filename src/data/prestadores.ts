@@ -103,16 +103,59 @@ const dados = [
 		plano: 'gratis',
 	},
 	{
+		// Página própria (modelo B, serviços), a demonstração do plano pago. Textos dos serviços, etapas e perguntas:
+		// rascunho do Rodrigo, ajustar quando ele quiser (preço e prazo só no orçamento, nada prometido aqui).
 		slug: 'rodrigo-soares',
-		nome: 'Rodrigo Soares',
+		nome: 'Rodrigo Soares · Desenvolvedor',
+		pessoa: 'Rodrigo Soares',
 		categorias: ['sites'],
 		descricao: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
 		whatsapp: '5571987784959',
 		foto: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&h=900&q=75',
-		tags: ['fez este site'],
+		tags: ['fez este site', 'site', 'landing page', 'sistema', 'loja virtual', 'desenvolvedor', 'programador'],
 		status: 'ativo',
 		consentimento_em: '2026-12-09',
-		plano: 'gratis',
+		plano: 'pagina',
+		instagram: '@rodrigosoares.dev',
+		// Carrossel do topo (fotos do Unsplash, Unsplash License; trocar por fotos próprias quando houver).
+		fotos: [
+			'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&h=675&q=75',
+			'https://images.unsplash.com/photo-1522542550221-31fd19575a2d?auto=format&fit=crop&w=900&h=675&q=75',
+			'https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=900&h=675&q=75',
+		],
+		bairro: 'Salvador e Lauro de Freitas',
+		atendimento: 'Salvador e Lauro de Freitas, presencial ou online. Atendo também clientes de outras cidades por videochamada e WhatsApp.',
+		descricaoLonga:
+			'Sou desenvolvedor em Salvador. Criei o Torre Z, este guia de prestadores com a calculadora de reforma, e faço o mesmo para o seu negócio: um lugar na internet onde o cliente entende o que você faz e chama direto no WhatsApp.\n\nPrefiro conversar antes de propor qualquer coisa. Cada negócio é diferente, então o orçamento sai depois de saber o que você precisa.',
+		servicos: [
+			{ foto: 'prestadores/servico-pagina-torre-z.jpg', titulo: 'Página no Torre Z', texto: 'Uma página só sua dentro do guia, com seus serviços, fotos, Instagram e botão de WhatsApp. É o jeito mais rápido de começar.' },
+			{ foto: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=900&h=675&q=75', titulo: 'Landing page', texto: 'Uma página única e objetiva para divulgar um serviço, um produto ou uma promoção, pensada para o cliente chamar no WhatsApp.' },
+			{ foto: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&h=675&q=75', titulo: 'Site completo com domínio próprio', texto: 'Site com várias páginas, o seu endereço na internet (.com.br) e boa aparência no celular, para o Google encontrar o seu negócio.' },
+			{ foto: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&h=675&q=75', titulo: 'Sistema sob medida', texto: 'Cardápio com carrinho que manda o pedido pelo WhatsApp, formulários, cálculos, painéis e outras ferramentas feitas para a sua rotina.' },
+			{ foto: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&h=675&q=75', titulo: 'Manutenção e atualizações', texto: 'Troca de preços, fotos e textos, e ajustes depois que o site está no ar, para você não depender de ninguém para mudar uma informação.' },
+		],
+		etapas: [
+			{ titulo: 'Conversa', texto: 'Você me conta o que faz, para quem e o que quer que o cliente faça ao chegar na página.' },
+			{ titulo: 'Proposta', texto: 'Mando o que será feito, o valor e o prazo, por escrito, antes de começar.' },
+			{ titulo: 'Desenvolvimento', texto: 'Monto a página com os seus textos e fotos e mostro o andamento pelo WhatsApp.' },
+			{ titulo: 'Revisão', texto: 'Você confere, pede os ajustes e só publico quando estiver do seu jeito.' },
+			{ titulo: 'No ar', texto: 'Publico e explico como pedir mudanças depois.' },
+		],
+		projetos: [
+			{
+				titulo: 'Torre Z',
+				texto: 'Este site: guia de prestadores de Salvador e Lauro de Freitas e calculadora de reforma para casa e apartamento. Feito do zero, grátis para quem usa.',
+				link: 'https://torrez.com.br/',
+				foto: 'og/torre-z.png',
+			},
+		],
+		perguntas: [
+			{ pergunta: 'Quanto custa?', resposta: 'Depende do que você precisa. Depois da conversa eu mando o valor por escrito, sem compromisso.' },
+			{ pergunta: 'Em quanto tempo fica pronto?', resposta: 'O prazo vai na proposta, porque muda com o tamanho do projeto. Uma página simples é mais rápida do que um sistema.' },
+			{ pergunta: 'Preciso ter domínio e hospedagem?', resposta: 'Não precisa chegar com nada. Eu oriento o registro do endereço e a publicação, e explico o que tem custo e o que não tem.' },
+			{ pergunta: 'Depois de pronto, consigo mudar preços e fotos?', resposta: 'Sim. Você me pede pelo WhatsApp e eu atualizo, ou combinamos uma forma de você mesmo editar.' },
+			{ pergunta: 'Os pedidos passam por você?', resposta: 'Não. O cliente chama você direto no WhatsApp, e o pagamento é entre vocês dois.' },
+		],
 	},
 	{
 		// Viviane autorizou por escrito em 10/12/2026, 08:42 ("Autorizo sim"), do número 71 99301-2737.
@@ -174,7 +217,13 @@ const dados = [
 	},
 ];
 
-const servico = z.object({ titulo: z.string().min(1), texto: z.string().min(1) });
+const servico = z.object({ titulo: z.string().min(1), texto: z.string().min(1), foto: z.string().optional() });
+// Links extras no topo da página própria (GitHub, LinkedIn, site, YouTube...). O ícone sai do endereço.
+const link = z.object({ rotulo: z.string().min(1), url: z.url() });
+// Modelo B (serviços): etapas do atendimento, projetos do portfólio e perguntas frequentes da página própria.
+const etapa = z.object({ titulo: z.string().min(1), texto: z.string().min(1) });
+const projeto = z.object({ titulo: z.string().min(1), texto: z.string().min(1), link: z.url().optional(), foto: z.string().optional() });
+const pergunta = z.object({ pergunta: z.string().min(1), resposta: z.string().min(1) });
 
 const prestadorSchema = z
 	.object({
@@ -200,14 +249,18 @@ const prestadorSchema = z
 		site: z.url().optional(),
 		descricaoLonga: z.string().optional(),
 		servicos: z.array(servico).optional(),
+		links: z.array(link).optional(),
+		etapas: z.array(etapa).optional(),
+		projetos: z.array(projeto).optional(),
+		perguntas: z.array(pergunta).optional(),
 		fotos: z.array(z.string()).optional(),
 		atendimento: z.string().optional(),
 	})
 	.refine((p) => p.status !== 'ativo' || p.consentimento_em !== null, {
 		message: 'card ativo precisa de consentimento_em (autorização por escrito)',
 	})
-	.refine((p) => p.plano !== 'pagina' || p.status === 'exemplo' || ((p.servicos?.length ?? 0) > 0 && (p.fotos?.length ?? 0) >= 3 && !!p.atendimento), {
-		message: 'página completa precisa de serviços, 3+ fotos e área de atendimento',
+	.refine((p) => p.plano !== 'pagina' || p.status === 'exemplo' || ((p.servicos?.length ?? 0) > 0 && !!p.atendimento), {
+		message: 'página completa precisa de serviços e área de atendimento',
 	});
 
 export type Prestador = z.infer<typeof prestadorSchema>;
@@ -223,9 +276,11 @@ export const prestadores: Prestador[] = lista;
 const listaExemplos = z.array(prestadorSchema).parse(exemplos);
 
 /**
- * Ordem alfabética para todos. Página completa NÃO sobe: posição comprada é anúncio (fase 2, nota 14).
+ * Ordem: perfis completos (dourados, plano 'pagina') primeiro; dentro de cada grupo, ordem alfabética.
+ * Decisão do Rodrigo em 10/12/2026 (antes a página completa não subia na lista).
  */
-const ordenar = (l: Prestador[]) => [...l].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+const ordenar = (l: Prestador[]) =>
+	[...l].sort((a, b) => Number(b.plano === 'pagina') - Number(a.plano === 'pagina') || a.nome.localeCompare(b.nome, 'pt-BR'));
 
 /**
  * Site publicado: só os ativos (com autorização).
