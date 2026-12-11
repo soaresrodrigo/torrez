@@ -1,4 +1,6 @@
 import { arred, medidasComodo } from './medidas.ts';
+import { ehPadrao, normalizarRevestimento, partesRevestimento, revestimentoPadrao } from './revestimentos.ts';
+import type { ParteRevestimento, Revestimento } from './revestimentos.ts';
 import { EXTRAS_ID, SERVICOS, servicoSeAplica } from './servicos.ts';
 import type { ServicoDef } from './servicos.ts';
 import type { Planta, PrecoReferencia, RegraCondominio, Selecao, UnidadePreco } from './tipos.ts';
@@ -8,8 +10,19 @@ export const PERDA_PADRAO = 0.1;
 export interface EntradaReforma {
 	planta: Planta;
 	selecao: Selecao;
-	/** fração de perda de material; padrão 0,10 */
+	/** fração de perda de material; padrão 0,10 (o revestimento de parede usa a perda de cada revestimento) */
 	perda?: number;
+	/** revestimentos de parede por cômodo; cômodo ausente = 1 revestimento nas 4 paredes */
+	revestimentos?: Record<string, Revestimento[]>;
+}
+
+/** Revestimentos de parede de um cômodo, para mostrar cada um no resultado. */
+export interface RevestimentosDoComodo {
+	comodo: string;
+	nome: string;
+	/** a pessoa mexeu na configuração (mais de um, outras paredes, outra peça ou perda) */
+	personalizado: boolean;
+	partes: ParteRevestimento[];
 }
 
 export interface DadosReforma {
@@ -26,6 +39,8 @@ export interface ItemQuantidade {
 	quantidade: number;
 	/** quantidade de material a comprar (com perda, quando o serviço tem perda) */
 	comPerda: number;
+	/** só no revestimento de parede: os revestimentos de cada cômodo */
+	revestimentos?: RevestimentosDoComodo[];
 }
 
 export interface FaixaPreco {
@@ -118,6 +133,41 @@ export function normalizarSelecao(planta: Planta, selecao: Selecao): Selecao {
 const arredDezenaAbaixo = (v: number) => Math.floor(v / 10) * 10;
 const arredDezenaAcima = (v: number) => Math.ceil(v / 10) * 10;
 
+/**
+ * Revestimento de parede: em cada cômodo marcado, soma os revestimentos dele (paredes escolhidas,
+ * faixas e a perda de cada um). Sem configuração, vale 1 revestimento nas 4 paredes.
+ */
+function itemRevestimento(
+	planta: Planta,
+	marcados: ItemQuantidade['porComodo'],
+	revestimentos: Record<string, Revestimento[]>,
+): ItemQuantidade {
+	const servico = SERVICOS.find((s) => s.id === 'revestimento-parede')!;
+	const porComodo: ItemQuantidade['porComodo'] = [];
+	const detalhes: RevestimentosDoComodo[] = [];
+	for (const m of marcados) {
+		const comodo = planta.comodos.find((c) => c.id === m.comodo)!;
+		const configurados = (revestimentos[comodo.id] ?? [])
+			.map((r) => normalizarRevestimento(r, comodo))
+			.filter((r): r is Revestimento => !!r);
+		const lista = configurados.length ? configurados : [revestimentoPadrao()];
+		const partes = partesRevestimento(comodo, planta, lista);
+		porComodo.push({ comodo: comodo.id, nome: comodo.nome, quantidade: arred(partes.reduce((s, p) => s + p.quantidade, 0)) });
+		detalhes.push({ comodo: comodo.id, nome: comodo.nome, personalizado: !ehPadrao(revestimentos[comodo.id]), partes });
+	}
+	const quantidade = arred(porComodo.reduce((s, p) => s + p.quantidade, 0));
+	const comPerda = arred(detalhes.reduce((s, d) => s + d.partes.reduce((t, p) => t + p.comPerda, 0), 0));
+	return {
+		servico: servico.id,
+		nome: servico.nome,
+		unidade: servico.unidade,
+		porComodo,
+		quantidade,
+		comPerda,
+		revestimentos: detalhes,
+	};
+}
+
 export function calcularReforma(entrada: EntradaReforma, dados: DadosReforma): ResultadoReforma {
 	const { planta } = entrada;
 	const perda = entrada.perda ?? PERDA_PADRAO;
@@ -136,6 +186,10 @@ export function calcularReforma(entrada: EntradaReforma, dados: DadosReforma): R
 				: planta.comodos
 						.filter((c) => selecao[c.id]?.includes(servico.id))
 						.map((c) => ({ comodo: c.id, nome: c.nome, quantidade: quantidadeBase(servico, planta, c.id) }));
+		if (servico.id === 'revestimento-parede') {
+			itens.push(itemRevestimento(planta, porComodo, entrada.revestimentos ?? {}));
+			continue;
+		}
 		const quantidade = arred(porComodo.reduce((s, p) => s + p.quantidade, 0));
 		const comPerda = servico.perda ? arred(quantidade * (1 + perda)) : quantidade;
 		itens.push({ servico: servico.id, nome: servico.nome, unidade: servico.unidade, porComodo, quantidade, comPerda });

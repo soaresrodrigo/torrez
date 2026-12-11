@@ -6,3 +6,4 @@ export * from './url.ts';
 export * from './layout.ts';
 export * from './categorias.ts';
 export * from './edicao.ts';
+export * from './revestimentos.ts';

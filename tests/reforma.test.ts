@@ -5,6 +5,8 @@ import plantaJson from '../src/data/planta-comum.json' with { type: 'json' };
 import { arred, medidasComodo } from '../src/lib/calc/medidas.ts';
 import { aplicarPacote } from '../src/lib/calc/servicos.ts';
 import { calcularReforma } from '../src/lib/calc/reforma.ts';
+import { normalizarRevestimento, partesRevestimento, revestimentoPadrao } from '../src/lib/calc/revestimentos.ts';
+import type { Lado, Revestimento } from '../src/lib/calc/revestimentos.ts';
 import { lerEstado, serializarEstado } from '../src/lib/calc/url.ts';
 import { layoutPlanta, sobreposicoes } from '../src/lib/calc/layout.ts';
 import {
@@ -45,38 +47,38 @@ const dados = { precos, regras };
 
 // Totais esperados da planta padrão (ver nota 07 Regras de cálculo).
 describe('conferência com os totais da planta', () => {
-	it('piso total 34,92 m²', () => {
-		assert.equal(arred(soma(planta.comodos.map((c) => c.id), 'piso'), 2), 34.92);
+	it('piso total 37,24 m²', () => {
+		assert.equal(arred(soma(planta.comodos.map((c) => c.id), 'piso'), 2), 37.24);
 	});
-	it('piso sem banheiro 32,61 m²', () => {
-		assert.equal(soma(['q1', 'q2', 'sala', 'circ', 'coz'], 'piso'), 32.61);
+	it('piso sem banheiro 34,93 m²', () => {
+		assert.equal(soma(['q1', 'q2', 'sala', 'circ', 'coz'], 'piso'), 34.93);
 	});
 	it('banheiro até o teto 16,64 m² bruto', () => {
 		assert.equal(m('ban').paredeBruta, 16.64);
 	});
-	it('cozinha 28,34 m² bruto', () => {
-		assert.equal(m('coz').paredeBruta, 28.34);
+	it('cozinha 29,64 m² bruto', () => {
+		assert.equal(m('coz').paredeBruta, 29.64);
 	});
-	it('paredes secas 110,2 m² bruto e ~100 m² líquido', () => {
+	it('paredes secas 115,2 m² bruto e ~106,5 m² líquido', () => {
 		const secas = planta.comodos.filter((c) => c.tipo === 'seca').map((c) => c.id);
-		assert.equal(arred(soma(secas, 'paredeBruta'), 1), 110.2);
+		assert.equal(arred(soma(secas, 'paredeBruta'), 1), 115.2);
 		const liquida = soma(secas, 'paredeLiquida');
-		assert.ok(liquida > 95 && liquida < 105, `parede seca líquida = ${liquida}`);
+		assert.ok(liquida > 100 && liquida < 110, `parede seca líquida = ${liquida}`);
 	});
 });
 
 describe('medidasComodo', () => {
 	it('desconta porta 0,80 × 2,10 da parede e 0,80 do rodapé', () => {
-		const q2 = m('q2'); // 2,00 × 3,05, 1 porta, 1 janela 1,20 × 1,00
-		assert.equal(q2.perimetro, 10.1);
-		assert.equal(q2.paredeBruta, 26.26);
-		assert.equal(q2.paredeLiquida, arred(26.26 - 1.68 - 1.2));
-		assert.equal(q2.rodape, 9.3);
+		const q2 = m('q2'); // 2,00 × 3,50, 1 porta, 1 janela 1,20 × 1,00
+		assert.equal(q2.perimetro, 11);
+		assert.equal(q2.paredeBruta, 28.6);
+		assert.equal(q2.paredeLiquida, arred(28.6 - 1.68 - 1.2));
+		assert.equal(q2.rodape, 10.2);
 	});
 	it('lado aberto reduz perímetro, parede e rodapé', () => {
 		const sala = planta.comodos.find((c) => c.id === 'sala')!;
 		const aberta = medidasComodo({ ...sala, ladoAberto: 2.4 }, planta);
-		assert.equal(aberta.perimetro, 12.9 - 2.4);
+		assert.equal(aberta.perimetro, arred(13.8 - 2.4));
 	});
 });
 
@@ -84,8 +86,8 @@ describe('calcularReforma', () => {
 	it('piso com 10% de perda', () => {
 		const r = calcularReforma({ planta, selecao: { sala: ['piso'], q1: ['piso'] } }, dados);
 		const piso = r.itens.find((i) => i.servico === 'piso')!;
-		assert.equal(piso.quantidade, 17.16);
-		assert.equal(piso.comPerda, 18.88);
+		assert.equal(piso.quantidade, 18.24);
+		assert.equal(piso.comPerda, 20.06);
 		assert.equal(r.total, null);
 		assert.deepEqual(r.semPreco, ['Piso cerâmico ou porcelanato']);
 	});
@@ -97,8 +99,8 @@ describe('calcularReforma', () => {
 
 	it('preço por m² multiplica a área sem perda e arredonda para a dezena', () => {
 		const r = calcularReforma({ planta, selecao: { q2: ['pintura-parede'] } }, dados);
-		// q2: 23,38 m² × 22 = 514,4 → 510; × 45 = 1052,1 → 1060
-		assert.deepEqual([r.precos[0].min, r.precos[0].max], [510, 1060]);
+		// q2: 25,72 m² × 22 = 565,8 → 560; × 45 = 1157,4 → 1160
+		assert.deepEqual([r.precos[0].min, r.precos[0].max], [560, 1160]);
 		assert.equal(r.precos[0].servico, 'pintura-parede');
 	});
 
@@ -190,7 +192,7 @@ describe('edição da planta', () => {
 	it('layout padrão bate com o desenho original e espelha', () => {
 		const lay = layoutPlanta(planta);
 		assert.equal(arred(lay.largura, 2), 5.5);
-		assert.equal(arred(lay.altura, 2), 7.15);
+		assert.equal(arred(lay.altura, 2), 7.6);
 		const q1 = layoutPlanta(planta, true).comodos.find((c) => c.id === 'q1')!;
 		assert.equal(arred(q1.x + q1.w, 2), 5.5);
 	});
@@ -198,15 +200,15 @@ describe('edição da planta', () => {
 	it('alargar um cômodo empurra os da direita que estão de frente para ele', () => {
 		const p = redimensionarComodo(planta, 'q1', 3, 3.1);
 		assert.deepEqual(pos(p, 'ban'), [3, 0, 1.1, 2.1]);
-		assert.deepEqual(pos(p, 'q2'), [4.1, 0, 2, 3.05]);
-		assert.deepEqual(pos(p, 'sala'), [0, 3.1, 2.4, 4.05]);
+		assert.deepEqual(pos(p, 'q2'), [4.1, 0, 2, 3.5]);
+		assert.deepEqual(pos(p, 'sala'), [0, 3.1, 2.4, 4.5]);
 		assert.deepEqual(sobreposicoes(p), []);
 	});
 
 	it('crescer para baixo empurra só quem está embaixo dele', () => {
-		const p = redimensionarComodo(planta, 'q2', 2, 3.55);
-		assert.deepEqual(pos(p, 'coz'), [3.5, 3.55, 1.7, 3.75]);
-		assert.deepEqual(pos(p, 'sala'), [0, 3.1, 2.4, 4.05]);
+		const p = redimensionarComodo(planta, 'q2', 2, 3.6);
+		assert.deepEqual(pos(p, 'coz'), [3.5, 3.6, 1.7, 4]);
+		assert.deepEqual(pos(p, 'sala'), [0, 3.1, 2.4, 4.5]);
 	});
 
 	it('mover usa a grade de 5 cm e gruda na borda do vizinho', () => {
@@ -221,7 +223,7 @@ describe('edição da planta', () => {
 		const novo = p.comodos.find((c) => c.id === id)!;
 		assert.equal(id, 'c1');
 		assert.equal(novo.nome, 'Quarto 3');
-		assert.deepEqual([novo.x, novo.y], [0, 7.15]);
+		assert.deepEqual([novo.x, novo.y], [0, 7.6]);
 		assert.equal(adicionarComodo(p, 'quarto').id, 'c2');
 		assert.equal(removerComodo(p, id).comodos.length, planta.comodos.length);
 	});
@@ -258,9 +260,9 @@ describe('piso vinílico', () => {
 	it('cada tipo de piso usa o próprio preço', () => {
 		const precosPiso = [ref('piso-assentamento', 'm2', 30, 60), ref('piso-vinilico', 'm2', 20, 50)];
 		const r = calcularReforma({ planta, selecao: { sala: ['piso'], q1: ['piso-vinilico'] } }, { precos: precosPiso, regras });
-		// sala 9,72 m² × 30–60; q1 7,44 m² × 20–50
+		// sala 10,8 m² × 30–60; q1 7,44 m² × 20–50
 		assert.deepEqual(r.precos.map((p) => [p.servico, p.min, p.max]), [
-			['piso', 290, 590],
+			['piso', 320, 650],
 			['piso-vinilico', 140, 380],
 		]);
 	});
@@ -298,5 +300,81 @@ describe('ordem ideal da obra', () => {
 
 	it('nada marcado, nada de sequência', () => {
 		assert.deepEqual(ordem({}), []);
+	});
+});
+
+describe('revestimentos de parede', () => {
+	const coz = planta.comodos.find((c) => c.id === 'coz')!; // 1,70 × 4,00, 1 janela: parede líquida 28,44 m²
+	const filete = (lado: Lado = 'l', perda = 0.15): Revestimento => ({ forma: 'faixa', lados: [lado], comprimento: 1.8, altura: 0.45, perda });
+
+	it('sem configuração vale 1 revestimento nas 4 paredes, com 10% (como antes)', () => {
+		const [p] = partesRevestimento(coz, planta, [revestimentoPadrao()]);
+		assert.equal(p.quantidade, 28.44);
+		assert.equal(p.comPerda, 31.28);
+	});
+
+	it('só as 2 paredes menores: proporcional ao comprimento marcado', () => {
+		const [p] = partesRevestimento(coz, planta, [{ forma: 'paredes', lados: ['n', 's'] }]);
+		assert.equal(p.quantidade, 8.48); // 28,44 × 3,40 / 11,40
+	});
+
+	it('faixa numa parede já revestida sai da área dela, com a perda que a pessoa digitou', () => {
+		const partes = partesRevestimento(coz, planta, [revestimentoPadrao(), filete()]);
+		assert.deepEqual(partes.map((p) => [p.quantidade, p.perda, p.comPerda]), [
+			[27.63, 0.1, 30.39], // 28,44 − 0,81
+			[0.81, 0.15, 0.93], // 1,80 × 0,45
+		]);
+	});
+
+	it('só o filete na parede da pia: as outras paredes não perdem área', () => {
+		const partes = partesRevestimento(coz, planta, [{ forma: 'paredes', lados: ['n', 's', 'o'] }, filete('l')]);
+		assert.deepEqual(partes.map((p) => p.quantidade), [18.46, 0.81]); // 28,44 × 7,40 / 11,40
+	});
+
+	it('perda própria de cada revestimento', () => {
+		const [p] = partesRevestimento(coz, planta, [{ ...revestimentoPadrao(), perda: 0.2 }]);
+		assert.equal(p.comPerda, 34.13);
+	});
+
+	it('o resultado soma os revestimentos do cômodo e mostra cada um', () => {
+		const r = calcularReforma(
+			{ planta, selecao: { coz: ['revestimento-parede'] }, revestimentos: { coz: [revestimentoPadrao(), filete()] } },
+			dados,
+		);
+		const item = r.itens.find((i) => i.servico === 'revestimento-parede')!;
+		assert.equal(item.quantidade, 28.44);
+		assert.equal(item.comPerda, 31.32);
+		assert.equal(item.revestimentos?.[0].personalizado, true);
+		assert.equal(item.revestimentos?.[0].partes.length, 2);
+	});
+
+	it('faixa vinda de fora é limitada ao tamanho da parede; perda de 10% é o padrão', () => {
+		const r = normalizarRevestimento({ forma: 'faixa', lados: ['n'], comprimento: 9, altura: 0.45, perda: 0.1 }, coz);
+		assert.deepEqual(r, { forma: 'faixa', lados: ['n'], comprimento: 1.7, altura: 0.45 });
+		assert.equal(normalizarRevestimento({ forma: 'x' as never, lados: [] }, coz), undefined);
+	});
+});
+
+describe('revestimentos no link', () => {
+	it('vai e volta pelo link; link sem revestimento continua igual', () => {
+		const revestimentos: Record<string, Revestimento[]> = {
+			coz: [
+				{ forma: 'paredes', lados: ['n', 's', 'o'] },
+				{ forma: 'faixa', lados: ['l'], comprimento: 1.8, altura: 0.45, perda: 0.2 },
+			],
+		};
+		const estado = { espelhada: false, selecao: { coz: ['revestimento-parede'] }, perda: 0.1, revestimentos };
+		const qs = serializarEstado(planta, estado);
+		assert.match(qs, /r-coz=p~nso,f~l~20~1\.8~0\.45/);
+		assert.deepEqual(lerEstado(planta, qs).revestimentos, revestimentos);
+		const simples = serializarEstado(planta, { ...estado, revestimentos: undefined });
+		assert.equal(simples, 'coz=revestimento-parede');
+		assert.equal(lerEstado(planta, simples).revestimentos, undefined);
+	});
+
+	it('ignora revestimento de cômodo sem o serviço marcado e valores inválidos', () => {
+		assert.equal(lerEstado(planta, 'coz=piso&r-coz=p~nso').revestimentos, undefined);
+		const r = lerEstado(planta, 'coz=revestimento-parede&r-coz=x~zz,f~n~999~50~9').revestimentos!;
+		assert.deepEqual(r.coz, [{ forma: 'faixa', lados: ['n'], comprimento: 1.7, altura: 5, perda: 0.5 }]);
 	});
 });

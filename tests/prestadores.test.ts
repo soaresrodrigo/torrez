@@ -23,12 +23,9 @@ describe('vitrine de prestadores', () => {
 	});
 });
 
-describe('cards de exemplo', () => {
+describe('rascunhos (pendentes)', () => {
 	it('nunca aparecem no site publicado', () => {
-		assert.ok(prestadoresVisiveis(false).every((p) => p.status !== 'exemplo'));
-	});
-	it('aparecem no astro dev', () => {
-		assert.ok(prestadoresVisiveis(true).some((p) => p.status === 'exemplo'));
+		assert.ok(prestadoresVisiveis(false).every((p) => p.status === 'ativo'));
 	});
 });
 

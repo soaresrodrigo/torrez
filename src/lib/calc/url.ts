@@ -1,6 +1,8 @@
 import { CATEGORIAS, categoriaPorId } from './categorias.ts';
 import { LIMITES } from './edicao.ts';
 import { normalizarSelecao, PERDA_PADRAO } from './reforma.ts';
+import { ehPadrao, LADOS, normalizarRevestimento } from './revestimentos.ts';
+import type { Lado, Revestimento } from './revestimentos.ts';
 import { EXTRAS_ID } from './servicos.ts';
 import type { Categoria, Comodo, Planta, Selecao } from './tipos.ts';
 
@@ -11,6 +13,48 @@ export interface EstadoCalculadora {
 	perda: number;
 	/** planta editada pela pessoa; ausente = planta padrão */
 	planta?: Planta;
+	/** revestimentos de parede por cômodo; ausente = 1 revestimento nas 4 paredes */
+	revestimentos?: Record<string, Revestimento[]>;
+}
+
+// ---------- revestimentos no link ----------
+// Um parâmetro `r-<cômodo>` por cômodo com configuração própria; revestimentos separados por vírgula,
+// campos por til: forma~lados~perda%~comprimento~altura. Ex.: `r-coz=p~nso,f~l~15~1.8~0.45`.
+// Os ids de cômodo não têm hífen, então `r-…` nunca colide com um cômodo.
+
+function codificarRevestimentos(lista: Revestimento[]): string {
+	return lista
+		.map((r) =>
+			[
+				r.forma === 'faixa' ? 'f' : 'p',
+				r.lados.join(''),
+				r.perda === undefined ? '' : String(Math.round(r.perda * 100)),
+				r.forma === 'faixa' ? String(r.comprimento ?? '') : '',
+				r.forma === 'faixa' ? String(r.altura ?? '') : '',
+			]
+				.join('~')
+				.replace(/~+$/, ''),
+		)
+		.join(',');
+}
+
+function decodificarRevestimentos(texto: string, comodo: Comodo): Revestimento[] {
+	const lista: Revestimento[] = [];
+	for (const parte of texto.split(',').slice(0, 6)) {
+		const [f, lados, perda, comp, alt] = parte.split('~');
+		const r = normalizarRevestimento(
+			{
+				forma: f === 'f' ? 'faixa' : f === 'p' ? 'paredes' : undefined,
+				lados: [...(lados ?? '')].filter((l): l is Lado => (LADOS as string[]).includes(l)),
+				perda: perda ? Number(perda) / 100 : undefined,
+				comprimento: comp ? Number(comp) : undefined,
+				altura: alt ? Number(alt) : undefined,
+			},
+			comodo,
+		);
+		if (r) lista.push(r);
+	}
+	return lista;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -84,6 +128,12 @@ export function serializarEstado(padrao: Planta, estado: EstadoCalculadora): str
 		const ids = selecao[chave];
 		if (ids?.length) params.set(chave, ids.join(','));
 	}
+	for (const c of planta.comodos) {
+		const lista = estado.revestimentos?.[c.id];
+		if (selecao[c.id]?.includes('revestimento-parede') && lista?.length && !ehPadrao(lista)) {
+			params.set(`r-${c.id}`, codificarRevestimentos(lista));
+		}
+	}
 	const pct = Math.round(estado.perda * 100);
 	if (pct !== Math.round(PERDA_PADRAO * 100)) params.set('perda', String(pct));
 	if (estado.planta && plantaMudou(padrao, planta)) {
@@ -119,6 +169,14 @@ export function lerEstado(padrao: Planta, query: string): EstadoCalculadora {
 		selecao: normalizarSelecao(planta, selecao),
 		perda,
 	};
+	const revestimentos: Record<string, Revestimento[]> = {};
+	for (const c of planta.comodos) {
+		const texto = params.get(`r-${c.id}`);
+		if (!texto || !estado.selecao[c.id]?.includes('revestimento-parede')) continue;
+		const lista = decodificarRevestimentos(texto, c);
+		if (lista.length) revestimentos[c.id] = lista;
+	}
+	if (Object.keys(revestimentos).length) estado.revestimentos = revestimentos;
 	if (plantaMudou(padrao, planta)) estado.planta = planta;
 	return estado;
 }

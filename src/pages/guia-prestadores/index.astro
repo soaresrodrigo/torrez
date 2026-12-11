@@ -4,12 +4,10 @@ import Menu from '../../components/Menu.astro';
 import CardPrestador from '../../components/guia/CardPrestador.astro';
 import BannerFoto from '../../components/BannerFoto.astro';
 import { CATEGORIAS } from '../../data/categorias.ts';
-import { prestadoresVisiveis, reaisSubstituidos } from '../../data/prestadores.ts';
+import { prestadoresVisiveis } from '../../data/prestadores.ts';
 import { NOME_SITE, linkWhatsapp } from '../../site.ts';
 
 const lista = prestadoresVisiveis(import.meta.env.DEV);
-// Só no dev: versões reais escondidas atrás de um exemplo de mesmo slug; aparecem no modo `?reais`.
-const substituidos = import.meta.env.DEV ? reaisSubstituidos() : [];
 // Categorias com card, as mais cheias primeiro (empate: ordem da lista, reforma antes).
 const usadas = CATEGORIAS.map((c) => ({ ...c, total: lista.filter((p) => p.categorias.includes(c.id)).length }))
 	.filter((c) => c.total > 0)
@@ -32,14 +30,6 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
 			<div class="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 md:pt-14">
 				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores</h1>
-				{
-					import.meta.env.DEV && (
-						<p id="modo-dev" class="mt-2 inline-flex flex-wrap gap-x-3 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white">
-							<span>Modo dev: com cards de exemplo</span>
-							<a class="underline" href="?reais">ver só os reais</a>
-						</p>
-					)
-				}
 				<p class="anima-entrar mt-3 text-slate-600" style="--atraso: 80ms">
 					Profissionais de reforma e serviços para casa e apartamento. Veja o que cada um faz e fale direto pelo WhatsApp.
 				</p>
@@ -135,7 +125,6 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 			</div>
 			<ul id="cards" class="grid grid-flow-dense gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
 				{lista.map((p) => <CardPrestador p={p} />)}
-				{substituidos.map((p) => <CardPrestador p={p} substituido />)}
 			</ul>
 
 			<!-- Relacionados: quem é de uma categoria ligada ao que foi buscado (ex.: drywall → Gesso), à parte e com aviso -->
@@ -413,31 +402,9 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	import { CATEGORIAS } from '../../data/categorias.ts';
 	import { contar } from '../../lib/medir.ts';
 
-	// `astro dev` com `?reais`: tira os cards de exemplo e as categorias vazias, para ver a vitrine como no site publicado.
-	if (import.meta.env.DEV && new URLSearchParams(location.search).has('reais')) {
-		document.querySelectorAll('[data-exemplo]').forEach((el) => el.remove());
-		// Os reais que estavam atrás de um exemplo entram na lista: dourados primeiro, depois ordem alfabética.
-		const ul = document.querySelector('#cards')!;
-		document.querySelectorAll<HTMLElement>('[data-substituido]').forEach((el) => {
-			el.removeAttribute('data-substituido');
-			el.hidden = false;
-		});
-		[...ul.children]
-			.sort(
-				(a, b) =>
-					Number(b.classList.contains('perfil-completo')) - Number(a.classList.contains('perfil-completo')) ||
-					(a.querySelector('h3')?.textContent ?? '').localeCompare(b.querySelector('h3')?.textContent ?? '', 'pt-BR'),
-			)
-			.forEach((el) => ul.appendChild(el));
-		// Com poucas categorias, mostra todas de uma vez.
-		document.querySelector<HTMLElement>('#mais-categorias')?.removeAttribute('hidden');
-		document.querySelector('#botao-mais')?.remove();
-		const modo = document.querySelector('#modo-dev');
-		if (modo) modo.innerHTML = '<span>Modo dev: só prestadores reais (como no site)</span><a class="underline" href="?">ver com exemplos</a>';
-	}
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
 	const campo = form.elements.namedItem('q') as HTMLInputElement;
-	const cards = [...document.querySelectorAll<HTMLElement>('[data-prestador]:not([data-substituido])')];
+	const cards = [...document.querySelectorAll<HTMLElement>('[data-prestador]')];
 	const contagem = document.querySelector<HTMLElement>('#contagem')!;
 	const vazio = document.querySelector<HTMLElement>('#vazio')!;
 	const botaoLimpar = document.querySelector<HTMLButtonElement>('#limpar-busca')!;

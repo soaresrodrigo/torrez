@@ -458,6 +458,22 @@ const botaoSecundario =
 </style>
 
 <script>
+	import { contar } from '../../lib/medir.ts';
+
+	// Medição (GoatCounter, sem cookie): toque em qualquer botão de WhatsApp desta página conta como
+	// `whatsapp/<slug>`, o mesmo caminho usado no guia, para somar por prestador.
+	// O botão de orçamento conta também `orcamento/<slug>`, para saber quantos pedidos vieram com serviços marcados.
+	document.addEventListener('click', (e) => {
+		const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-whatsapp]');
+		if (!link) return;
+		const slug = link.dataset.whatsapp!;
+		contar(`whatsapp/${slug}`, `WhatsApp: ${slug}`);
+		if (link.id === 'pedir-orcamento') {
+			const n = document.querySelectorAll('input[name="servico"]:checked').length;
+			contar(`orcamento/${slug}`, `Orçamento (${n} serviço${n === 1 ? '' : 's'}): ${slug}`);
+		}
+	});
+
 	// Carrossel do topo: troca sozinho, setas, bolinhas e arrastar. Para com foco, toque, aba escondida,
 	// fora da tela e para quem pede "reduzir movimento".
 	const INTERVALO = 4500;

@@ -97,19 +97,43 @@ export function redimensionarComodo(base: Planta, id: string, largura: number, c
 	const h = limitarLado(comprimento);
 	const dx = arred2(w - alvo.largura);
 	const dy = arred2(h - alvo.comprimento);
-	const direita = alvo.x + alvo.largura;
-	const baixo = alvo.y + alvo.comprimento;
+	// Em cadeia: quem é empurrado também empurra quem está de frente para ele (ex.: alargar o
+	// Dormitório 01 empurra a Circulação, que empurra a Cozinha), para nada ficar sobreposto.
+	const paraDireita = dx ? empurradosEmCadeia(base.comodos, alvo, 'x') : new Set<string>();
+	const paraBaixo = dy ? empurradosEmCadeia(base.comodos, alvo, 'y') : new Set<string>();
 
 	return {
 		...base,
 		comodos: base.comodos.map((c) => {
 			if (c.id === id) return { ...c, largura: w, comprimento: h };
-			let { x, y } = c;
-			if (dx && c.x >= direita - EPS && sobrepoe(c.y, c.y + c.comprimento, alvo.y, baixo)) x = arred2(x + dx);
-			if (dy && c.y >= baixo - EPS && sobrepoe(c.x, c.x + c.largura, alvo.x, direita)) y = arred2(y + dy);
+			const x = paraDireita.has(c.id) ? arred2(c.x + dx) : c.x;
+			const y = paraBaixo.has(c.id) ? arred2(c.y + dy) : c.y;
 			return x === c.x && y === c.y ? c : { ...c, x, y };
 		}),
 	};
+}
+
+/**
+ * Cômodos que precisam andar quando `alvo` cresce no eixo dado: os que estão de frente para ele
+ * (à direita em `x`, embaixo em `y`) e, em cadeia, os que estão de frente para esses.
+ * Usa as posições de antes do redimensionamento.
+ */
+function empurradosEmCadeia(comodos: Comodo[], alvo: Comodo, eixo: 'x' | 'y'): Set<string> {
+	const deFrente = (c: Comodo, m: Comodo) =>
+		eixo === 'x'
+			? c.x >= m.x + m.largura - EPS && sobrepoe(c.y, c.y + c.comprimento, m.y, m.y + m.comprimento)
+			: c.y >= m.y + m.comprimento - EPS && sobrepoe(c.x, c.x + c.largura, m.x, m.x + m.largura);
+	const movidos = new Set<string>();
+	const fila: Comodo[] = [alvo];
+	while (fila.length) {
+		const m = fila.shift()!;
+		for (const c of comodos) {
+			if (c.id === alvo.id || movidos.has(c.id) || !deFrente(c, m)) continue;
+			movidos.add(c.id);
+			fila.push(c);
+		}
+	}
+	return movidos;
 }
 
 /**

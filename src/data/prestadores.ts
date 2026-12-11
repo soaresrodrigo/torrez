@@ -1,6 +1,5 @@
 import { z } from 'astro/zod';
 import { IDS_CATEGORIAS } from './categorias.ts';
-import { exemplos } from './prestadores-exemplo.ts';
 
 // Vitrine de prestadores. Só entra no site quem AUTORIZOU por escrito (WhatsApp vale):
 // guarde o print e ponha a data em `consentimento_em`. Sem data, o card não pode ficar 'ativo'
@@ -9,6 +8,31 @@ import { exemplos } from './prestadores-exemplo.ts';
 // Nunca escrever aqui de onde veio o contato.
 
 const dados = [
+	{
+		// Maria Clara (prima da esposa do Rodrigo) autorizou por escrito em 09/12/2026, 14:35 ("Sim, autorizo.").
+		// Dados tirados do Instagram do negócio (@lucydecoracoesdefestas), a pedido dela. WhatsApp: o da bio.
+		// Foto: decoração de 1 ano; o nome da criança no pedestal foi borrado.
+		slug: 'lucy-decoracoes-de-festas',
+		nome: 'Lucy Decorações de Festas',
+		categorias: ['festas'],
+		descricao: 'Decoração de festas e balões orgânicos, kits pegue e monte. Mais de 25 anos decorando sonhos.',
+		whatsapp: '5571988209494',
+		foto: 'prestadores/lucy-decoracoes-de-festas.jpg',
+		fotoOriginal: 'prestadores/lucy-decoracoes-de-festas-original.jpg',
+		descricaoLonga: [
+			'*Decoração de Festas*',
+			'',
+			'🧡 Mais de 25 anos decorando sonhos',
+			'🧡 Decorações e balões orgânicos',
+			'🧡 Kits pegue e monte',
+			'',
+			'Vamos planejar seu evento? Decoração infantil, adulto, chá de bebê e mais.',
+		].join('\n'),
+		tags: ['lucy', 'decoracao', 'decoracao de festa', 'baloes', 'balao organico', 'arco de baloes', 'pegue e monte', 'aniversario', 'festa infantil', 'cha de bebe'],
+		status: 'ativo',
+		consentimento_em: '2026-12-09',
+		plano: 'gratis',
+	},
 	{
 		// Sr. Mário autorizou por escrito no WhatsApp em 10/12/2026, 19:48 ("Pode colocar"). Nº 11 da lista da nota 15 (8x).
 		// Foto enviada por ele (com 2 colegas): recortada só nele, sem o rosto dos outros. Instagram citado só como texto no balão.
@@ -280,8 +304,8 @@ const prestadorSchema = z
 		// Foto inteira, sem o recorte quadrado do card: aparece ao tocar na foto (balão). Sem ela, usa `foto`.
 		fotoOriginal: z.string().optional(),
 		tags: z.array(z.string()).default([]),
-		// 'exemplo' = card fictício de teste: só existe no `astro dev`, nunca no site publicado.
-		status: z.enum(['pendente', 'ativo', 'exemplo']),
+		// 'pendente' = rascunho (sem autorização ainda): só aparece no `astro dev`, nunca no site publicado.
+		status: z.enum(['pendente', 'ativo']),
 		consentimento_em: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'use AAAA-MM-DD').nullable(),
 		plano: z.enum(['gratis', 'pagina']),
 		// Só para quem tem página completa (plano 'pagina'):
@@ -300,7 +324,7 @@ const prestadorSchema = z
 	.refine((p) => p.status !== 'ativo' || p.consentimento_em !== null, {
 		message: 'card ativo precisa de consentimento_em (autorização por escrito)',
 	})
-	.refine((p) => p.plano !== 'pagina' || p.status === 'exemplo' || ((p.servicos?.length ?? 0) > 0 && !!p.atendimento), {
+	.refine((p) => p.plano !== 'pagina' || ((p.servicos?.length ?? 0) > 0 && !!p.atendimento), {
 		message: 'página completa precisa de serviços e área de atendimento',
 	});
 
@@ -314,8 +338,6 @@ const lista = z
 /** Todos, inclusive pendentes. Use `prestadoresVisiveis` nas páginas. */
 export const prestadores: Prestador[] = lista;
 
-const listaExemplos = z.array(prestadorSchema).parse(exemplos);
-
 /**
  * Ordem: perfis completos (dourados, plano 'pagina') primeiro; dentro de cada grupo, ordem alfabética.
  * Decisão do Rodrigo em 10/12/2026 (antes a página completa não subia na lista).
@@ -325,16 +347,8 @@ const ordenar = (l: Prestador[]) =>
 
 /**
  * Site publicado: só os ativos (com autorização).
- * `astro dev`: também pendentes e os cards de exemplo; um exemplo com o mesmo slug substitui o real.
+ * `astro dev`: também os rascunhos (pendentes), marcados no card, para conferir antes de publicar.
+ * (Os cards fictícios de exemplo foram removidos em 11/12/2026: a vitrine já tem prestadores reais.)
  */
-/** `astro dev`: cards reais que um exemplo de mesmo slug substitui (para o modo `?reais`). */
-export const reaisSubstituidos = (): Prestador[] => {
-	const slugsExemplo = new Set(listaExemplos.map((p) => p.slug));
-	return lista.filter((p) => p.status === 'ativo' && slugsExemplo.has(p.slug));
-};
-
-export const prestadoresVisiveis = (dev: boolean): Prestador[] => {
-	if (!dev) return ordenar(lista.filter((p) => p.status === 'ativo'));
-	const slugsExemplo = new Set(listaExemplos.map((p) => p.slug));
-	return ordenar([...lista.filter((p) => !slugsExemplo.has(p.slug)), ...listaExemplos]);
-};
+export const prestadoresVisiveis = (dev: boolean): Prestador[] =>
+	ordenar(lista.filter((p) => p.status === 'ativo' || (dev && p.status === 'pendente')));

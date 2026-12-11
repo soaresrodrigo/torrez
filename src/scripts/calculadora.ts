@@ -2,6 +2,10 @@
 import {
 	adicionarComodo,
 	aplicarPacote,
+	ehPadrao,
+	faixaPadrao,
+	normalizarRevestimento,
+	revestimentoPadrao,
 	calcularReforma,
 	definirPeDireito,
 	layoutPlanta,
@@ -30,8 +34,10 @@ import type {
 	PrecoReferencia,
 	RegraCondominio,
 	ResultadoReforma,
+	Revestimento,
 	Selecao,
 } from '../lib/calc/index.ts';
+import { htmlRevestimentos, MAX_REVESTIMENTOS } from '../lib/ui/revestimentos.ts';
 import { htmlLinhasMedidas, htmlPontos, htmlSlides } from '../lib/ui/paineis.ts';
 import { ESCALA, svgPlanta } from '../lib/ui/planta-svg.ts';
 import type { Moldura } from '../lib/ui/planta-svg.ts';
@@ -44,6 +50,8 @@ const dados = JSON.parse(document.getElementById('dados-reforma')!.textContent!)
 const plantaPadrao = dados.planta;
 /** Planta em uso (a padrão ou a editada pela pessoa): entra na conta, no desenho e nos slides. */
 let planta: Planta = plantaPadrao;
+/** Revestimentos de parede por cômodo (fica guardado mesmo se a pessoa desmarcar e marcar de novo). */
+let revestimentos: Record<string, Revestimento[]> = {};
 
 const form = document.querySelector<HTMLFormElement>('#calc')!;
 const saida = document.querySelector<HTMLOutputElement>('#resultado')!;
@@ -112,6 +120,12 @@ function lerForm(): EstadoCalculadora {
 		selecao: lerSelecao(),
 		perda: Number.isFinite(pct) && pct >= 0 && pct <= 50 ? pct / 100 : 0.1,
 	};
+	// Só vão para o estado (e o link) os cômodos com o serviço marcado e configuração própria.
+	const usados: Record<string, Revestimento[]> = {};
+	for (const [id, lista] of Object.entries(revestimentos)) {
+		if (estado.selecao[id]?.includes('revestimento-parede') && !ehPadrao(lista)) usados[id] = lista;
+	}
+	if (Object.keys(usados).length) estado.revestimentos = usados;
 	if (plantaMudou(plantaPadrao, planta)) estado.planta = planta;
 	return estado;
 }
@@ -123,6 +137,7 @@ function marcarSelecao(selecao: Selecao) {
 }
 
 function escreverForm(estado: EstadoCalculadora) {
+	revestimentos = structuredClone(estado.revestimentos ?? {});
 	definirPlanta(estado.planta ?? plantaPadrao, { linhas: true, selecao: {} });
 	marcarSelecao(estado.selecao);
 	form.querySelector<HTMLInputElement>('input[name=espelhada]')!.checked = estado.espelhada;
@@ -437,8 +452,22 @@ function htmlItem(i: ItemQuantidade, p: FaixaPreco | undefined): string {
 		: '';
 	return `<li class="flex items-start justify-between gap-3 py-2">
 		<div class="min-w-0"><p class="text-sm font-medium text-slate-900">${esc(i.nome)}</p>
-			<p class="truncate text-xs text-slate-500">${[medida, esc(comodos)].filter(Boolean).join(' · ')}</p>${detalhe}</div>
+			<p class="truncate text-xs text-slate-500">${[medida, esc(comodos)].filter(Boolean).join(' · ')}</p>${detalhe}${htmlPartesRevestimento(i)}</div>
 		<div class="shrink-0 text-right text-sm">${preco}</div></li>`;
+}
+
+/** No revestimento de parede: uma linha por revestimento dos cômodos com configuração própria. */
+function htmlPartesRevestimento(i: ItemQuantidade): string {
+	const comodos = (i.revestimentos ?? []).filter((d) => d.personalizado);
+	if (!comodos.length) return '';
+	const linhas = comodos.flatMap((d) =>
+		d.partes.map(
+			(p) =>
+				`<li>${esc(d.nome)} · revestimento ${p.indice + 1} (${esc(p.descricao)}): ${num.format(p.quantidade)} m² · ` +
+				`perda ${Math.round(p.perda * 100)}% · <span class="font-medium text-slate-700">comprar ${num.format(p.comPerda)} m²</span></li>`,
+		),
+	);
+	return `<ul class="mt-1 space-y-0.5 border-l-2 border-teal-100 pl-2 text-[11px] leading-snug text-slate-500">${linhas.join('')}</ul>`;
 }
 
 /**
@@ -529,11 +558,115 @@ function render(r: ResultadoReforma) {
 	saida.innerHTML = `<ul class="divide-y divide-slate-100">${itens}</ul>${avisos}`;
 }
 
+// ---------- revestimentos de parede ----------
+
+/** Lista do cômodo (padrão: 1 revestimento nas 4 paredes). */
+function listaDe(id: string): Revestimento[] {
+	return revestimentos[id]?.length ? revestimentos[id] : [revestimentoPadrao()];
+}
+
+/** Mostra o painel nos cômodos com "Revestimento de parede" marcado; esconde nos outros. */
+function renderRevestimentos(estado: EstadoCalculadora) {
+	for (const caixa of slides.querySelectorAll<HTMLElement>('[data-revest]')) {
+		const id = caixa.dataset.revest!;
+		const comodo = planta.comodos.find((c) => c.id === id);
+		const marcado = estado.selecao[id]?.includes('revestimento-parede') ?? false;
+		caixa.hidden = !marcado || !comodo;
+		caixa.innerHTML = marcado && comodo ? htmlRevestimentos(comodo, planta, listaDe(id), estado.espelhada) : '';
+	}
+}
+
+/** Aplica uma mudança na lista de um cômodo e guarda já normalizada. */
+function mudarRevestimento(id: string, muda: (lista: Revestimento[]) => Revestimento[]) {
+	const comodo = planta.comodos.find((c) => c.id === id);
+	if (!comodo) return;
+	const nova = muda(structuredClone(listaDe(id)))
+		.map((r) => normalizarRevestimento(r, comodo))
+		.filter((r): r is Revestimento => !!r);
+	revestimentos[id] = nova.length ? nova : [revestimentoPadrao()];
+}
+
+const comodoDoPainel = (el: Element) => el.closest<HTMLElement>('[data-revest]')?.dataset.revest;
+
+slides.addEventListener('click', (e) => {
+	const botao = (e.target as Element).closest<HTMLButtonElement>('[data-rv-acao]');
+	const id = botao && comodoDoPainel(botao);
+	if (!botao || !id) return;
+	const i = Number(botao.dataset.rvI);
+	const valor = botao.dataset.valor;
+	const comodo = planta.comodos.find((c) => c.id === id)!;
+	mudarRevestimento(id, (lista) => {
+		switch (botao.dataset.rvAcao) {
+			case 'adicionar':
+				return lista.length < MAX_REVESTIMENTOS ? [...lista, faixaPadrao(comodo)] : lista;
+			case 'remover':
+				return lista.filter((_, j) => j !== i);
+			case 'forma': {
+				const atual = lista[i];
+				if (!atual || atual.forma === valor) return lista;
+				lista[i] = valor === 'faixa' ? { ...faixaPadrao(comodo), perda: atual.perda } : { ...revestimentoPadrao(), perda: atual.perda };
+				return lista;
+			}
+			case 'lado': {
+				const r = lista[i];
+				if (!r || !valor) return lista;
+				const tem = r.lados.includes(valor as Revestimento['lados'][number]);
+				// Sempre pelo menos uma parede marcada.
+				if (tem && r.lados.length === 1) return lista;
+				r.lados = tem ? r.lados.filter((l) => l !== valor) : [...r.lados, valor as Revestimento['lados'][number]];
+				return lista;
+			}
+		}
+		return lista;
+	});
+	atualizar();
+	// Depois de remover ou adicionar, o foco vai para o fim do painel.
+	if (botao.dataset.rvAcao !== 'lado' && botao.dataset.rvAcao !== 'forma') {
+		slides.querySelector<HTMLElement>(`[data-revest="${id}"] [data-rv-acao="adicionar"]`)?.focus();
+	}
+});
+
+/** Lê um campo do painel (select ou número) para a lista do cômodo. */
+function lerCampoRevestimento(el: HTMLInputElement | HTMLSelectElement): boolean {
+	const id = comodoDoPainel(el);
+	const campo = el.dataset.rvCampo;
+	if (!id || !campo) return false;
+	const i = Number(el.dataset.rvI);
+	mudarRevestimento(id, (lista) => {
+		const r = lista[i];
+		if (!r) return lista;
+		const n = Number(el.value.replace(',', '.'));
+		if (campo === 'lado') {
+			r.lados = [el.value as Revestimento['lados'][number]];
+		} else if (campo === 'perda') {
+			if (el.value === '' || !Number.isFinite(n)) delete r.perda;
+			else r.perda = n / 100;
+		} else if ((campo === 'comprimento' || campo === 'altura') && Number.isFinite(n) && n > 0) {
+			r[campo] = n;
+		}
+		return lista;
+	});
+	return true;
+}
+
+// Selects e números ao sair do campo: atualiza e redesenha o painel.
+slides.addEventListener('change', (e) => {
+	const el = e.target as HTMLInputElement | HTMLSelectElement;
+	if (el.dataset.rvCampo) lerCampoRevestimento(el);
+	// O form também ouve 'change' e chama atualizar(), que redesenha o painel.
+});
+// Números enquanto digita: atualiza o total sem redesenhar (para não perder o foco).
+slides.addEventListener('input', (e) => {
+	const el = e.target as HTMLInputElement;
+	if (el.dataset.rvCampo && el.type === 'number' && lerCampoRevestimento(el)) atualizar({ manterPaineis: true });
+});
+
 // ---------- ciclo ----------
 
-function atualizar() {
+function atualizar(opcoes: { manterPaineis?: boolean } = {}) {
 	const estado = lerForm();
-	const r = calcularReforma({ planta, selecao: estado.selecao, perda: estado.perda }, dados);
+	if (!opcoes.manterPaineis) renderRevestimentos(estado);
+	const r = calcularReforma({ planta, selecao: estado.selecao, perda: estado.perda, revestimentos: estado.revestimentos }, dados);
 	render(r);
 	desenharPlanta(estado.espelhada);
 	marcarPlanta(estado.selecao);

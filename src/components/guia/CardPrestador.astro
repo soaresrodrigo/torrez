@@ -13,10 +13,8 @@ import { NOME_SITE, caminho } from '../../site.ts';
 
 interface Props {
 	p: Prestador;
-	/** Só dev: card real escondido atrás de um exemplo de mesmo slug. */
-	substituido?: boolean;
 }
-const { p, substituido = false } = Astro.props;
+const { p } = Astro.props;
 
 const pago = p.plano === 'pagina';
 const rascunho = p.status === 'pendente';
@@ -44,12 +42,9 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(usaNomeDoSe
 	data-prestador
 	data-categorias={p.categorias.join(' ')}
 	data-indice={indice}
-	data-exemplo={p.status === 'exemplo' ? '' : undefined}
-	data-substituido={substituido ? '' : undefined}
 	data-texto-completo={p.descricaoLonga ?? p.descricao}
 	data-tem-longo={p.descricaoLonga ? '' : undefined}
 	data-fotos-balao={JSON.stringify(pago && p.fotos?.length ? galeria : (p.fotoOriginal ?? p.foto) ? [url((p.fotoOriginal ?? p.foto)!)] : [])}
-	hidden={substituido}
 	class:list={['card group', pago && 'perfil-completo compacto']}
 >
 	<div

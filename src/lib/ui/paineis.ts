@@ -39,7 +39,10 @@ export function htmlSlides(planta: Planta, ativo = 0): string {
 			`aria-label="${esc(c.nome)}, ${i + 1} de ${total}" class="min-w-0${i === ativo ? '' : ' hidden'}">` +
 			`<legend class="contents"><span class="block text-sm font-semibold text-slate-900">${esc(c.nome)} ` +
 			`<span class="font-normal text-slate-500">· ${fmt.format(med.piso)} m²</span></span></legend>` +
-			`<div class="mt-1 grid gap-x-3 sm:grid-cols-2">${servicos}</div></fieldset>`
+			`<div class="mt-1 grid gap-x-3 sm:grid-cols-2">${servicos}</div>` +
+			// Painel dos revestimentos de parede: preenchido pelo script quando o serviço é marcado.
+			(servicosDoComodo(c).some((s) => s.id === 'revestimento-parede') ? `<div data-revest="${esc(c.id)}" hidden></div>` : '') +
+			`</fieldset>`
 		);
 	});
 	const extras = servicosDoApartamento().map((s) => caixa(EXTRAS_ID, s, '1 un.')).join('');
