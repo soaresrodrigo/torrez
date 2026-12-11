@@ -10,6 +10,49 @@ import { exemplos } from './prestadores-exemplo.ts';
 
 const dados = [
 	{
+		// Sr. Mário autorizou por escrito no WhatsApp em 10/12/2026, 19:48 ("Pode colocar"). Nº 11 da lista da nota 15 (8x).
+		// Foto enviada por ele (com 2 colegas): recortada só nele, sem o rosto dos outros. Instagram citado só como texto no balão.
+		slug: 'j-mario-construcao',
+		nome: 'J Mário Construção',
+		pessoa: 'Mário',
+		categorias: ['pedreiro', 'pintura'],
+		descricao: 'Serviços de pedreiro, pintura e drywall.',
+		// Texto do Instagram dele (bio), com o @ só como texto, sem link.
+		descricaoLonga: [
+			'*Mario Carvalho · J Mario Construção*',
+			'Salvador, Bahia',
+			'',
+			'Serviços 👷',
+			'• Pedreiro',
+			'• Pintor',
+			'• Drywall',
+			'',
+			'📲 Contato: (71) 99283-0201',
+			'Instagram: @mariocarvalho216',
+		].join('\n'),
+		whatsapp: '5571992830201',
+		foto: 'prestadores/j-mario-construcao.jpg',
+		fotoOriginal: 'prestadores/j-mario-construcao-original.jpg',
+		tags: ['sr mario', 'mario', 'mario carvalho', 'pedreiro', 'drywall', 'parede de drywall', 'reforma', 'pintor'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
+		// Wesley autorizou por escrito no WhatsApp em 10/12/2026, 19:22 ("Sim"). Nº 4 da lista da nota 15 (14x no grupo).
+		slug: 'ws-eletrica',
+		nome: 'WS Elétrica',
+		pessoa: 'Wesley',
+		categorias: ['eletrica'],
+		descricao: 'Elétrica predial e residencial.',
+		whatsapp: '5571992025833',
+		foto: 'prestadores/ws-eletrica.jpg',
+		tags: ['eletricista', 'wesley servicos eletricos', 'instalacao eletrica', 'predial', 'residencial', 'tomada', 'disjuntor', 'quadro de luz'],
+		status: 'ativo',
+		consentimento_em: '2026-12-10',
+		plano: 'gratis',
+	},
+	{
 		// Maicon autorizou por escrito no WhatsApp em 10/12/2026. Nº 7 da lista da nota 15 (10x no grupo).
 		// Instagram: não colocar (pedido do Rodrigo). Telefone da lista da nota 15: confirmar.
 		slug: 'maicon-matos-gesso',
@@ -31,7 +74,6 @@ const dados = [
 		nome: 'Tribo Gelada · Açaí e tapioca',
 		categorias: ['comida'],
 		descricao: 'Açaí cremoso e tapioca em Salvador, com delivery. Monte o seu do seu jeito: aqui o cacique é você!',
-		bairro: 'Salvador',
 		whatsapp: '5571993155091',
 		foto: 'prestadores/tribo-gelada-delivery.jpg',
 		fotoOriginal: 'prestadores/tribo-gelada-delivery-original.jpg',
@@ -91,7 +133,6 @@ const dados = [
 		pessoa: 'Wesley',
 		categorias: ['informatica'],
 		descricao: 'Assistência técnica e loja de informática: conserto de notebook e PC, placa-mãe, upgrade de SSD e memória, e notebooks com garantia.',
-		bairro: 'Lauro de Freitas e região metropolitana de Salvador',
 		whatsapp: '5571987465932',
 		foto: 'prestadores/ibw-tecnologia.jpg',
 		fotoOriginal: 'prestadores/ibw-tecnologia-original.jpg',

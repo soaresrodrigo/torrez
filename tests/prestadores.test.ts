@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { prestadores, prestadoresVisiveis } from '../src/data/prestadores.ts';
-import { combina, normalizar } from '../src/lib/guia/filtrar.ts';
+import { categoriasRelacionadas, combina, normalizar } from '../src/lib/guia/filtrar.ts';
 
 describe('vitrine de prestadores', () => {
 	it('nenhum card ativo sem autorização registrada', () => {
@@ -45,5 +45,14 @@ describe('páginas próprias (plano pago)', () => {
 		const r = prestadores.find((p) => p.slug === 'rodrigo-soares');
 		assert.equal(r?.plano, 'pagina');
 		assert.equal(r?.instagram, '@rodrigosoares.dev');
+	});
+});
+
+describe('busca relacionada', () => {
+	it('drywall aponta para gesso, inclusive digitando', () => {
+	assert.deepEqual(categoriasRelacionadas('drywall'), ['gesso']);
+	assert.deepEqual(categoriasRelacionadas('Dryw'), ['gesso']);
+	assert.deepEqual(categoriasRelacionadas('dr'), []);
+	assert.ok(categoriasRelacionadas('Infiltração no teto').includes('pedreiro'));
 	});
 });

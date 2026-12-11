@@ -138,6 +138,13 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				{substituidos.map((p) => <CardPrestador p={p} substituido />)}
 			</ul>
 
+			<!-- Relacionados: quem é de uma categoria ligada ao que foi buscado (ex.: drywall → Gesso), à parte e com aviso -->
+			<section id="relacionados" hidden aria-labelledby="relacionados-titulo" class="mt-10">
+				<h2 id="relacionados-titulo" class="text-lg font-bold text-slate-900"></h2>
+				<p class="mt-1 text-sm text-slate-500">Podem fazer esse serviço também, mas não está no cadastro deles. Confirme com o profissional.</p>
+				<ul id="cards-relacionados" class="grid gap-6 pt-6 sm:grid-cols-2 lg:grid-cols-3"></ul>
+			</section>
+
 			<div id="vazio" hidden class="anima-entrar rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
 				<p class="font-semibold text-slate-900">Ninguém encontrado com essa busca.</p>
 				<p class="mt-1 text-sm text-slate-600">Tente outra palavra ou outra categoria. Ou me conte o que você procura:</p>
@@ -326,6 +333,10 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	:global(.js) #cards > :global([data-prestador]) {
 		opacity: 0;
 	}
+	#cards-relacionados > :global([data-prestador-relacionado]) {
+		animation: entrar 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		animation-delay: var(--atraso, 0ms);
+	}
 	#cards > :global([data-prestador].entra) {
 		animation: entrar 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 		animation-delay: var(--atraso, 0ms);
@@ -398,7 +409,8 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 </style>
 
 <script>
-	import { combina, normalizar } from '../../lib/guia/filtrar.ts';
+	import { categoriasRelacionadas, combina, normalizar } from '../../lib/guia/filtrar.ts';
+	import { CATEGORIAS } from '../../data/categorias.ts';
 	import { contar } from '../../lib/medir.ts';
 
 	// `astro dev` com `?reais`: tira os cards de exemplo e as categorias vazias, para ver a vitrine como no site publicado.
@@ -490,6 +502,41 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	}
 	let contagemAnterior = '';
 
+	// Bloco "Relacionados": cópias dos cards das categorias ligadas à busca, sem repetir quem já apareceu.
+	const relacionados = document.querySelector<HTMLElement>('#relacionados')!;
+	const cardsRelacionados = document.querySelector<HTMLElement>('#cards-relacionados')!;
+	const nomeCat = (id: string) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
+	function mostrarRelacionados(q: string) {
+		const cats = q.trim() && !categoriaAtual() ? categoriasRelacionadas(q) : [];
+		const extras = itens.filter((i) => i.el.hidden && i.categorias.some((c) => cats.includes(c)));
+		relacionados.hidden = extras.length === 0;
+		if (extras.length === 0) {
+			cardsRelacionados.replaceChildren();
+			return;
+		}
+		const usadas = cats.filter((c) => extras.some((i) => i.categorias.includes(c))).map(nomeCat);
+		relacionados.querySelector('h2')!.textContent = `Relacionados: profissionais de ${usadas.join(', ').replace(/, ([^,]*)$/, ' e $1')}`;
+		cardsRelacionados.replaceChildren(
+			...extras.map((i, k) => {
+				const c = i.el.cloneNode(true) as HTMLElement;
+				c.hidden = false;
+				c.removeAttribute('data-prestador'); // fora da busca principal
+				c.setAttribute('data-prestador-relacionado', '');
+				c.style.setProperty('--atraso', `${Math.min(k, 8) * 70}ms`);
+				c.classList.add('entra');
+				return c;
+			}),
+		);
+		// "ler mais" das cópias: mesmo critério dos cards principais (texto cortado ou texto completo).
+		requestAnimationFrame(() => {
+			for (const c of cardsRelacionados.children) {
+				const b = c.querySelector<HTMLButtonElement>('[data-ler-mais]');
+				const d = c.querySelector<HTMLElement>('.desc');
+				if (b && d) b.hidden = !(d.scrollHeight > d.clientHeight + 1 || c.hasAttribute('data-tem-longo'));
+			}
+		});
+	}
+
 	function aplicar(gravar = true) {
 		const q = campo.value;
 		const cat = categoriaAtual();
@@ -500,6 +547,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 			if (ok) n++;
 		}
 		vazio.hidden = n > 0;
+		mostrarRelacionados(q);
 		animarCards();
 		botaoLimpar.hidden = q.length === 0;
 		// O número de cada categoria mostra quantos prestadores ela tem para a busca atual (sem busca, o total).
@@ -679,13 +727,13 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	// Tocar numa foto do carrossel do card dourado também abre o balão (as setas e os pontos continuam funcionando).
 	document.addEventListener('click', (e) => {
 		const img = (e.target as Element).closest('.perfil-completo [data-trilho] img');
-		if (img) img.closest('[data-prestador]')?.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click();
+		if (img) img.closest('[data-prestador], [data-prestador-relacionado]')?.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click();
 	});
 
 	document.addEventListener('click', (e) => {
 		const botao = (e.target as Element).closest('[data-ler-mais], [data-ampliar]');
 		if (!botao) return;
-		const card = botao.closest<HTMLElement>('[data-prestador]')!;
+		const card = botao.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!;
 		montarGaleria(JSON.parse(card.dataset.fotosBalao ?? '[]') as string[], card.querySelector('h3')?.textContent ?? '');
 		sobre.querySelector('#sobre-titulo')!.textContent = card.querySelector('h3')?.textContent ?? '';
 		// Texto do prestador, no estilo do WhatsApp: *trecho* vira negrito. Montado com nós de texto (sem HTML vindo dos dados).

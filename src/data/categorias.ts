@@ -3,7 +3,7 @@
 // publicidade do conselho (CREF): conferir antes de publicar um card real nessa categoria.
 export const CATEGORIAS = [
 	{ id: 'pintura', nome: 'Pintura', sinonimos: ['pintor', 'textura', 'lixar parede'] },
-	{ id: 'gesso', nome: 'Gesso', sinonimos: ['gesseiro', 'sanca', 'drywall', 'forro', 'rebaixamento'] },
+	{ id: 'gesso', nome: 'Gesso', sinonimos: ['gesseiro', 'sanca', 'forro', 'rebaixamento'] },
 	{ id: 'eletrica', nome: 'Elétrica', sinonimos: ['eletricista', 'tomada', 'iluminacao', 'led', 'automacao'] },
 	{ id: 'piso', nome: 'Piso', sinonimos: ['vinilico', 'porcelanato', 'ceramica', 'assentamento', 'rodape'] },
 	{ id: 'pedreiro', nome: 'Pedreiro', sinonimos: ['reforma', 'alvenaria', 'obra'] },
