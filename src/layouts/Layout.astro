@@ -10,7 +10,7 @@ interface Props {
 	title?: string;
 	description?: string;
 	bodyClass?: string;
-	/** Imagem de prévia (WhatsApp, Instagram, Google), relativa a public/. Padrão: og/torre-z.png. */
+	/** Imagem de prévia (WhatsApp, Instagram, Google), relativa a public/. Padrão: og/torre-z.jpg (montagem com a foto do banner e a marca). */
 	imagem?: string;
 	imagemAlt?: string;
 	/** Esconde a página do Google (ex.: rascunhos). */
@@ -21,7 +21,7 @@ const {
 	title = `${NOME_SITE} | Prestadores e calculadora de reforma`,
 	description = 'Prestadores de serviço em Salvador e Lauro de Freitas e calculadora grátis de reforma para casa e apartamento. Sem cadastro.',
 	bodyClass = 'bg-white text-slate-800 antialiased',
-	imagem = 'og/torre-z.png',
+	imagem = 'og/torre-z.jpg',
 	imagemAlt = `${NOME_SITE}: prestadores de serviço e calculadora de reforma em Salvador e Lauro de Freitas`,
 	semIndice = false,
 } = Astro.props;
@@ -85,7 +85,7 @@ const jsonLd = {
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={imagemUrl} />
 		<meta property="og:image:secure_url" content={imagemUrl} />
-		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:type" content={imagem.endsWith('.png') ? 'image/png' : 'image/jpeg'} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content={imagemAlt} />
