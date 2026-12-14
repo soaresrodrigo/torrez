@@ -23,8 +23,11 @@ const url = (f: string) => (/^https?:/.test(f) ? f : caminho(f));
 const galeria = (pago && p.fotos?.length ? p.fotos : p.foto ? [p.foto] : []).map(url);
 const slider = galeria.length > 1;
 // Saudação: nome de quem atende (campo `pessoa`) ou, sem ele, o primeiro nome do card.
-const primeiroNome = (p.pessoa ?? p.nome).split(' ')[0];
-const usaNomeDoServico = !p.pessoa && p.nome.split(' ').length > 3;
+// Saudação do WhatsApp: sempre o nome da empresa (o que vem antes do "·"), decisão do Rodrigo em 14/12/2026.
+// Nome muito longo vira só "Olá!". O campo `pessoa` fica guardado, mas não entra na saudação.
+const empresa = p.nome.split('·')[0].trim().replace(/[!.,;:]+$/, ''); // "Batataê!" não vira "Batataê!!"
+const saudacaoNome = empresa.length <= 30 ? empresa : '';
+const primeiroNome = saudacaoNome || p.nome;
 const iniciais = p.nome
 	.split(/[\s·]+/)
 	.filter((s) => /^\p{L}/u.test(s) && s.length > 2) // pula "de", "e", "da"...
@@ -35,7 +38,7 @@ const iniciais = p.nome
 const sinonimos = CATEGORIAS.filter((c) => p.categorias.includes(c.id)).flatMap((c) => [c.nome, ...c.sinonimos]);
 // O texto completo (descricaoLonga) também entra na busca, mesmo só aparecendo no balão "ler mais".
 const indice = normalizar([p.nome, p.descricao, (p.descricaoLonga ?? '').replaceAll('*', ''), p.bairro ?? '', ...sinonimos, ...p.tags].join(' '));
-const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(usaNomeDoServico ? `Olá! Vi o seu serviço no ${NOME_SITE}.` : `Olá, ${primeiroNome}! Vi o seu serviço no ${NOME_SITE}.`)}`;
+const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(saudacaoNome ? `Olá, ${saudacaoNome}! Vi o seu serviço no ${NOME_SITE}.` : `Olá! Vi o seu serviço no ${NOME_SITE}.`)}`;
 ---
 
 <li
@@ -137,7 +140,7 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(usaNomeDoSe
 				target="_blank"
 				rel="noopener"
 				data-whatsapp={p.slug}
-				aria-label={`Chamar ${usaNomeDoServico ? p.nome : primeiroNome} no WhatsApp`}
+				aria-label={`Chamar ${primeiroNome} no WhatsApp`}
 				class="aperta absolute bottom-1.5 right-1.5 grid size-[3.75rem] place-items-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-600 motion-safe:hover:-rotate-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
 			>
 				<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
