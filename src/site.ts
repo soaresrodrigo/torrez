@@ -4,6 +4,10 @@ export const NOME_SITE = 'Torre Z';
 export const WHATSAPP = '5571987784959';
 export const WHATSAPP_VISIVEL = '(71) 98778-4959';
 
+// Perfil do Torre Z no Instagram (sem o @).
+export const INSTAGRAM = 'br.torre_z';
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM}/`;
+
 /** Link para abrir conversa no WhatsApp com uma mensagem pronta. */
 export function linkWhatsapp(mensagem = `Olá! Vim pelo site ${NOME_SITE}.`): string {
 	return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;

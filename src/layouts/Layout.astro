@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Rodape from '../components/Rodape.astro';
-import { GOATCOUNTER, NOME_SITE, caminho } from '../site.ts';
+import { GOATCOUNTER, NOME_SITE, caminho, INSTAGRAM_URL } from '../site.ts';
 
 // Conta visitas só no site publicado (sem cookies; ver /privacidade).
 const medir = import.meta.env.PROD && GOATCOUNTER;
@@ -43,6 +43,7 @@ const jsonLd = {
 			url: site,
 			logo: new URL(caminho('logo-torre-z.svg'), Astro.site).href,
 			areaServed: ['Salvador, BA', 'Lauro de Freitas, BA'],
+			sameAs: [INSTAGRAM_URL],
 		},
 		{
 			'@type': 'WebSite',
