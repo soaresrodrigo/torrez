@@ -23,7 +23,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 
 <Layout
 	title={`Guia de prestadores | ${NOME_SITE}`}
-	description="Profissionais de reforma e serviços para casa e apartamento em Salvador e Lauro de Freitas: pintura, gesso, elétrica, piso e mais. Contato direto pelo WhatsApp."
+	description="Prestadores de serviço em Salvador e Lauro de Freitas: reforma, elétrica, informática, veterinária, festas, comida e mais. Contato direto pelo WhatsApp."
 >
 	<Menu />
 	<main id="conteudo" class="bg-slate-50">
@@ -31,7 +31,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 			<div class="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 md:pt-14">
 				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores</h1>
 				<p class="anima-entrar mt-3 text-slate-600" style="--atraso: 80ms">
-					Profissionais de reforma e serviços para casa e apartamento. Veja o que cada um faz e fale direto pelo WhatsApp.
+					Prestadores de serviço de todo tipo: reforma, festas, comida, veterinária, informática e mais. Veja o que cada um faz e fale direto pelo WhatsApp.
 				</p>
 
 				<form id="busca" role="search" class="mt-6 space-y-4" onsubmit="return false">
@@ -53,7 +53,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 							type="search"
 							name="q"
 							autocomplete="off"
-							placeholder="Buscar: pintor, eletricista, ar-condicionado, gesso..."
+							placeholder="Buscar: eletricista, festa, veterinária, informática..."
 							class="campo-busca min-h-12 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-12 text-base shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-200"
 						/>
 						<button
@@ -214,7 +214,11 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		<!-- A rolagem fica numa caixa interna: o dialog corta os cantos, então a barra também fica arredondada -->
 		<div data-rolagem class="rolagem max-h-[90vh] overflow-y-auto">
 		<!-- Botão de fechar fixo no canto (continua visível ao rolar a foto e o texto) -->
-		<div class="sticky top-0 z-10 flex h-0 justify-end">
+		<div class="sticky top-0 z-10 flex h-0 justify-end gap-2">
+			<button type="button" id="sobre-copiar" data-copiar-link="" aria-label="Copiar link deste prestador" class="copiar-link relative my-3 grid size-10 place-items-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-900/10 hover:text-teal-700">
+				<svg class="icone-link size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
+				<svg class="icone-ok size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+			</button>
 			<button type="button" data-fechar-sobre aria-label="Fechar" class="m-3 grid size-10 place-items-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-900/10 hover:text-slate-950">
 				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 			</button>
@@ -738,6 +742,10 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		const sobreVerMais = sobre.querySelector<HTMLAnchorElement>('#sobre-ver-mais')!;
 		sobreVerMais.hidden = !verMais;
 		if (verMais) sobreVerMais.href = verMais.href;
+		const sobreCopiar = sobre.querySelector<HTMLButtonElement>('#sobre-copiar')!;
+		sobreCopiar.dataset.copiarLink = card.querySelector<HTMLElement>('[data-copiar-link]')?.dataset.copiarLink ?? '';
+		sobreCopiar.hidden = !sobreCopiar.dataset.copiarLink;
+		sobreCopiar.classList.remove('copiado');
 		const w = card.querySelector<HTMLAnchorElement>('a[data-whatsapp]');
 		if (w) {
 			sobreWhats.href = w.href;
@@ -792,6 +800,66 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	// Clique fora da caixa fecha.
 	cuidados.addEventListener('click', (e) => {
 		if (e.target === cuidados) cuidados.close();
+	});
+
+	// Categoria do card (ou do balão) clicável: fecha o balão, limpa a busca e aplica o filtro daquela categoria.
+	document.addEventListener('click', (e) => {
+		const botao = (e.target as Element).closest<HTMLElement>('[data-filtrar-cat]');
+		const id = botao?.dataset.filtrarCat;
+		if (!botao || !id) return;
+		const radioCat = form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(id)}"]`);
+		if (!radioCat) return;
+		e.stopPropagation();
+		document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+		campo.value = '';
+		radioCat.checked = true;
+		if (mais?.contains(radioCat)) abrirMais(true);
+		aplicar();
+		contar(`categoria/${id}`, `Categoria: ${id}`);
+		form.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	});
+
+	// Copiar o link do card (no card e no balão). O ícone vira um "certo" com a pílula "Link copiado" por 2 s.
+	async function copiarTexto(texto: string): Promise<boolean> {
+		try {
+			await navigator.clipboard.writeText(texto);
+			return true;
+		} catch {
+			// Sem a API (navegador antigo ou página sem https): copia por um campo escondido.
+			const campoCopia = document.createElement('textarea');
+			campoCopia.value = texto;
+			campoCopia.setAttribute('readonly', '');
+			campoCopia.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+			(document.querySelector('dialog[open]') ?? document.body).appendChild(campoCopia);
+			campoCopia.select();
+			let ok = false;
+			try {
+				ok = document.execCommand('copy');
+			} catch {
+				ok = false;
+			}
+			campoCopia.remove();
+			return ok;
+		}
+	}
+	document.addEventListener('click', async (e) => {
+		const botao = (e.target as Element).closest<HTMLButtonElement>('[data-copiar-link]');
+		const slug = botao?.dataset.copiarLink;
+		if (!botao || !slug) return;
+		e.stopPropagation();
+		const url = `${location.origin}${location.pathname.replace(/\/?$/, '/')}#${slug}`;
+		const rotulo = botao.getAttribute('aria-label') ?? '';
+		if (await copiarTexto(url)) {
+			botao.classList.add('copiado');
+			botao.setAttribute('aria-label', 'Link copiado');
+			contar(`link/${slug}`, `Link copiado: ${slug}`);
+		} else {
+			window.prompt('Copie o link:', url);
+		}
+		setTimeout(() => {
+			botao.classList.remove('copiado');
+			botao.setAttribute('aria-label', rotulo);
+		}, 2000);
 	});
 
 	// Link direto para um card (ex.: torrez.com.br/guia-prestadores/#dg-decorr): rola até ele, destaca e abre o balão.

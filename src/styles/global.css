@@ -275,3 +275,58 @@ body > footer {
     scroll-behavior: auto;
   }
 }
+
+/* Botão "copiar link" do card e do balão: dica igual à do WhatsApp (pílula escura com setinha, à esquerda).
+   Passando o mouse: "Copiar link". Depois de copiar: ícone vira um "certo" e a dica diz "Link copiado" por 2 s. */
+.copiar-link .icone-ok { display: none; }
+.copiar-link.copiado { color: #047857; }
+.copiar-link.copiado .icone-link { display: none; }
+.copiar-link.copiado .icone-ok { display: block; }
+.copiar-link::after,
+.copiar-link::before {
+	position: absolute;
+	top: 50%;
+	pointer-events: none;
+	opacity: 0;
+	background: var(--color-slate-900);
+}
+.copiar-link::after {
+	content: 'Copiar link';
+	right: calc(100% + 0.6rem);
+	transform: translate(0.4rem, -50%);
+	padding: 0.4rem 0.8rem;
+	border-radius: 9999px;
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.1rem;
+	white-space: nowrap;
+}
+/* Setinha apontando para o botão */
+.copiar-link::before {
+	content: '';
+	right: calc(100% + 0.35rem);
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 0.1rem;
+	transform: translate(0.4rem, -50%) rotate(45deg);
+}
+.copiar-link.copiado::after { content: 'Link copiado'; }
+.copiar-link:focus-visible::after,
+.copiar-link:focus-visible::before,
+.copiar-link.copiado::after,
+.copiar-link.copiado::before { opacity: 1; }
+.copiar-link:focus-visible::after,
+.copiar-link.copiado::after { transform: translate(0, -50%); }
+.copiar-link:focus-visible::before,
+.copiar-link.copiado::before { transform: translate(0, -50%) rotate(45deg); }
+@media (hover: hover) {
+	.copiar-link:hover::after,
+	.copiar-link:hover::before { opacity: 1; }
+	.copiar-link:hover::after { transform: translate(0, -50%); }
+	.copiar-link:hover::before { transform: translate(0, -50%) rotate(45deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.copiar-link::after,
+	.copiar-link::before { transition: opacity 0.15s ease, transform 0.15s ease; }
+}
