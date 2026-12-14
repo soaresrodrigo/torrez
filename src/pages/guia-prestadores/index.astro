@@ -374,6 +374,22 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		display: none;
 	}
 
+	/* Card aberto por link direto: anel verde pulsando algumas vezes */
+	#cards > :global(.destacado) .caixa,
+	#cards > :global(.destacado) :global(.caixa) {
+		box-shadow: 0 0 0 4px var(--color-emerald-400);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		#cards > :global(.destacado) :global(.caixa) {
+			animation: destaque 1.2s ease-in-out 3;
+		}
+	}
+	@keyframes destaque {
+		50% {
+			box-shadow: 0 0 0 10px color-mix(in oklab, var(--color-emerald-400) 35%, transparent);
+		}
+	}
+
 	/* Balão "ler mais" vira gaveta no celular */
 	@media (max-width: 639px) {
 		:global(dialog.sobre) {
@@ -776,5 +792,38 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	// Clique fora da caixa fecha.
 	cuidados.addEventListener('click', (e) => {
 		if (e.target === cuidados) cuidados.close();
+	});
+
+	// Link direto para um card (ex.: torrez.com.br/guia-prestadores/#dg-decorr): rola até ele, destaca e abre o balão.
+	// Roda ao abrir a página, quando só o "#..." muda (mesma página) e ao voltar pelo histórico.
+	function abrirPorLink() {
+		// Aceita o endereço do card (#batatae) e também o nome com ou sem acento (#batataê, #tribo-gelada).
+		const alvo = normalizar(decodeURIComponent(location.hash.slice(1))).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		if (!alvo) return;
+		const emNome = (el: HTMLElement) =>
+			normalizar(el.querySelector('h3')?.textContent ?? '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		const todosCards = [...document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')];
+		const cardAlvo =
+			todosCards.find((c) => c.id === alvo) ?? todosCards.find((c) => emNome(c) === alvo) ?? todosCards.find((c) => emNome(c).startsWith(alvo));
+		if (!cardAlvo) return;
+		if (cardAlvo.hidden) {
+			// O card ficou escondido por uma busca: limpa a busca para ele aparecer.
+			campo.value = '';
+			const todas = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
+			if (todas) todas.checked = true;
+			aplicar(false);
+		}
+		document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+		document.querySelectorAll('#cards > .destacado').forEach((c) => c.classList.remove('destacado'));
+		setTimeout(() => {
+			cardAlvo.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+			cardAlvo.classList.add('destacado');
+			setTimeout(() => cardAlvo.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click(), 900);
+		}, 400);
+	}
+	abrirPorLink();
+	window.addEventListener('hashchange', abrirPorLink);
+	window.addEventListener('pageshow', (e) => {
+		if (e.persisted) abrirPorLink();
 	});
 </script>

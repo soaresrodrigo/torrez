@@ -352,7 +352,7 @@ const dados = [
 	{
 		// Viviane autorizou por escrito em 10/12/2026, 08:42 ("Autorizo sim"), do número 71 99301-2737.
 		// O contato começou pelo noivo (71 98875-3159). WhatsApp do card: o dela, de vendas (confirmado em 10/12). Título e texto enviados por ela.
-		slug: 'viviane-santos',
+		slug: 'batatae', // endereço do card: torrez.com.br/guia-prestadores/#batatae
 		nome: 'Batataê!',
 		pessoa: 'Viviane Santos',
 		categorias: ['comida'],
