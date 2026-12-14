@@ -263,7 +263,7 @@ const dados = [
 		fotoOriginal: 'prestadores/thamirez-amorim-original.jpg',
 		descricaoLonga:
 			[
-				'*Thamirez Amorim | Médica Veterinária à Domicílio*',
+				'*Thamirez Amorim | Médica Veterinária a Domicílio*',
 				'',
 				'Ofereço atendimento veterinário domiciliar para cães e gatos, proporcionando cuidado, conforto e praticidade aos tutores e seus animais. Realizo consultas clínicas, vacinação, testes rápidos, microchipagem, emissão de atestados de saúde e viagem, curativos e coleta de exames laboratoriais. Meu objetivo é oferecer um atendimento individualizado, com atenção às necessidades de cada paciente, promovendo saúde, prevenção e bem-estar em todas as fases da vida.',
 				'',
