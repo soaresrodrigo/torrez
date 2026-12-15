@@ -10,6 +10,47 @@ import { CIDADES_SEM_INFORMACAO, IDS_CIDADES } from './cidades.ts';
 
 const dados = [
 	{
+		// Autorizou por escrito no WhatsApp em 15/12/2026, 17:41 ("Sim", site e Instagram). Não mandou nome: título e texto
+		// tirados do folheto. WhatsApp do folheto (74 99924-3444); a conversa aparece como 74 9924-3444. DDD 74: confirmar se atende Salvador.
+		slug: 'revestimento-banheiros',
+		nome: 'Revestimento e Acabamento de Banheiros',
+		categorias: ['piso', 'pedreiro'],
+		descricao: 'Revestimento com acabamento caprichado para deixar seu banheiro mais bonito, seguro e moderno.',
+		whatsapp: '5574999243444',
+		foto: 'prestadores/revestimento-banheiros.jpg',
+		fotoOriginal: 'prestadores/revestimento-banheiros-original.jpg',
+		descricaoLonga: [
+			'*Trabalho de qualidade em cada detalhe!*',
+			'',
+			'Seu banheiro mais bonito, seguro e moderno.',
+			'',
+			'• Revestimento com acabamento perfeito',
+			'• Serviço rápido e eficiente',
+			'• Limpeza e organização',
+			'• Compromisso com o cliente',
+			'',
+			'Faça já seu orçamento!',
+		].join('\n'),
+		tags: ['banheiro', 'reforma de banheiro', 'revestimento', 'porcelanato', 'ceramica', 'azulejo', 'box', 'ralo', 'soleira', 'acabamento'],
+		status: 'ativo',
+		consentimento_em: '2026-12-15',
+		plano: 'gratis',
+	},
+	{
+		// Autorizou por escrito no WhatsApp em 15/12/2026 ("Ok chefe", publicar no site e no Instagram). Nome e texto dele.
+		slug: 'barreto-pintura',
+		nome: 'Barreto Pintura',
+		categorias: ['pintura'],
+		descricao: 'Pintura e acabamento em geral, qualquer tipo de textura.',
+		whatsapp: '557191016219',
+		foto: 'prestadores/barreto-pintura.jpg',
+		fotoOriginal: 'prestadores/barreto-pintura-original.jpg',
+		tags: ['barreto', 'pintor', 'textura', 'grafiato', 'massa corrida', 'acabamento', 'pintura residencial', 'pintura comercial'],
+		status: 'ativo',
+		consentimento_em: '2026-12-15',
+		plano: 'gratis',
+	},
+	{
 		// Loja. Autorizou por escrito no WhatsApp em 15/12/2026 ("Sim", publicar no site e no Instagram). Texto dele.
 		// Foto: fachada recortada sem o carro estacionado na frente (ele pediu para tirar o carro).
 		slug: 'dichao-materiais',
