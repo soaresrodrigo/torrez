@@ -9,11 +9,14 @@ export interface ItemBusca {
 	categorias: string[];
 	/** Texto já normalizado com nome, descrição, categorias, sinônimos e tags. */
 	indice: string;
+	/** Cidades onde atende (ids de cidades.ts). Sem a lista, o item vale para qualquer cidade. */
+	cidades?: string[];
 }
 
 /** Todas as palavras da busca precisam aparecer (em qualquer ordem); a categoria, se houver, precisa bater. */
-export function combina(item: ItemBusca, busca: string, categoria: string): boolean {
+export function combina(item: ItemBusca, busca: string, categoria: string, cidade = ''): boolean {
 	if (categoria && !item.categorias.includes(categoria)) return false;
+	if (cidade && item.cidades && !item.cidades.includes(cidade)) return false;
 	const palavras = normalizar(busca).split(/\s+/).filter(Boolean);
 	return palavras.every((p) => item.indice.includes(p));
 }

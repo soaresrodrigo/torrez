@@ -21,6 +21,18 @@ describe('vitrine de prestadores', () => {
 		assert.ok(combina(item, '', 'eletrica'));
 		assert.ok(!combina(item, '', 'pintura'));
 	});
+	it('filtro de cidade: só quem atende na cidade; sem cidade escolhida, todos', () => {
+		const soLauro = { categorias: ['gesso'], indice: 'gesso', cidades: ['lauro-de-freitas'] };
+		const duas = { categorias: ['gesso'], indice: 'gesso', cidades: ['salvador', 'lauro-de-freitas'] };
+		assert.ok(!combina(soLauro, 'gesso', '', 'salvador'));
+		assert.ok(combina(soLauro, 'gesso', 'gesso', 'lauro-de-freitas'));
+		assert.ok(combina(duas, '', '', 'salvador'));
+		assert.ok(combina(soLauro, '', '', ''));
+	});
+
+	it('todo prestador tem ao menos uma cidade (sem informar: Salvador)', () => {
+		for (const p of prestadores) assert.ok(p.cidades.length > 0, p.slug);
+	});
 });
 
 describe('rascunhos (pendentes)', () => {

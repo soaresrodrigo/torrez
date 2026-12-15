@@ -15,6 +15,8 @@ export const CATEGORIAS = [
 	{ id: 'hidraulica', nome: 'Hidráulica', sinonimos: ['encanador', 'vazamento', 'torneira', 'cano'] },
 	{ id: 'vidracaria', nome: 'Vidraçaria', sinonimos: ['vidro', 'vidros', 'vidraceiro', 'vidro temperado', 'esquadria', 'esquadria de aluminio', 'box', 'box de banheiro', 'guarda-corpo', 'espelho'] },
 	{ id: 'marcenaria', nome: 'Marcenaria', sinonimos: ['marceneiro', 'moveis planejados', 'armario'] },
+	// Contabilidade: conselho é o CRC; publicidade permitida, de forma sóbria. Conferir o registro antes de perfil completo/selo.
+	{ id: 'contabilidade', nome: 'Contabilidade', sinonimos: ['contador', 'contadora', 'contabil', 'imposto de renda', 'irpf', 'declaracao', 'mei', 'das', 'nota fiscal', 'cnpj', 'abrir empresa'] },
 	{ id: 'reparos', nome: 'Pequenos reparos', sinonimos: ['marido de aluguel', 'faz tudo', 'faz-tudo', 'conserto', 'reparo', 'manutencao residencial', 'pequenos servicos'] },
 	{ id: 'montagem', nome: 'Montagem de móveis', sinonimos: ['montador', 'moveis', 'guarda-roupa'] },
 	{ id: 'ar-condicionado', nome: 'Ar-condicionado', sinonimos: ['instalador', 'instalador de ar', 'instalacao de ar', 'ar condicionado', 'split', 'climatizacao', 'manutencao', 'refrigeracao'] },

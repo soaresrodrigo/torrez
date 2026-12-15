@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { IDS_CATEGORIAS } from './categorias.ts';
+import { CIDADES_SEM_INFORMACAO, IDS_CIDADES } from './cidades.ts';
 
 // Vitrine de prestadores. Só entra no site quem AUTORIZOU por escrito (WhatsApp vale):
 // guarde o print e ponha a data em `consentimento_em`. Sem data, o card não pode ficar 'ativo'
@@ -8,6 +9,45 @@ import { IDS_CATEGORIAS } from './categorias.ts';
 // Nunca escrever aqui de onde veio o contato.
 
 const dados = [
+	{
+		// Autorizou por escrito no WhatsApp em 14/12/2026, 19:00 ("Sim, autorizo"). Texto dela + serviços do flyer.
+		slug: 'anne-caroline-contabil',
+		nome: 'Anne Caroline Teles · Serviços Contábeis',
+		categorias: ['contabilidade'],
+		descricao: 'Imposto de renda (IRPF e MEI), regularização de MEI e ME, guia DAS, parcelamento, dívida ativa e regularização de CPF.',
+		whatsapp: '5571988251181',
+		foto: 'prestadores/anne-caroline-contabil.jpg',
+		fotoOriginal: 'prestadores/anne-caroline-contabil-original.jpg',
+		descricaoLonga: [
+			'*Serviços contábeis para você e para o seu negócio.*',
+			'',
+			'*Declaração de Imposto de Renda*',
+			'• Pessoa física (IRPF)',
+			'• Pessoa jurídica: declaração anual do MEI',
+			'• Ajuste de pendências no CPF',
+			'',
+			'*Assessoria ao MEI*',
+			'• Emissão de notas fiscais',
+			'• Emissão da guia de impostos do MEI (DAS)',
+			'• Controle financeiro',
+			'• Precificação de serviços e produtos',
+			'',
+			'*Regularização*',
+			'• Regularização de empresas MEI e ME',
+			'• Parcelamento e dívida ativa',
+			'• Regularização de CPF',
+			'',
+			'*Cálculos rescisórios e folha de pagamento*',
+			'• Cálculos de rescisão',
+			'• Gestão de folha de pagamento',
+			'',
+			'Instagram: @annecarolineteles',
+		].join('\n'),
+		tags: ['anne', 'caroline', 'teles', 'contabilidade', 'imposto de renda', 'irpf', 'declaracao do mei', 'das', 'nota fiscal', 'rescisao', 'folha de pagamento', 'divida ativa', 'parcelamento', 'cpf irregular', 'regularizar cpf', 'me', 'microempresa'],
+		status: 'ativo',
+		consentimento_em: '2026-12-14',
+		plano: 'gratis',
+	},
 	{
 		// Autorizou por escrito no WhatsApp em 14/12/2026, 08:32 ("sim"). Texto tirado do folheto dela.
 		slug: 'cl-vidros',
@@ -70,6 +110,7 @@ const dados = [
 		slug: 'sena-faz-tudo',
 		nome: 'Sena Faz Tudo · Reparos e Instalações',
 		categorias: ['reparos', 'hidraulica', 'eletrica'],
+		cidades: ['salvador', 'lauro-de-freitas'],
 		descricao: 'Pequenos reparos e instalações: suporte de TV, cortinas, chuveiros, torneiras, vasos, máquinas de lavar e tomadas.',
 		whatsapp: '5571988653571',
 		foto: 'prestadores/sena-faz-tudo.jpg',
@@ -283,6 +324,7 @@ const dados = [
 		nome: 'IBW Tecnologia',
 		pessoa: 'Wesley',
 		categorias: ['informatica'],
+		cidades: ['salvador', 'lauro-de-freitas'],
 		descricao: 'Assistência técnica e loja de informática: conserto de notebook e PC, placa-mãe, upgrade de SSD e memória, e notebooks com garantia.',
 		whatsapp: '5571987465932',
 		foto: 'prestadores/ibw-tecnologia.jpg',
@@ -301,6 +343,7 @@ const dados = [
 		nome: 'Rodrigo Soares · Desenvolvedor',
 		pessoa: 'Rodrigo Soares',
 		categorias: ['sites'],
+		cidades: ['salvador', 'lauro-de-freitas'],
 		descricao: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
 		whatsapp: '5571987784959',
 		foto: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&h=900&q=75',
@@ -426,6 +469,8 @@ const prestadorSchema = z
 		categorias: z.array(z.enum(IDS_CATEGORIAS)).min(1),
 		descricao: z.string().min(5).max(140, 'descrição do card: uma linha (até 140 caracteres)'),
 		bairro: z.string().optional(),
+		// Cidades onde atende (filtro da vitrine). Sem informar: só Salvador. Lauro só para quem confirmou.
+		cidades: z.array(z.enum(IDS_CIDADES)).min(1).default(CIDADES_SEM_INFORMACAO),
 		whatsapp: z.string().regex(/^55\d{10,11}$/, 'whatsapp: só dígitos, começando com 55'),
 		foto: z.string().optional(),
 		// Foto inteira, sem o recorte quadrado do card: aparece ao tocar na foto (balão). Sem ela, usa `foto`.

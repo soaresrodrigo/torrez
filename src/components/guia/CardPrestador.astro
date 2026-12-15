@@ -45,6 +45,7 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(saudacaoNom
 	id={p.slug}
 	data-prestador
 	data-categorias={p.categorias.join(' ')}
+	data-cidades={p.cidades.join(' ')}
 	data-indice={indice}
 	data-texto-completo={p.descricaoLonga ?? p.descricao}
 	data-tem-longo={p.descricaoLonga ? '' : undefined}
