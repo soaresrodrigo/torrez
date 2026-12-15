@@ -26,7 +26,7 @@ const passo =
 
 <Layout
 	title={`Calculadora de reforma | ${NOME_SITE}`}
-	description="Para casa de um andar ou apartamento: comece por uma planta de 2 quartos com cerca de 40 m², ajuste à sua, marque os cômodos e veja quanto material comprar e uma faixa de preço de referência."
+	description="Estime quanto custa a mão de obra da sua reforma em Salvador e região: marque os cômodos e os serviços e veja uma faixa de preço de referência e quanto material comprar."
 	bodyClass="bg-slate-50 text-slate-800 antialiased"
 >
 	<Menu />
@@ -40,7 +40,7 @@ const passo =
 			<div class="anima-entrar min-w-0">
 				<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">Calculadora de reforma</h1>
 				<p class="mt-3 hidden text-slate-600 sm:block">
-					Simulador não oficial · casa de um andar ou apartamento · planta inicial de 2 quartos, cerca de 40 m² · toque nos cômodos e marque os serviços
+					Monte sua planta, escolha os cômodos e os serviços que quer fazer e receba a estimativa de mão de obra, o material necessário e a ordem ideal da reforma.
 				</p>
 			</div>
 			<div class="anima-entrar relative flex shrink-0 items-center gap-2" style="--atraso: 80ms">
@@ -49,7 +49,7 @@ const passo =
 					class="rounded-xl bg-teal-600 px-3 py-1.5 text-right text-white shadow-sm sm:px-4 sm:py-2"
 					aria-live="polite"
 				>
-					<p class="text-[11px] font-medium uppercase tracking-wide text-teal-100">Total estimado</p>
+					<p class="text-[11px] font-medium uppercase tracking-wide text-teal-100">Mão de obra estimada</p>
 					<p id="previa-valor" class="text-base font-bold tabular-nums sm:text-xl">R$ 0</p>
 				</div>
 				<button
@@ -216,6 +216,10 @@ const passo =
 							altera a mão de obra, que é cobrada pela área.
 						</p>
 					</details>
+					<p class="mt-3 flex gap-2 rounded-xl bg-teal-50 p-2.5 text-xs leading-snug text-teal-900">
+						<span aria-hidden="true">🧱</span>
+						<span>Os valores são de <strong>mão de obra</strong>. O material (piso, cerâmica, tinta, rodapé) não entra no total: compre à parte, nas quantidades indicadas em “comprar”. Só forro de gesso, bancada e box já vêm com material.</span>
+					</p>
 					<output id="resultado" for="calc" class="mt-3 block flex-1 lg:max-h-[32rem] lg:overflow-y-auto lg:pr-2" aria-live="polite">
 						<p class="text-sm text-slate-500">Toque em um cômodo da planta ou escolha um pacote.</p>
 					</output>
@@ -294,7 +298,7 @@ const passo =
 			</p>
 			<ul class="mt-4 space-y-2.5 text-sm leading-6">
 				<li class="flex gap-2"><span aria-hidden="true">💰</span><span><strong>Preços de referência</strong> para Salvador e região (BA), de uma busca rápida na internet (nov/2026). Não é cotação: peça orçamento antes de fechar.</span></li>
-				<li class="flex gap-2"><span aria-hidden="true">🧱</span><span>Piso, rodapé, pintura e revestimento são <strong>só mão de obra</strong>. O material está em “comprar”.</span></li>
+				<li class="flex gap-2"><span aria-hidden="true">🧱</span><span>Os preços são de <strong>mão de obra</strong>: piso, rodapé, pintura, revestimento e remoção não incluem material. A calculadora mostra quanto material comprar, mas não o preço dele. Forro de gesso, bancada e box já vêm com material e instalação.</span></li>
 				<li class="flex gap-2"><span aria-hidden="true">📐</span><span>Medidas de uma <strong>planta típica de 2 quartos</strong> com cerca de 40 m² (37,2 m² de piso, sem contar as paredes). Ajuste as medidas para a sua casa ou apartamento; portas e janelas usam tamanho padrão.</span></li>
 			</ul>
 			<form method="dialog" class="mt-6 flex justify-end">

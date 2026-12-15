@@ -10,6 +10,38 @@ import { CIDADES_SEM_INFORMACAO, IDS_CIDADES } from './cidades.ts';
 
 const dados = [
 	{
+		// Autorizou por escrito no WhatsApp em 15/12/2026 (relato do Rodrigo; guardar o print). Texto tirado do folheto.
+		slug: 'asa-servicos-construcoes',
+		nome: 'ASA Serviços e Construções',
+		pessoa: 'Anderson',
+		categorias: ['pedreiro', 'piso', 'pintura', 'gesso', 'eletrica', 'hidraulica'],
+		descricao: 'Obra completa: porcelanato, revestimento, gesso, pintura, elétrica, hidráulica, esgoto, levante de parede e reboco.',
+		whatsapp: '5571983390009',
+		foto: 'prestadores/asa-servicos-construcoes.jpg',
+		fotoOriginal: 'prestadores/asa-servicos-construcoes-original.jpg',
+		descricaoLonga: [
+			'*Obra completa, do começo ao acabamento.*',
+			'',
+			'• Porcelanato',
+			'• Revestimento',
+			'• Gesso',
+			'• Pintura',
+			'• Elétrica',
+			'• Hidráulica',
+			'• Esgoto',
+			'• Levante (paredes)',
+			'• Reboco',
+			'',
+			'Qualidade, agilidade e garantia.',
+			'',
+			'*Contato:* Anderson',
+		].join('\n'),
+		tags: ['asa', 'anderson', 'construcao', 'obra completa', 'porcelanato', 'revestimento', 'esgoto', 'levante', 'levantar parede', 'alvenaria', 'reboco', 'encanador'],
+		status: 'ativo',
+		consentimento_em: '2026-12-15',
+		plano: 'gratis',
+	},
+	{
 		// Autorizou por escrito no WhatsApp em 14/12/2026, 19:00 ("Sim, autorizo"). Texto dela + serviços do flyer.
 		slug: 'anne-caroline-contabil',
 		nome: 'Anne Caroline Teles · Serviços Contábeis',
