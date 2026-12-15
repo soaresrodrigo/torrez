@@ -10,6 +10,29 @@ import { CIDADES_SEM_INFORMACAO, IDS_CIDADES } from './cidades.ts';
 
 const dados = [
 	{
+		// Loja. Autorizou por escrito no WhatsApp em 15/12/2026 ("Sim", publicar no site e no Instagram). Texto dele.
+		// Foto: fachada recortada sem o carro estacionado na frente (ele pediu para tirar o carro).
+		slug: 'dichao-materiais',
+		nome: 'Dichão Materiais de Construção',
+		pessoa: 'Rafael',
+		categorias: ['materiais'],
+		descricao: 'Loja de materiais de construção: minérios, materiais elétricos e hidráulicos. Da fundação ao acabamento.',
+		whatsapp: '557140404834',
+		foto: 'prestadores/dichao-materiais.jpg',
+		fotoOriginal: 'prestadores/dichao-materiais-original.jpg',
+		descricaoLonga: [
+			'Trabalhamos com *minérios, materiais elétricos e hidráulicos*.',
+			'',
+			'Te ajudamos da fundação ao acabamento.',
+			'',
+			'Instagram: @dichaomateriais',
+		].join('\n'),
+		tags: ['dichao', 'rafael', 'loja', 'minerio', 'minerios', 'areia', 'brita', 'po de pedra', 'bloco', 'material eletrico', 'material hidraulico', 'fundacao', 'acabamento', 'caixa dagua', 'fortlev'],
+		status: 'ativo',
+		consentimento_em: '2026-12-15',
+		plano: 'gratis',
+	},
+	{
 		// Autorizou por escrito no WhatsApp em 15/12/2026 (relato do Rodrigo; guardar o print). Texto tirado do folheto.
 		slug: 'asa-servicos-construcoes',
 		nome: 'ASA Serviços e Construções',
