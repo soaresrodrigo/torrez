@@ -37,6 +37,7 @@ import type {
 	Revestimento,
 	Selecao,
 } from '../lib/calc/index.ts';
+import { marcarLink } from '../lib/origem.ts';
 import { htmlRevestimentos, MAX_REVESTIMENTOS } from '../lib/ui/revestimentos.ts';
 import { htmlLinhasMedidas, htmlPontos, htmlSlides } from '../lib/ui/paineis.ts';
 import { ESCALA, svgPlanta } from '../lib/ui/planta-svg.ts';
@@ -744,7 +745,8 @@ function avisar(texto: string, ok: boolean) {
 }
 
 botaoCompartilhar.addEventListener('click', async () => {
-	const url = location.href;
+	// Link marcado para o GoatCounter mostrar quantas visitas vieram de resultados compartilhados.
+	const url = marcarLink(location.href, 'calculadora', 'resultado');
 	try {
 		if (navigator.share) {
 			await navigator.share({ title: document.title, text: 'Fiz a conta da reforma do meu apê:', url });

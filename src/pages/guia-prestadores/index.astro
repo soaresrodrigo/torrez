@@ -500,6 +500,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	import { categoriasRelacionadas, combina, normalizar } from '../../lib/guia/filtrar.ts';
 	import { CATEGORIAS } from '../../data/categorias.ts';
 	import { contar } from '../../lib/medir.ts';
+	import { marcarLink } from '../../lib/origem.ts';
 
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
 	const campo = form.elements.namedItem('q') as HTMLInputElement;
@@ -1001,7 +1002,8 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		const slug = botao?.dataset.copiarLink;
 		if (!botao || !slug) return;
 		e.stopPropagation();
-		const url = `${location.origin}${location.pathname.replace(/\/?$/, '/')}#${slug}`;
+		// Link marcado (utm_source=card, utm_campaign=<prestador>): no GoatCounter dá para ver quantas visitas vieram do link de cada card.
+		const url = marcarLink(`${location.origin}${location.pathname.replace(/\/?$/, '/')}#${slug}`, 'card', slug);
 		const rotulo = botao.getAttribute('aria-label') ?? '';
 		if (await copiarTexto(url)) {
 			botao.classList.add('copiado');
