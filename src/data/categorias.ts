@@ -18,6 +18,7 @@ export const CATEGORIAS = [
 	// Contabilidade: conselho é o CRC; publicidade permitida, de forma sóbria. Conferir o registro antes de perfil completo/selo.
 	{ id: 'contabilidade', nome: 'Contabilidade', sinonimos: ['contador', 'contadora', 'contabil', 'imposto de renda', 'irpf', 'declaracao', 'mei', 'das', 'nota fiscal', 'cnpj', 'abrir empresa'] },
 	{ id: 'materiais', nome: 'Materiais de construção', sinonimos: ['loja de material', 'material de construcao', 'deposito', 'cimento', 'areia', 'brita', 'tinta', 'tubo', 'conexoes', 'fio', 'cabo', 'ferragem'] },
+	{ id: 'frete', nome: 'Frete e entulho', sinonimos: ['frete', 'carreto', 'mudanca', 'transporte', 'carga', 'descarga', 'carregar material', 'subir material', 'entulho', 'descarte de entulho', 'retirada de entulho', 'cacamba'] },
 	{ id: 'reparos', nome: 'Pequenos reparos', sinonimos: ['marido de aluguel', 'faz tudo', 'faz-tudo', 'conserto', 'reparo', 'manutencao residencial', 'pequenos servicos'] },
 	{ id: 'montagem', nome: 'Montagem de móveis', sinonimos: ['montador', 'moveis', 'guarda-roupa'] },
 	{ id: 'ar-condicionado', nome: 'Ar-condicionado', sinonimos: ['instalador', 'instalador de ar', 'instalacao de ar', 'ar condicionado', 'split', 'climatizacao', 'manutencao', 'refrigeracao'] },

@@ -10,6 +10,24 @@ import { CIDADES_SEM_INFORMACAO, IDS_CIDADES } from './cidades.ts';
 
 const dados = [
 	{
+		// Autorizou por escrito no WhatsApp em 15/12/2026, 22:42 ("Sim", site e Instagram). Texto dele + cartão de visita.
+		slug: 'geovane-carga-entulho',
+		nome: 'Geovane · Carga, Descarga e Entulho',
+		categorias: ['frete'],
+		descricao: 'Carrega e descarrega materiais até o seu apartamento e faz o descarte de entulho.',
+		whatsapp: '5571991738762',
+		foto: 'prestadores/geovane-carga-entulho.jpg',
+		fotoOriginal: 'prestadores/geovane-carga-entulho-original.jpg',
+		descricaoLonga: [
+			'• Carga e descarga de materiais (leva o material até o apartamento)',
+			'• Descarte de entulho',
+		].join('\n'),
+		tags: ['geovane', 'carregador', 'ajudante', 'subir material', 'levar material', 'retirar entulho', 'jogar entulho', 'obra'],
+		status: 'ativo',
+		consentimento_em: '2026-12-15',
+		plano: 'gratis',
+	},
+	{
 		// Autorizou por escrito no WhatsApp em 15/12/2026, 17:41 ("Sim", site e Instagram). Não mandou nome: título e texto
 		// tirados do folheto. WhatsApp do folheto (74 99924-3444); a conversa aparece como 74 9924-3444. DDD 74: confirmar se atende Salvador.
 		slug: 'revestimento-banheiros',
