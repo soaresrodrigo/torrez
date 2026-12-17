@@ -18,3 +18,11 @@ describe('GA4 events', () => {
 		assert.equal(gaEvent('qualquer/coisa'), null);
 	});
 });
+
+describe('tracking cookies removed on withdrawal', () => {
+	it('covers GA4 and Clarity, nothing else', async () => {
+		const { isTrackingCookie } = await import('../src/lib/consent.ts');
+		for (const n of ['_ga', '_ga_GNTGQWZE3Q', '_gid', '_clck', '_clsk']) assert.ok(isTrackingCookie(n), n);
+		for (const n of ['torrez-cookies-v1', 'sessao', '_gat_x', 'clck']) assert.ok(!isTrackingCookie(n), n);
+	});
+});

@@ -1,6 +1,6 @@
 // Cookie consent and Google Tag Manager.
-// Rule: nothing from Google loads before "Aceitar" (accept). Visitors who decline (or never answer)
-// are only counted by GoatCounter, which uses no cookies.
+// Rule: nothing from Google or Microsoft loads before "Aceitar" (accept). GTM carries GA4 and Microsoft Clarity,
+// so both only run after consent. Visitors who decline (or never answer) are only counted by GoatCounter, which uses no cookies.
 
 export const CONSENT_KEY = 'torrez-cookies-v1';
 export type Choice = 'aceito' | 'recusado';
@@ -9,6 +9,7 @@ declare global {
 	interface Window {
 		dataLayer?: Record<string, unknown>[];
 		__torrezGtm?: boolean;
+		clarity?: (...args: unknown[]) => void;
 	}
 }
 
@@ -42,12 +43,25 @@ export function loadGtm(id: string): void {
 	document.head.appendChild(s);
 }
 
-/** Deletes Google Analytics cookies (_ga, _ga_XXXX, _gid) when the visitor switches to "Recusar" (decline). */
-export function deleteGaCookies(): void {
+/** Whether a cookie belongs to GA4 (_ga, _ga_XXXX, _gid) or Clarity (_clck, _clsk). */
+export function isTrackingCookie(name: string): boolean {
+	return name === '_ga' || name.startsWith('_ga_') || name === '_gid' || name === '_clck' || name === '_clsk';
+}
+
+/**
+ * Withdraws consent when the visitor switches to "Recusar" (decline) after accepting:
+ * tells Clarity (which then drops its own cookies) and deletes the GA4 and Clarity cookies on this site.
+ */
+export function revokeTracking(): void {
+	try {
+		window.clarity?.('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+	} catch {
+		/* Clarity not loaded */
+	}
 	const names = document.cookie
 		.split(';')
 		.map((c) => c.split('=')[0].trim())
-		.filter((n) => n === '_ga' || n.startsWith('_ga_') || n === '_gid');
+		.filter(isTrackingCookie);
 	const host = location.hostname;
 	const domains = ['', host, `.${host}`, `.${host.split('.').slice(-3).join('.')}`];
 	for (const n of names) {

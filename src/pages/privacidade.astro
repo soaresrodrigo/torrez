@@ -8,7 +8,7 @@ const atualizada = '17 de dezembro de 2026';
 
 <Layout
 	title={`Privacidade e cookies | ${NOME_SITE}`}
-	description={`Como o ${NOME_SITE} trata os seus dados: medição sem cookies para todos, Google Analytics só com o seu aceite e seus direitos pela LGPD.`}
+	description={`Como o ${NOME_SITE} trata os seus dados: medição sem cookies para todos, Google Analytics e Clarity só com o seu aceite e seus direitos pela LGPD.`}
 >
 	<Menu />
 	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-12">
@@ -53,24 +53,33 @@ const atualizada = '17 de dezembro de 2026';
 			</section>
 
 			<section>
-				<h2 class="text-lg font-semibold text-slate-900">Cookies do Google Analytics (só se você aceitar)</h2>
+				<h2 class="text-lg font-semibold text-slate-900">Google Analytics e Microsoft Clarity (só se você aceitar)</h2>
 				<p class="mt-2">
 					Na primeira visita aparece um aviso com <strong>Aceitar</strong> e <strong>Recusar</strong>. Só depois do
-					Aceitar o site carrega o Google Tag Manager e o Google Analytics, que guardam cookies (<code>_ga</code> e
-					<code>_ga_…</code>, por até 2 anos) para contar visitas e reconhecer o mesmo navegador entre uma visita e outra.
+					Aceitar o site carrega o Google Tag Manager, o Google Analytics e o Microsoft Clarity. O Google Analytics guarda
+					cookies (<code>_ga</code> e <code>_ga_…</code>, por até 2 anos) para contar visitas e reconhecer o mesmo navegador
+					entre uma visita e outra.
 					Com eles eu vejo páginas visitadas, origem da visita, aparelho, cidade aproximada e os cliques no WhatsApp, no
 					pedido de orçamento e no "copiar link" de cada prestador. Não envio nome, telefone nem o texto que você digita
 					na busca.
 				</p>
 				<p class="mt-2">
-					Esses dados são tratados pelo Google, conforme a
-					<a href="https://policies.google.com/privacy?hl=pt-BR" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">Política de Privacidade do Google</a>,
+					O Microsoft Clarity grava de forma anônima como a página é usada (rolagem, toques, cliques e onde a pessoa para) e
+					monta mapas de calor, para eu ver onde o site confunde e melhorar. O que você digita, inclusive a busca, fica
+					mascarado e não é enviado. Ele usa os cookies <code>_clck</code> (até 1 ano) e <code>_clsk</code> (do dia), e os dados
+					não são usados para anúncios.
+				</p>
+				<p class="mt-2">
+					Esses dados são tratados pelo Google e pela Microsoft, conforme a
+					<a href="https://policies.google.com/privacy?hl=pt-BR" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">Política de Privacidade do Google</a>
+					e a
+					<a href="https://privacy.microsoft.com/pt-br/privacystatement" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">Declaração de Privacidade da Microsoft</a>,
 					e podem ser processados fora do Brasil. Não uso esses cookies para anúncios.
 				</p>
 				<p class="mt-2">
 					Se recusar, o site funciona igual e nada do Google é carregado. Você pode mudar de ideia quando quiser pelo link
 					<a href="#" data-abrir-cookies class="font-medium text-teal-700 underline underline-offset-4">Preferências de cookies</a>,
-					também no rodapé; ao recusar depois de ter aceitado, apago os cookies do Google Analytics deste site.
+					também no rodapé; ao recusar depois de ter aceitado, apago os cookies do Google Analytics e do Clarity deste site.
 				</p>
 			</section>
 
