@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Rodape from '../components/Rodape.astro';
-import AvisoCookies from '../components/AvisoCookies.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import { GOATCOUNTER, NOME_SITE, caminho, INSTAGRAM_URL } from '../site.ts';
 
 // Conta visitas só no site publicado (sem cookies; ver /privacidade).
@@ -98,12 +98,13 @@ const jsonLd = {
 		{ehHome && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 		<!-- Marca que o JS está ativo: só então elementos [data-revelar] começam escondidos. -->
 		<script is:inline>document.documentElement.classList.add('js');</script>
+		<slot name="head" />
 		{medir && <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>}
 	</head>
 	<body class={bodyClass}>
 		<slot />
 		<Rodape />
-		<AvisoCookies />
+		<CookieBanner />
 		<script>
 			// Revela [data-revelar] quando entra na tela. Filhos de [data-revelar-filhos]
 			// entram um depois do outro.

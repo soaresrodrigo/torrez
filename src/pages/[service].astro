@@ -1,0 +1,202 @@
+---
+// Service + city page (e.g. /pintor-em-salvador/). Only exists with enough real providers
+// (rule in src/data/service-city.ts). Own copy per service, the providers for that combination,
+// what to agree on before hiring and reference prices with source and date. Visible copy is in Portuguese.
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import { nomeCategoria } from '../data/categorias.ts';
+import { prestadoresVisiveis } from '../data/prestadores.ts';
+import { precos } from '../data/precos.ts';
+import { serviceCityPages, type ServiceCityPage } from '../data/service-city.ts';
+import { trimText } from '../lib/seo.ts';
+import { NOME_SITE, caminho } from '../site.ts';
+
+export function getStaticPaths() {
+	return serviceCityPages(prestadoresVisiveis(import.meta.env.DEV)).map((page) => ({ params: { service: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: ServiceCityPage };
+const { copy, cityName, providers } = page;
+const others = serviceCityPages(prestadoresVisiveis(import.meta.env.DEV)).filter((p) => p.slug !== page.slug);
+
+const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
+const heading = `${capitalize(copy.trade)} em ${cityName}`;
+const intro = copy.intro.replace('{cidade}', cityName);
+const category = nomeCategoria(copy.categoria);
+const references = copy.prices.map((id) => precos.find((p) => p.id === id)).filter((p) => !!p);
+
+const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const unitLabel = { m2: 'm²', m: 'metro', unidade: 'unidade', apartamento: 'apartamento' } as const;
+const monthYear = (s: string) => {
+	const [y, m] = s.split('-');
+	return `${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(m) - 1]}/${y}`;
+};
+
+const assetUrl = (f: string) => (/^https?:/.test(f) ? f : caminho(f));
+// Paid-plan providers have their own page; free cards are anchors on the guide.
+const detailsUrl = (slug: string, plan: string) => (plan === 'pagina' ? caminho(`guia-prestadores/${slug}`) : `${caminho('guia-prestadores')}#${slug}`);
+const whatsappUrl = (number: string, name: string) =>
+	`https://wa.me/${number}?text=${encodeURIComponent(`Olá, ${name.split(/[ ·]/)[0]}! Vi seu contato no ${NOME_SITE} (${heading.toLowerCase()}) e queria um orçamento.`)}`;
+
+const pageUrl = new URL(caminho(page.slug), Astro.site).href;
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: NOME_SITE, item: new URL(caminho(''), Astro.site).href },
+				{ '@type': 'ListItem', position: 2, name: 'Guia de prestadores', item: new URL(caminho('guia-prestadores'), Astro.site).href },
+				{ '@type': 'ListItem', position: 3, name: heading, item: pageUrl },
+			],
+		},
+		{
+			'@type': 'ItemList',
+			name: `${capitalize(copy.plural)} em ${cityName}`,
+			numberOfItems: providers.length,
+			itemListElement: providers.map((p, i) => ({
+				'@type': 'ListItem',
+				position: i + 1,
+				name: p.nome,
+				url: new URL(detailsUrl(p.slug, p.plano), Astro.site).href,
+			})),
+		},
+	],
+};
+---
+
+<Layout
+	title={`${heading}: contato direto no WhatsApp | ${NOME_SITE}`}
+	description={trimText(`${providers.length} ${copy.plural} que atendem em ${cityName}, com o que cada um faz e contato direto pelo WhatsApp. Veja o que combinar antes de fechar e o preço de referência.`, 160)}
+	imagem="og/guia.jpg"
+	imagemAlt={`${heading} no guia de prestadores do ${NOME_SITE}`}
+>
+	<script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+	<Menu />
+	<main id="conteudo" class="bg-slate-50">
+		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
+			<div class="mx-auto max-w-4xl px-4 pb-6 pt-8 sm:px-6 md:pt-12">
+				<nav aria-label="Você está em" class="text-sm text-slate-500">
+					<a href={caminho('')} class="hover:text-teal-800 hover:underline">{NOME_SITE}</a>
+					<span aria-hidden="true"> › </span>
+					<a href={caminho('guia-prestadores')} class="hover:text-teal-800 hover:underline">Guia de prestadores</a>
+					<span aria-hidden="true"> › </span>
+					<span class="text-slate-700">{heading}</span>
+				</nav>
+				<h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">{heading}</h1>
+				<p class="mt-3 max-w-2xl leading-7 text-slate-600">{intro}</p>
+			</div>
+		</section>
+
+		<div class="mx-auto max-w-4xl space-y-10 px-4 pb-14 sm:px-6">
+			<section aria-labelledby="t-lista">
+				<h2 id="t-lista" class="text-xl font-semibold text-slate-900">{providers.length} {copy.plural} em {cityName}</h2>
+				<ul class="mt-4 grid gap-4 sm:grid-cols-2">
+					{
+						providers.map((p) => (
+							<li class="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+								<div class="flex gap-4">
+									{p.foto ? (
+										<img src={assetUrl(p.foto)} alt={`Serviço de ${p.nome}`} width="96" height="96" loading="lazy" class="size-24 shrink-0 rounded-xl object-cover" />
+									) : (
+										<div class="grid size-24 shrink-0 place-items-center rounded-xl bg-teal-800 text-2xl font-extrabold text-amber-300" aria-hidden="true">
+											{p.nome.slice(0, 2).toUpperCase()}
+										</div>
+									)}
+									<div class="min-w-0">
+										<h3 class="font-semibold leading-snug text-slate-900">{p.nome}</h3>
+										<p class="mt-1 text-sm leading-6 text-slate-600">{p.descricao}</p>
+									</div>
+								</div>
+								<div class="mt-4 flex flex-wrap gap-2">
+									<a
+										href={whatsappUrl(p.whatsapp, p.pessoa ?? p.nome)}
+										target="_blank"
+										rel="noopener"
+										data-zap={p.slug}
+										class="aperta inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+									>
+										Chamar no WhatsApp
+									</a>
+									<a href={detailsUrl(p.slug, p.plano)} class="aperta inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-teal-500">
+										Ver detalhes
+									</a>
+								</div>
+							</li>
+						))
+					}
+				</ul>
+				<p class="mt-4 text-sm text-slate-500">
+					O {NOME_SITE} divulga o contato de quem autorizou, mas não verifica prestadores e não intermedia a contratação. Veja os
+					<a href={caminho('perguntas')} class="font-medium text-teal-700 underline underline-offset-4">cuidados antes de contratar</a>.
+				</p>
+			</section>
+
+			<section aria-labelledby="t-combinar" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+				<h2 id="t-combinar" class="text-xl font-semibold text-slate-900">O que combinar antes de fechar com um {copy.trade}</h2>
+				<ul class="mt-3 list-disc space-y-2 pl-5 leading-7 text-slate-700">
+					{copy.checklist.map((item) => <li>{item}</li>)}
+				</ul>
+			</section>
+
+			<section aria-labelledby="t-preco" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+				<h2 id="t-preco" class="text-xl font-semibold text-slate-900">Quanto custa</h2>
+				{
+					references.length > 0 ? (
+						<>
+							<p class="mt-2 leading-7 text-slate-700">Faixas de referência de mão de obra em {cityName}. Cada prestador cobra o seu preço: peça orçamento.</p>
+							<ul class="mt-3 divide-y divide-slate-100">
+								{references.map((r) => (
+									<li class="py-3">
+										<p class="font-medium text-slate-900">
+											{brl(r.min)} a {brl(r.max)} por {unitLabel[r.unidade]}
+										</p>
+										<p class="text-sm text-slate-600">{r.descricao}</p>
+										<p class="text-xs text-slate-500">
+											Referência de {monthYear(r.atualizado)}. Fonte: {r.fonte}.
+										</p>
+									</li>
+								))}
+							</ul>
+						</>
+					) : (
+						<p class="mt-2 leading-7 text-slate-700">
+							O preço depende muito do serviço e do material. Peça orçamento a mais de um {copy.trade} e compare o que cada um inclui.
+						</p>
+					)
+				}
+				<p class="mt-3 leading-7 text-slate-700">
+					Para estimar a reforma do apartamento inteiro, com quantidade de material, use a
+					<a href={caminho('calculadora-de-reforma')} class="font-medium text-teal-700 underline underline-offset-4">calculadora de reforma</a>.
+				</p>
+			</section>
+
+			<section aria-labelledby="t-mais">
+				<h2 id="t-mais" class="text-xl font-semibold text-slate-900">Outros serviços</h2>
+				<ul class="mt-3 flex flex-wrap gap-2">
+					{
+						others.map((o) => (
+							<li>
+								<a href={caminho(o.slug)} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
+									{capitalize(o.copy.trade)} em {o.cityName}
+								</a>
+							</li>
+						))
+					}
+					<li>
+						<a href={`${caminho('guia-prestadores')}?cat=${copy.categoria}`} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
+							{category} no guia (todas as cidades)
+						</a>
+					</li>
+				</ul>
+			</section>
+		</div>
+	</main>
+</Layout>
+
+<script>
+	import { contar } from '../lib/medir.ts';
+	for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-zap]')) {
+		a.addEventListener('click', () => contar(`whatsapp/${a.dataset.zap}`, `WhatsApp: ${a.dataset.zap}`));
+	}
+</script>

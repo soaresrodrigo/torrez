@@ -15,12 +15,17 @@ interface Props {
 	revelar?: boolean;
 }
 const { foto, posicao = 'object-center', titulo, texto, espelhar = false, revelar = false } = Astro.props;
-const src = `https://images.unsplash.com/${foto}?auto=format&w=1800&q=75`;
+const url = (w: number) => `https://images.unsplash.com/${foto}?auto=format&w=${w}&q=75`;
+const src = url(1800);
+// On phones the photo covers the whole width; on desktop, 3/5 of it.
+const srcset = [640, 960, 1280, 1800].map((w) => `${url(w)} ${w}w`).join(', ');
 ---
 
 <section class="relative isolate overflow-hidden bg-slate-100 py-16 sm:py-28">
 	<img
 		src={src}
+		srcset={srcset}
+		sizes="(min-width: 768px) 60vw, 100vw"
 		alt=""
 		loading="lazy"
 		decoding="async"

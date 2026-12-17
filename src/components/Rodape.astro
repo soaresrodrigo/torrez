@@ -2,12 +2,15 @@
 // Rodapé comum a todas as páginas (incluído pelo Layout).
 import { CATEGORIAS } from '../data/categorias.ts';
 import { prestadoresVisiveis } from '../data/prestadores.ts';
+import { serviceCityPages } from '../data/service-city.ts';
 import { linkWhatsapp, NOME_SITE, INSTAGRAM, INSTAGRAM_URL, caminho } from '../site.ts';
 import Logo from './Logo.astro';
 const ano = new Date().getFullYear();
 
 // Atalhos para as categorias com mais prestadores (mesma conta da vitrine), para nunca levar a uma lista vazia.
 const lista = prestadoresVisiveis(import.meta.env.DEV);
+// Categories with their own city page (e.g. /pintor-em-salvador/) link to it; the others to the guide filter.
+const cityPageFor = new Map(serviceCityPages(lista).filter((p) => p.city === 'salvador').map((p) => [p.copy.categoria as string, p]));
 const categorias = CATEGORIAS.map((c) => ({ ...c, total: lista.filter((p) => p.categorias.includes(c.id)).length }))
 	.filter((c) => c.total > 0)
 	.sort((a, b) => b.total - a.total)
@@ -28,7 +31,7 @@ const colunas: { titulo: string; icone: string; links: Link[] }[] = [
 		titulo: 'Ferramentas',
 		icone: icones.ferramentas,
 		links: [
-			{ rotulo: 'Calculadora de reforma', href: caminho('simulador-reforma') },
+			{ rotulo: 'Calculadora de reforma', href: caminho('calculadora-de-reforma') },
 			{ rotulo: 'Guia de prestadores', href: caminho('guia-prestadores') },
 			{ rotulo: 'Sobras de obra', emBreve: true },
 		],
@@ -37,7 +40,12 @@ const colunas: { titulo: string; icone: string; links: Link[] }[] = [
 		titulo: 'Prestadores',
 		icone: icones.prestadores,
 		links: [
-			...categorias.map((c) => ({ rotulo: c.nome, href: caminho(`guia-prestadores?cat=${c.id}`) })),
+			...categorias.map((c) => {
+				const pg = cityPageFor.get(c.id);
+				return pg
+					? { rotulo: `${pg.copy.trade[0].toUpperCase()}${pg.copy.trade.slice(1)} em ${pg.cityName}`, href: caminho(pg.slug) }
+					: { rotulo: c.nome, href: caminho(`guia-prestadores?cat=${c.id}`) };
+			}),
 			{ rotulo: 'Todas as categorias →', href: caminho('guia-prestadores') },
 		],
 	},

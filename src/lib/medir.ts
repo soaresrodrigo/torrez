@@ -1,7 +1,7 @@
-// Medição de uso.
-// - GoatCounter: sem cookies, sem dados pessoais, conta todo mundo. Só no site publicado.
-// - GA4 (via GTM): só para quem clicou em "Aceitar" no aviso de cookies.
-import { eventoGa, lerEscolha } from './consentimento.ts';
+// Usage metrics.
+// - GoatCounter: no cookies, no personal data, counts everyone. Production site only.
+// - GA4 (through GTM): only for visitors who clicked "Aceitar" in the cookie banner.
+import { gaEvent, readChoice } from './consent.ts';
 
 declare global {
 	interface Window {
@@ -9,17 +9,17 @@ declare global {
 	}
 }
 
-/** Registra um evento (ex.: 'whatsapp/maria-clara'). Silencioso se o contador não carregou ou foi bloqueado. */
+/** Records an event (e.g. 'whatsapp/maria-clara'). Silent if the counter didn't load or was blocked. */
 export function contar(path: string, title = path): void {
 	try {
 		window.goatcounter?.count?.({ path: path.slice(0, 80), title, event: true });
 	} catch {
-		/* contador bloqueado: segue a vida */
+		/* counter blocked: carry on */
 	}
 	try {
-		const ev = eventoGa(path);
-		if (ev && window.dataLayer && lerEscolha() === 'aceito') window.dataLayer.push(ev);
+		const ev = gaEvent(path);
+		if (ev && window.dataLayer && readChoice() === 'aceito') window.dataLayer.push(ev);
 	} catch {
-		/* idem */
+		/* same */
 	}
 }

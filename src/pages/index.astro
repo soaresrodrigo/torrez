@@ -5,7 +5,9 @@ import BannerFoto from '../components/BannerFoto.astro';
 import { linkWhatsapp, NOME_SITE, caminho } from '../site.ts';
 
 // Mosaico do topo: serviços da vitrine (fotos do Unsplash, Unsplash License).
-const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&h=600&q=75`;
+const unsplash = (id: string, w = 600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${w}&q=75`;
+// Each mosaic tile is ~150–280 px on screen: 300 px is enough on a regular phone, 600 px on high-density screens.
+const srcset = (src: string) => `${src.replace(/w=600&h=600/, 'w=300&h=300')} 300w, ${src} 600w`;
 const mosaico = [
 	{ src: unsplash('1562259949-e8e7689d7828'), alt: 'Parede sendo pintada com rolo', rotulo: 'Pintura' },
 	{ src: unsplash('1621905251189-08b45d6a269e'), alt: 'Eletricista trabalhando em um quadro de luz', rotulo: 'Elétrica' },
@@ -36,7 +38,7 @@ const ferramentas = [
 		titulo: 'Calculadora de reforma',
 		texto: 'Marque cômodos e serviços na planta e veja quanto material comprar e quanto deve custar a mão de obra.',
 		itens: ['Piso, rodapé, pintura, gesso, revestimento, bancada e box', 'Planta editável: medidas, cômodos novos, arrastar', 'Link para mandar ao pedreiro ou à família'],
-		href: caminho('simulador-reforma'),
+		href: caminho('calculadora-de-reforma'),
 		acao: 'Abrir a calculadora',
 	},
 	{
@@ -57,7 +59,7 @@ const passos = [
 
 <Layout
 	title={`${NOME_SITE} | Prestadores de serviço em Salvador e Lauro de Freitas`}
-	description="Encontre prestadores de serviço em Salvador e Lauro de Freitas, de eletricista e técnico de informática a festas, comida e veterinária, e use a calculadora grátis de reforma."
+	description="Prestadores de serviço em Salvador e Lauro de Freitas, do eletricista ao técnico de informática, festas e comida, e calculadora grátis de reforma."
 >
 	<Menu />
 	<main id="conteudo">
@@ -102,7 +104,7 @@ const passos = [
 					</form>
 					<div class="anima-entrar mt-5 flex flex-wrap items-center gap-3" style="--atraso: 280ms">
 						<a
-							href={caminho('simulador-reforma')}
+							href={caminho('calculadora-de-reforma')}
 							class="aperta rounded-xl border border-teal-200 px-5 py-2.5 text-sm font-semibold text-teal-800 transition hover:-translate-y-0.5 hover:bg-teal-50"
 						>
 							Calcular minha reforma
@@ -124,7 +126,7 @@ const passos = [
 						{
 							mosaico.map((f, i) => (
 								<li class:list={['relative overflow-hidden rounded-3xl shadow-xl shadow-teal-900/15 ring-1 ring-slate-900/5', i % 2 === 1 && 'translate-y-6']}>
-									<img src={f.src} alt={f.alt} width="600" height="600" loading="eager" draggable="false" class="aspect-square w-full select-none object-cover" />
+									<img src={f.src} srcset={srcset(f.src)} sizes="(min-width: 768px) 280px, 45vw" alt={f.alt} width="600" height="600" loading="eager" draggable="false" class="aspect-square w-full select-none object-cover" />
 									<span class="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">{f.rotulo}</span>
 								</li>
 							))

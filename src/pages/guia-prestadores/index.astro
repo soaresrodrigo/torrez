@@ -6,9 +6,12 @@ import BannerFoto from '../../components/BannerFoto.astro';
 import { CATEGORIAS } from '../../data/categorias.ts';
 import { CIDADES, CIDADE_PADRAO } from '../../data/cidades.ts';
 import { prestadoresVisiveis } from '../../data/prestadores.ts';
-import { NOME_SITE, linkWhatsapp } from '../../site.ts';
+import { NOME_SITE, caminho, linkWhatsapp } from '../../site.ts';
+import { serviceCityPages } from '../../data/service-city.ts';
 
 const lista = prestadoresVisiveis(import.meta.env.DEV);
+// Shortcuts to the service + city pages (/pintor-em-salvador/).
+const byService = serviceCityPages(lista);
 // Categorias com card, as mais cheias primeiro (empate: ordem da lista, reforma antes).
 const usadas = CATEGORIAS.map((c) => ({ ...c, total: lista.filter((p) => p.categorias.includes(c.id)).length }))
 	.filter((c) => c.total > 0)
@@ -23,17 +26,32 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 ---
 
 <Layout
-	title={`Guia de prestadores | ${NOME_SITE}`}
-	description="Prestadores de serviço em Salvador e Lauro de Freitas: reforma, elétrica, informática, veterinária, festas, comida e mais. Contato direto pelo WhatsApp."
+	title={`Guia de prestadores em Salvador e Lauro de Freitas | ${NOME_SITE}`}
+	description="Prestadores em Salvador e Lauro de Freitas: pintor, eletricista, pedreiro, gesseiro, encanador, informática, festas, comida e mais. Contato pelo WhatsApp."
+	imagem="og/guia.jpg"
+	imagemAlt={`Guia de prestadores do ${NOME_SITE} em Salvador e Lauro de Freitas`}
 >
 	<Menu />
 	<main id="conteudo" class="bg-slate-50">
 		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
 			<div class="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 md:pt-14">
-				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores</h1>
+				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores <span class="block text-xl font-semibold text-teal-700 md:text-2xl">em Salvador e Lauro de Freitas</span></h1>
 				<p class="anima-entrar mt-3 text-slate-600" style="--atraso: 80ms">
 					Prestadores de serviço de todo tipo: reforma, festas, comida, veterinária, informática e mais. Veja o que cada um faz e fale direto pelo WhatsApp.
 				</p>
+
+				{
+					byService.length > 0 && (
+						<nav aria-label="Prestadores por serviço" class="anima-entrar mt-4 flex flex-wrap items-center gap-2 text-sm" style="--atraso: 120ms">
+							<span class="text-slate-500">Por serviço:</span>
+							{byService.map((p) => (
+								<a href={caminho(p.slug)} class="rounded-full border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
+									{p.copy.trade[0].toUpperCase() + p.copy.trade.slice(1)} em {p.cityName}
+								</a>
+							))}
+						</nav>
+					)
+				}
 
 				<form id="busca" role="search" class="mt-6 space-y-4" onsubmit="return false">
 					<!-- Busca + cidade lado a lado (no celular, a cidade fica embaixo) -->

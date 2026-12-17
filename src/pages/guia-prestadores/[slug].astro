@@ -7,6 +7,8 @@ import Menu from '../../components/Menu.astro';
 import { nomeCategoria } from '../../data/categorias.ts';
 import { prestadoresVisiveis, type Prestador } from '../../data/prestadores.ts';
 import { NOME_SITE, caminho } from '../../site.ts';
+import { nomeCidade } from '../../data/cidades.ts';
+import { providerTitle, trimText } from '../../lib/seo.ts';
 
 export function getStaticPaths() {
 	return prestadoresVisiveis(import.meta.env.DEV)
@@ -75,8 +77,8 @@ const botaoSecundario =
 ---
 
 <Layout
-	title={`${p.nome} | ${NOME_SITE}`}
-	description={`${p.descricao} Veja os serviços e chame direto pelo WhatsApp.`}
+	title={providerTitle(p.nome, categorias[0], p.cidades.map(nomeCidade), NOME_SITE)}
+	description={trimText(`${p.descricao} Veja os serviços e chame direto pelo WhatsApp.`, 160)}
 	semIndice={p.status !== 'ativo'}
 >
 	<Menu />
