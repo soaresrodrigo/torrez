@@ -16,6 +16,9 @@ export function linkWhatsapp(mensagem = `Olá! Vim pelo site ${NOME_SITE}.`): st
 // Código da conta no GoatCounter (https://<codigo>.goatcounter.com). Vazio desliga a medição.
 export const GOATCOUNTER = 'torrezbr';
 
+// Contêiner do Google Tag Manager (GA4 dentro dele). Só carrega depois do "Aceitar" no aviso de cookies. Vazio desliga.
+export const GTM = 'GTM-5F6RCRFK';
+
 // Caminho base do site: '/' (domínio próprio torrez.com.br).
 export const BASE = import.meta.env.BASE_URL;
 export const caminho = (rota: string) => `${BASE.replace(/\/$/, '')}/${rota.replace(/^\//, '')}`;

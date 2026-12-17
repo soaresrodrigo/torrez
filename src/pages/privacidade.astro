@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
 import { linkWhatsapp, NOME_SITE, WHATSAPP_VISIVEL } from '../site.ts';
 
-const atualizada = '9 de dezembro de 2026';
+const atualizada = '17 de dezembro de 2026';
 ---
 
 <Layout title={`Privacidade | ${NOME_SITE}`} description={`Como a ${NOME_SITE} trata os seus dados.`}>
@@ -17,7 +17,7 @@ const atualizada = '9 de dezembro de 2026';
 				<h2 class="text-lg font-semibold text-slate-900">Resumo</h2>
 				<p class="mt-2">
 					A {NOME_SITE} não pede cadastro e não coleta dados pessoais pelas ferramentas. A calculadora funciona inteira no
-					seu navegador.
+					seu navegador. Cookies de medição do Google só com o seu aceite.
 				</p>
 			</section>
 
@@ -38,17 +38,36 @@ const atualizada = '9 de dezembro de 2026';
 			</section>
 
 			<section>
-				<h2 class="text-lg font-semibold text-slate-900">Cookies e medição</h2>
-				<p class="mt-2">
-					O site não usa cookies, nem de propaganda nem de rastreamento. O serviço de hospedagem pode registrar dados técnicos de
-					acesso (como endereço IP e navegador) por segurança e funcionamento, como qualquer site.
-				</p>
+				<h2 class="text-lg font-semibold text-slate-900">Medição sem cookies (para todos)</h2>
 				<p class="mt-2">
 					Para saber se o site está sendo útil, uso o <a href="https://www.goatcounter.com" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">GoatCounter</a>,
 					um contador de visitas que não usa cookies e não identifica quem visita. Ele registra só números gerais: quais
 					páginas foram abertas, de que site a pessoa veio, tipo de aparelho e país, quais termos foram buscados na vitrine de
 					prestadores, quais categorias foram escolhidas e quantas vezes o WhatsApp de cada prestador foi aberto. Não guardo
-					endereço IP nem consigo saber quem você é a partir desses números.
+					endereço IP nem consigo saber quem você é a partir desses números. O serviço de hospedagem também pode registrar
+					dados técnicos de acesso (como endereço IP e navegador) por segurança e funcionamento, como qualquer site.
+				</p>
+			</section>
+
+			<section>
+				<h2 class="text-lg font-semibold text-slate-900">Cookies do Google Analytics (só se você aceitar)</h2>
+				<p class="mt-2">
+					Na primeira visita aparece um aviso com <strong>Aceitar</strong> e <strong>Recusar</strong>. Só depois do
+					Aceitar o site carrega o Google Tag Manager e o Google Analytics, que guardam cookies (<code>_ga</code> e
+					<code>_ga_…</code>, por até 2 anos) para contar visitas e reconhecer o mesmo navegador entre uma visita e outra.
+					Com eles eu vejo páginas visitadas, origem da visita, aparelho, cidade aproximada e os cliques no WhatsApp, no
+					pedido de orçamento e no "copiar link" de cada prestador. Não envio nome, telefone nem o texto que você digita
+					na busca.
+				</p>
+				<p class="mt-2">
+					Esses dados são tratados pelo Google, conforme a
+					<a href="https://policies.google.com/privacy?hl=pt-BR" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">Política de Privacidade do Google</a>,
+					e podem ser processados fora do Brasil. Não uso esses cookies para anúncios.
+				</p>
+				<p class="mt-2">
+					Se recusar, o site funciona igual e nada do Google é carregado. Você pode mudar de ideia quando quiser pelo link
+					<a href="#" data-abrir-cookies class="font-medium text-teal-700 underline underline-offset-4">Preferências de cookies</a>,
+					também no rodapé; ao recusar depois de ter aceitado, apago os cookies do Google Analytics deste site.
 				</p>
 			</section>
 

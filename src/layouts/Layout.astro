@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Rodape from '../components/Rodape.astro';
+import AvisoCookies from '../components/AvisoCookies.astro';
 import { GOATCOUNTER, NOME_SITE, caminho, INSTAGRAM_URL } from '../site.ts';
 
 // Conta visitas só no site publicado (sem cookies; ver /privacidade).
@@ -102,6 +103,7 @@ const jsonLd = {
 	<body class={bodyClass}>
 		<slot />
 		<Rodape />
+		<AvisoCookies />
 		<script>
 			// Revela [data-revelar] quando entra na tela. Filhos de [data-revelar-filhos]
 			// entram um depois do outro.

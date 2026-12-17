@@ -157,7 +157,10 @@ const colunas: { titulo: string; icone: string; links: Link[] }[] = [
 		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
 			<p>© {ano} {NOME_SITE} · Salvador, BA</p>
 			<p class="sm:text-center">Preços de referência e cadastros são informativos: confira antes de contratar.</p>
-			<a href="#" class="inline-flex items-center gap-1 transition hover:text-white">Voltar ao topo ↑</a>
+			<div class="flex gap-4">
+				<a href="#" data-abrir-cookies class="transition hover:text-white">Preferências de cookies</a>
+				<a href="#" class="inline-flex items-center gap-1 transition hover:text-white">Voltar ao topo ↑</a>
+			</div>
 		</div>
 	</div>
 </footer>
