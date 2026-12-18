@@ -10,6 +10,43 @@ import { CITIES_WHEN_UNKNOWN, CITY_IDS } from './cities.ts';
 
 const data = [
 	{
+		// Signed up through the Tally form on 18/12/2026, 15:23, ticking the authorization ("Sim, autorizo").
+		// Form name: "Comunicação visual Ltda"; the flyers show the brand "Ideia Comunicação Visual" (used on the card; confirm).
+		// WhatsApp: the flyers' 71 99699-7645 (Rodrigo: the 71 98631-1698 in the form was a mistake). Services: form + flyers.
+		slug: 'ideia-comunicacao-visual',
+		name: 'Ideia Comunicação Visual',
+		categories: ['comunicacao-visual'],
+		description: 'Decoração de eletrodomésticos, película solar, adesivos em portas e janelas, envelopamento, banners e fachadas.',
+		whatsapp: '5571996997645',
+		photo: 'prestadores/ideia-comunicacao-visual.webp',
+		fullPhoto: 'prestadores/ideia-comunicacao-visual-original.webp',
+		longDescription: [
+			'Fazemos *decoração de eletrodomésticos*, *películas solares* e *adesivos em portas e janelas*.',
+			'',
+			'*Comunicação visual*',
+			'• Envelopamento veicular (carro, moto)',
+			'• Eletrodomésticos (fogão, armário, geladeira, freezer)',
+			'• Banners',
+			'• Adesivo vinil, adesivo impresso com corte e sem corte',
+			'• Fachadas em ACM',
+			'',
+			'*Gráfica e personalizados*',
+			'• Copos e canecas personalizadas (porcelana)',
+			'• Impressões A4 e A3',
+			'• Cartão de visita',
+			'• Camisas sublimadas, com impressão A3 e com DTF',
+			'• Sublimação total (camisas, uniformes e muito mais) e DTF têxtil',
+			'',
+			'Serviços para terceirizados e venda normal também.',
+			'',
+			'Instagram: @visualideia84',
+		].join('\n'),
+		tags: ['ideia', 'comunicacao visual', 'adesivo de geladeira', 'adesivar geladeira', 'envelopar geladeira', 'pelicula de janela', 'insulfilm', 'adesivo de porta', 'adesivo de vidro', 'caneca', 'copo personalizado', 'camisa personalizada', 'uniforme', 'cartao de visita', 'banner', 'fachada'],
+		status: 'ativo',
+		consentedAt: '2026-12-18',
+		tier: 'gratis',
+	},
+	{
 		// Sent the title, text and WhatsApp on 15/12/2026; authorized in writing on WhatsApp on 18/12/2026, 15:22
 		// ("Sim", Torre Z channels including the site). Photo: vinyl floor and baseboards he installed. No. 26 on the note 15b list.
 		slug: 'pisos-bahia',

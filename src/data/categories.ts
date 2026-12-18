@@ -19,6 +19,7 @@ export const CATEGORIES = [
 	{ id: 'contabilidade', name: 'Contabilidade', synonyms: ['contador', 'contadora', 'contabil', 'imposto de renda', 'irpf', 'declaracao', 'mei', 'das', 'nota fiscal', 'cnpj', 'abrir empresa'] },
 	{ id: 'materiais', name: 'Materiais de construção', synonyms: ['loja de material', 'material de construcao', 'deposito', 'cimento', 'areia', 'brita', 'tinta', 'tubo', 'conexoes', 'fio', 'cabo', 'ferragem'] },
 	{ id: 'frete', name: 'Frete e entulho', synonyms: ['frete', 'carreto', 'mudanca', 'transporte', 'carga', 'descarga', 'carregar material', 'subir material', 'entulho', 'descarte de entulho', 'retirada de entulho', 'cacamba'] },
+	{ id: 'comunicacao-visual', name: 'Comunicação visual', synonyms: ['adesivo', 'adesivagem', 'envelopamento', 'pelicula', 'insulfilm', 'pelicula solar', 'banner', 'fachada', 'acm', 'grafica', 'plotagem', 'personalizados', 'sublimacao', 'dtf'] },
 	{ id: 'reparos', name: 'Pequenos reparos', synonyms: ['marido de aluguel', 'faz tudo', 'faz-tudo', 'conserto', 'reparo', 'manutencao residencial', 'pequenos servicos'] },
 	{ id: 'montagem', name: 'Montagem de móveis', synonyms: ['montador', 'moveis', 'guarda-roupa'] },
 	{ id: 'ar-condicionado', name: 'Ar-condicionado', synonyms: ['instalador', 'instalador de ar', 'instalacao de ar', 'ar condicionado', 'split', 'climatizacao', 'manutencao', 'refrigeracao'] },
