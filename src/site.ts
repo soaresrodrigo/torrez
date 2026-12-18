@@ -1,31 +1,31 @@
 import { withTrailingSlash } from './lib/seo.ts';
 
-// Nome do produto e contato, num lugar só: menu, rodapé, títulos das páginas e WhatsApp.
-export const NOME_SITE = 'Torre Z';
+// Product name and contact in one place: menu, footer, page titles and WhatsApp.
+export const SITE_NAME = 'Torre Z';
 
 export const WHATSAPP = '5571987784959';
-export const WHATSAPP_VISIVEL = '(71) 98778-4959';
+export const WHATSAPP_DISPLAY = '(71) 98778-4959';
 
-// Perfil do Torre Z no Instagram (sem o @).
+// Torre Z Instagram profile (without the @).
 export const INSTAGRAM = 'br.torre_z';
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM}/`;
 
-/** Link para abrir conversa no WhatsApp com uma mensagem pronta. */
-export function linkWhatsapp(mensagem = `Olá! Vim pelo site ${NOME_SITE}.`): string {
-	return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
+/** Link to open a WhatsApp chat with a prefilled message. */
+export function whatsappLink(message = `Olá! Vim pelo site ${SITE_NAME}.`): string {
+	return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
-// Código da conta no GoatCounter (https://<codigo>.goatcounter.com). Vazio desliga a medição.
+// GoatCounter account code (https://<code>.goatcounter.com). Empty turns metrics off.
 export const GOATCOUNTER = 'torrezbr';
 
 // Google Tag Manager container (GA4 lives inside it). Only loads after "Aceitar" in the cookie banner. Empty turns it off.
 export const GTM = 'GTM-5F6RCRFK';
 
-// Caminho base do site: '/' (domínio próprio torrez.com.br).
+// Site base path: '/' (own domain torrez.com.br).
 export const BASE = import.meta.env.BASE_URL;
 /**
  * Internal URL from the site root. Pages get a trailing slash ('guia-prestadores' → '/guia-prestadores/'),
  * see withTrailingSlash in lib/seo.ts.
  */
-export const caminho = (rota: string) => `${BASE.replace(/\/$/, '')}/${withTrailingSlash(rota.replace(/^\//, ''))}`;
+export const sitePath = (route: string) => `${BASE.replace(/\/$/, '')}/${withTrailingSlash(route.replace(/^\//, ''))}`;
 

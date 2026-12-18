@@ -3,10 +3,10 @@
 // /calculadora-de-reforma/ right away, carrying the ?p=... query and the #hash so links already
 // shared on WhatsApp keep opening the same result. Google treats an instant refresh as a
 // permanent redirect; the canonical reinforces the new URL. Excluded from the sitemap.
-import { caminho } from '../site.ts';
+import { sitePath } from '../site.ts';
 
-const destino = caminho('calculadora-de-reforma');
-const canonica = new URL(destino, Astro.site).href;
+const destination = sitePath('calculadora-de-reforma');
+const canonical = new URL(destination, Astro.site).href;
 ---
 
 <!doctype html>
@@ -15,11 +15,11 @@ const canonica = new URL(destino, Astro.site).href;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<title>Calculadora de reforma | Torre Z</title>
-		<link rel="canonical" href={canonica} />
-		<script is:inline define:vars={{ destino }}>location.replace(destino + location.search + location.hash);</script>
-		<meta http-equiv="refresh" content={`0; url=${destino}`} />
+		<link rel="canonical" href={canonical} />
+		<script is:inline define:vars={{ destination }}>location.replace(destination + location.search + location.hash);</script>
+		<meta http-equiv="refresh" content={`0; url=${destination}`} />
 	</head>
 	<body>
-		<p>A calculadora mudou de endereço: <a href={destino}>abrir a calculadora de reforma</a>.</p>
+		<p>A calculadora mudou de endereço: <a href={destination}>abrir a calculadora de reforma</a>.</p>
 	</body>
 </html>

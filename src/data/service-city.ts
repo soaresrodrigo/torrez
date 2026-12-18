@@ -2,14 +2,14 @@
 // Rule (Obsidian notes 19 and 26): a page only exists for a combination with at least MIN_PROVIDERS
 // active providers, and only for categories with their own copy below. Thin or empty pages hurt the site on Google.
 // The page copy itself is in Portuguese (it is what visitors read).
-import type { Categoria } from './categorias.ts';
-import { CIDADES, type Cidade } from './cidades.ts';
-import type { Prestador } from './prestadores.ts';
+import type { Category } from './categories.ts';
+import { CITIES, type City } from './cities.ts';
+import type { Provider } from './providers.ts';
 
 export const MIN_PROVIDERS = 3;
 
 export interface ServiceCopy {
-	categoria: Categoria;
+	category: Category;
 	/** How people search for it: "pintor", "eletricista". Becomes the start of the URL. */
 	trade: string;
 	/** Plural used in the copy: "pintores". */
@@ -24,7 +24,7 @@ export interface ServiceCopy {
 
 export const SERVICE_COPY: ServiceCopy[] = [
 	{
-		categoria: 'pintura',
+		category: 'pintura',
 		trade: 'pintor',
 		plural: 'pintores',
 		intro:
@@ -39,7 +39,7 @@ export const SERVICE_COPY: ServiceCopy[] = [
 		prices: ['pintura-parede', 'pintura-teto'],
 	},
 	{
-		categoria: 'eletrica',
+		category: 'eletrica',
 		trade: 'eletricista',
 		plural: 'eletricistas',
 		intro:
@@ -54,7 +54,7 @@ export const SERVICE_COPY: ServiceCopy[] = [
 		prices: [],
 	},
 	{
-		categoria: 'pedreiro',
+		category: 'pedreiro',
 		trade: 'pedreiro',
 		plural: 'pedreiros',
 		intro:
@@ -69,7 +69,7 @@ export const SERVICE_COPY: ServiceCopy[] = [
 		prices: ['piso', 'revestimento'],
 	},
 	{
-		categoria: 'gesso',
+		category: 'gesso',
 		trade: 'gesseiro',
 		plural: 'gesseiros',
 		intro:
@@ -84,7 +84,7 @@ export const SERVICE_COPY: ServiceCopy[] = [
 		prices: ['gesso'],
 	},
 	{
-		categoria: 'hidraulica',
+		category: 'hidraulica',
 		trade: 'encanador',
 		plural: 'encanadores',
 		intro:
@@ -103,9 +103,9 @@ export const SERVICE_COPY: ServiceCopy[] = [
 export interface ServiceCityPage {
 	slug: string;
 	copy: ServiceCopy;
-	city: Cidade;
+	city: City;
 	cityName: string;
-	providers: Prestador[];
+	providers: Provider[];
 }
 
 const slugify = (s: string) =>
@@ -117,17 +117,17 @@ const slugify = (s: string) =>
 		.replace(/^-|-$/g, '');
 
 /** Combinations that become a page, most providers first. */
-export function serviceCityPages(list: Prestador[]): ServiceCityPage[] {
+export function serviceCityPages(list: Provider[]): ServiceCityPage[] {
 	const pages: ServiceCityPage[] = [];
 	for (const copy of SERVICE_COPY) {
-		for (const c of CIDADES) {
-			const providers = list.filter((p) => p.categorias.includes(copy.categoria) && p.cidades.includes(c.id));
+		for (const c of CITIES) {
+			const providers = list.filter((p) => p.categories.includes(copy.category) && p.cities.includes(c.id));
 			if (providers.length < MIN_PROVIDERS) continue;
 			pages.push({
-				slug: `${copy.trade}-em-${slugify(c.nome)}`,
+				slug: `${copy.trade}-em-${slugify(c.name)}`,
 				copy,
 				city: c.id,
-				cityName: c.nome,
+				cityName: c.name,
 				providers,
 			});
 		}

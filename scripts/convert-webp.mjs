@@ -1,6 +1,6 @@
 // Converts the photos in public/prestadores/ to WebP at the size they are shown.
 // Card (square, up to ~300 px on screen, 2× for retina): 800 px. Full photo (-original, opens full screen): 1600 px.
-// Usage: node scripts/convert-webp.mjs  →  writes <name>.webp next to each .jpg/.png. Then point src/data/prestadores.ts at the .webp.
+// Usage: node scripts/convert-webp.mjs  →  writes <name>.webp next to each .jpg/.png. Then point src/data/providers.ts at the .webp.
 import { readdir, stat } from 'node:fs/promises';
 import sharp from 'sharp';
 

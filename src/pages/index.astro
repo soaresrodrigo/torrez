@@ -1,64 +1,64 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
-import BannerFoto from '../components/BannerFoto.astro';
-import { linkWhatsapp, NOME_SITE, caminho } from '../site.ts';
+import PhotoBanner from '../components/PhotoBanner.astro';
+import { whatsappLink, SITE_NAME, sitePath } from '../site.ts';
 
-// Mosaico do topo: serviços da vitrine (fotos do Unsplash, Unsplash License).
+// Top mosaic: showcase services (Unsplash photos, Unsplash License).
 const unsplash = (id: string, w = 600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${w}&q=75`;
 // Each mosaic tile is ~150–280 px on screen: 300 px is enough on a regular phone, 600 px on high-density screens.
 const srcset = (src: string) => `${src.replace(/w=600&h=600/, 'w=300&h=300')} 300w, ${src} 600w`;
-const mosaico = [
-	{ src: unsplash('1562259949-e8e7689d7828'), alt: 'Parede sendo pintada com rolo', rotulo: 'Pintura' },
-	{ src: unsplash('1621905251189-08b45d6a269e'), alt: 'Eletricista trabalhando em um quadro de luz', rotulo: 'Elétrica' },
-	{ src: unsplash('1504148455328-c376907d081c'), alt: 'Ferramentas de marcenaria sobre a bancada', rotulo: 'Marcenaria' },
-	{ src: unsplash('1530103862676-de8c9debad1d'), alt: 'Balões coloridos de festa', rotulo: 'Festas' },
+const mosaic = [
+	{ src: unsplash('1562259949-e8e7689d7828'), alt: 'Parede sendo pintada com rolo', label: 'Pintura' },
+	{ src: unsplash('1621905251189-08b45d6a269e'), alt: 'Eletricista trabalhando em um quadro de luz', label: 'Elétrica' },
+	{ src: unsplash('1504148455328-c376907d081c'), alt: 'Ferramentas de marcenaria sobre a bancada', label: 'Marcenaria' },
+	{ src: unsplash('1530103862676-de8c9debad1d'), alt: 'Balões coloridos de festa', label: 'Festas' },
 ];
 
-const icones = {
-	calculadora:
+const icons = {
+	calculator:
 		'<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
-	sobras:
+	leftovers:
 		'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
-	prestadores:
+	providers:
 		'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 
-const ferramentas = [
+const tools = [
 	{
-		icone: icones.prestadores,
-		titulo: 'Guia de prestadores',
-		texto: 'Prestadores de todo tipo, de reforma a festas, comida, veterinária e informática, com o que cada um faz e contato direto.',
-		itens: ['Busca por serviço e categoria', 'Contato direto pelo WhatsApp'],
-		href: caminho('guia-prestadores'),
-		acao: 'Ver prestadores',
+		icon: icons.providers,
+		title: 'Guia de prestadores',
+		text: 'Prestadores de todo tipo, de reforma a festas, comida, veterinária e informática, com o que cada um faz e contato direto.',
+		itemList: ['Busca por serviço e categoria', 'Contato direto pelo WhatsApp'],
+		href: sitePath('guia-prestadores'),
+		action: 'Ver prestadores',
 	},
 	{
-		icone: icones.calculadora,
-		titulo: 'Calculadora de reforma',
-		texto: 'Marque cômodos e serviços na planta e veja quanto material comprar e quanto deve custar a mão de obra.',
-		itens: ['Piso, rodapé, pintura, gesso, revestimento, bancada e box', 'Planta editável: medidas, cômodos novos, arrastar', 'Link para mandar ao pedreiro ou à família'],
-		href: caminho('calculadora-de-reforma'),
-		acao: 'Abrir a calculadora',
+		icon: icons.calculator,
+		title: 'Calculadora de reforma',
+		text: 'Marque cômodos e serviços na planta e veja quanto material comprar e quanto deve custar a mão de obra.',
+		itemList: ['Piso, rodapé, pintura, gesso, revestimento, bancada e box', 'Planta editável: medidas, cômodos novos, arrastar', 'Link para mandar ao pedreiro ou à família'],
+		href: sitePath('calculadora-de-reforma'),
+		action: 'Abrir a calculadora',
 	},
 	{
-		icone: icones.sobras,
-		titulo: 'Sobras de obra e coisas de casa',
-		texto: 'Sobrou material ou quer se desfazer de algo? Anuncie para vender, trocar ou doar, e veja o que está disponível antes de comprar.',
-		itens: ['Cimento, piso, tinta, louças e móveis', 'Contato direto pelo WhatsApp'],
-		emBreve: true,
+		icon: icons.leftovers,
+		title: 'Sobras de obra e coisas de casa',
+		text: 'Sobrou material ou quer se desfazer de algo? Anuncie para vender, trocar ou doar, e veja o que está disponível antes de comprar.',
+		itemList: ['Cimento, piso, tinta, louças e móveis', 'Contato direto pelo WhatsApp'],
+		comingSoon: true,
 	},
 ];
 
-const passos = [
-	{ titulo: 'Marque na planta', texto: 'Toque nos cômodos e escolha os serviços, ou use um pacote pronto para o imóvel todo.' },
-	{ titulo: 'Ajuste à sua planta', texto: 'Mude medidas, adicione ou remova cômodos e arraste para deixar a planta igual à sua.' },
-	{ titulo: 'Compartilhe', texto: 'O resultado vai num link: mande para quem vai fazer o orçamento e compare.' },
+const steps = [
+	{ title: 'Marque na planta', text: 'Toque nos cômodos e escolha os serviços, ou use um pacote pronto para o imóvel todo.' },
+	{ title: 'Ajuste à sua planta', text: 'Mude medidas, adicione ou remova cômodos e arraste para deixar a planta igual à sua.' },
+	{ title: 'Compartilhe', text: 'O resultado vai num link: mande para quem vai fazer o orçamento e compare.' },
 ];
 ---
 
 <Layout
-	title={`${NOME_SITE} | Prestadores de serviço em Salvador e Lauro de Freitas`}
+	title={`${SITE_NAME} | Prestadores de serviço em Salvador e Lauro de Freitas`}
 	description="Prestadores de serviço em Salvador e Lauro de Freitas, do eletricista ao técnico de informática, festas e comida, e calculadora grátis de reforma."
 >
 	<Menu />
@@ -78,7 +78,7 @@ const passos = [
 						quem presta serviço na região e chame direto no WhatsApp.
 					</p>
 					<form
-						action={caminho('guia-prestadores')}
+						action={sitePath('guia-prestadores')}
 						method="get"
 						role="search"
 						class="anima-entrar mt-7 flex max-w-xl flex-col gap-3 sm:flex-row"
@@ -105,13 +105,13 @@ const passos = [
 					</form>
 					<div class="anima-entrar mt-5 flex flex-wrap items-center gap-3" style="--atraso: 280ms">
 						<a
-							href={caminho('calculadora-de-reforma')}
+							href={sitePath('calculadora-de-reforma')}
 							class="aperta rounded-xl border border-teal-200 px-5 py-2.5 text-sm font-semibold text-teal-800 transition hover:-translate-y-0.5 hover:bg-teal-50"
 						>
 							Calcular minha reforma
 						</a>
 						<a
-							href={linkWhatsapp()}
+							href={whatsappLink()}
 							target="_blank"
 							rel="noopener"
 							class="aperta rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:text-teal-800"
@@ -125,16 +125,16 @@ const passos = [
 					<div class="absolute -inset-5 -z-10 rounded-[2.5rem] bg-gradient-to-br from-teal-200 via-emerald-100 to-white opacity-80 blur-2xl" aria-hidden="true"></div>
 					<ul class="anima-entrar anima-flutuar grid grid-cols-2 gap-3 sm:gap-4" style="--atraso: 200ms">
 						{
-							mosaico.map((f, i) => (
+							mosaic.map((f, i) => (
 								<li class:list={['relative overflow-hidden rounded-3xl shadow-xl shadow-teal-900/15 ring-1 ring-slate-900/5', i % 2 === 1 && 'translate-y-6']}>
 									<img src={f.src} srcset={srcset(f.src)} sizes="(min-width: 768px) 280px, 45vw" alt={f.alt} width="600" height="600" loading="eager" draggable="false" class="aspect-square w-full select-none object-cover" />
-									<span class="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">{f.rotulo}</span>
+									<span class="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">{f.label}</span>
 								</li>
 							))
 						}
 					</ul>
 					<a
-						href={caminho('guia-prestadores')}
+						href={sitePath('guia-prestadores')}
 						class="aperta absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-teal-800 shadow-lg transition hover:bg-teal-50"
 					>
 						Ver prestadores →
@@ -152,17 +152,17 @@ const passos = [
 				</div>
 				<div class="mt-10 grid gap-5 md:grid-cols-3" data-revelar-filhos>
 					{
-						ferramentas.map((f) => (
+						tools.map((f) => (
 							<article
 								class:list={[
 									'group flex flex-col rounded-2xl border p-6 transition hover:-translate-y-1 hover:shadow-md',
-									f.emBreve ? 'border-slate-200 bg-slate-50' : 'border-teal-200 bg-white shadow-sm ring-1 ring-teal-100',
+									f.comingSoon ? 'border-slate-200 bg-slate-50' : 'border-teal-200 bg-white shadow-sm ring-1 ring-teal-100',
 								]}
 							>
 								<span
 									class:list={[
 										'grid size-12 place-items-center rounded-xl transition group-hover:-rotate-3 group-hover:scale-105',
-										f.emBreve ? 'bg-slate-200 text-slate-500' : 'bg-teal-100 text-teal-700',
+										f.comingSoon ? 'bg-slate-200 text-slate-500' : 'bg-teal-100 text-teal-700',
 									]}
 									aria-hidden="true"
 								>
@@ -176,22 +176,22 @@ const passos = [
 										stroke-width="2"
 										stroke-linecap="round"
 										stroke-linejoin="round"
-										set:html={f.icone}
+										set:html={f.icon}
 									/>
 								</span>
 								<div class="mt-5 flex items-start justify-between gap-3">
-									<h3 class="text-lg font-semibold text-slate-900">{f.titulo}</h3>
-									{f.emBreve ? (
+									<h3 class="text-lg font-semibold text-slate-900">{f.title}</h3>
+									{f.comingSoon ? (
 										<span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">em breve</span>
 									) : (
 										<span class="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">disponível</span>
 									)}
 								</div>
-								<p class="mt-2 text-sm leading-6 text-slate-600">{f.texto}</p>
+								<p class="mt-2 text-sm leading-6 text-slate-600">{f.text}</p>
 								<ul class="mt-4 space-y-1.5 text-sm text-slate-700">
-									{f.itens.map((i) => (
+									{f.itemList.map((i) => (
 										<li class="flex gap-2">
-											<span class:list={['mt-2 size-1.5 shrink-0 rounded-full', f.emBreve ? 'bg-slate-400' : 'bg-teal-500']} />
+											<span class:list={['mt-2 size-1.5 shrink-0 rounded-full', f.comingSoon ? 'bg-slate-400' : 'bg-teal-500']} />
 											{i}
 										</li>
 									))}
@@ -201,7 +201,7 @@ const passos = [
 										href={f.href}
 										class="aperta mt-6 inline-flex w-fit rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700"
 									>
-										{f.acao}
+										{f.action}
 									</a>
 								)}
 							</article>
@@ -217,7 +217,7 @@ const passos = [
 				<h2 class="text-3xl font-bold tracking-tight text-slate-900" data-revelar>Como funciona a calculadora</h2>
 				<ol class="mt-10 grid gap-8 md:grid-cols-3" data-revelar-filhos>
 					{
-						passos.map((p, i) => (
+						steps.map((p, i) => (
 							<li class="relative rounded-2xl border border-teal-100 bg-white p-6 pt-8 shadow-sm">
 								<span
 									class="absolute -left-3 -top-4 flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-lg font-extrabold text-white shadow-md shadow-teal-900/25 ring-[3px] ring-white"
@@ -225,8 +225,8 @@ const passos = [
 								>
 									{i + 1}
 								</span>
-								<h3 class="font-semibold text-slate-900">{p.titulo}</h3>
-								<p class="mt-2 text-sm leading-6 text-slate-600">{p.texto}</p>
+								<h3 class="font-semibold text-slate-900">{p.title}</h3>
+								<p class="mt-2 text-sm leading-6 text-slate-600">{p.text}</p>
 							</li>
 						))
 					}
@@ -238,17 +238,17 @@ const passos = [
 			</div>
 		</section>
 
-		<!-- Contato: entrar na vitrine ou mandar sugestão. Foto: sala de apartamento com varanda,
-		     de Danilo Rios (Unsplash, Unsplash License). -->
-		<BannerFoto
-			foto="photo-1665249934445-1de680641f50"
-			posicao="object-[40%_center]"
-			titulo="Presta serviço ou tem uma sugestão?"
-			texto="Quer aparecer na vitrine de prestadores, achou um preço diferente na sua região ou sentiu falta de algo no site? Me chama no WhatsApp."
-			revelar
+		<!-- Contact: join the showcase or send a suggestion. Photo: apartment living room with balcony,
+		     by Danilo Rios (Unsplash, Unsplash License). -->
+		<PhotoBanner
+			photo="photo-1665249934445-1de680641f50"
+			position="object-[40%_center]"
+			title="Presta serviço ou tem uma sugestão?"
+			text="Quer aparecer na vitrine de prestadores, achou um preço diferente na sua região ou sentiu falta de algo no site? Me chama no WhatsApp."
+			reveal
 		>
 			<a
-				href={linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do ${NOME_SITE}.`)}
+				href={whatsappLink(`Olá! Presto serviço e quero entrar na vitrine do ${SITE_NAME}.`)}
 				target="_blank"
 				rel="noopener"
 				class="aperta inline-flex w-fit items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
@@ -259,13 +259,13 @@ const passos = [
 				Quero entrar na vitrine
 			</a>
 			<a
-				href={linkWhatsapp(`Olá! Vim pelo site ${NOME_SITE} e tenho uma sugestão: `)}
+				href={whatsappLink(`Olá! Vim pelo site ${SITE_NAME} e tenho uma sugestão: `)}
 				target="_blank"
 				rel="noopener"
 				class="aperta inline-flex w-fit items-center rounded-xl border border-slate-300 bg-white/70 px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-white"
 			>
 				Mandar sugestão
 			</a>
-		</BannerFoto>
+		</PhotoBanner>
 	</main>
 </Layout>

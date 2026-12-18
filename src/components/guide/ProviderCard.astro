@@ -1,0 +1,478 @@
+---
+// Showcase card: square photo with a notch in the corner (where the WhatsApp button sits),
+// an offset outline behind it and text below.
+// Free: photo, name, categories, 1 line and WhatsApp.
+// Full profile ('pagina' tier, paid): same size as the others, amber background, carousel, social links and "Ver mais".
+// If it would leave a hole next to it in the grid, the page adds the `compacto` class: 1 column, free-card layout,
+// keeping the paid colors and buttons (see the script in guia-prestadores/index.astro).
+// This is NOT a highlight. Highlights will be a temporary ad, for any card (future phase).
+import { CATEGORIES, categoryName } from '../../data/categories.ts';
+import type { Provider } from '../../data/providers.ts';
+import { normalize } from '../../lib/guide/filter.ts';
+import { SITE_NAME, sitePath } from '../../site.ts';
+
+interface Props {
+	p: Provider;
+}
+const { p } = Astro.props;
+
+const paid = p.tier === 'pagina';
+const draft = p.status === 'pendente';
+const url = (f: string) => (/^https?:/.test(f) ? f : sitePath(f));
+// A full page with several photos gets a carousel; everything else shows a single photo.
+const gallery = (paid && p.photos?.length ? p.photos : p.photo ? [p.photo] : []).map(url);
+const slider = gallery.length > 1;
+// Greeting: name of whoever answers (`person` field) or, without it, the first name on the card.
+// WhatsApp greeting: always the business name (what comes before the "·"), Rodrigo's decision on 14/12/2026.
+// A very long name becomes just "Olá!". The `person` field is kept, but does not go into the greeting.
+const company = p.name.split('·')[0].trim().replace(/[!.,;:]+$/, ''); // "Batataê!" does not become "Batataê!!"
+const greetingName = company.length <= 30 ? company : '';
+const firstName = greetingName || p.name;
+const initials = p.name
+	.split(/[\s·]+/)
+	.filter((s) => /^\p{L}/u.test(s) && s.length > 2) // skips "de", "e", "da"...
+	.slice(0, 2)
+	.map((s) => s[0].toUpperCase())
+	.join('');
+
+const synonyms = CATEGORIES.filter((c) => p.categories.includes(c.id)).flatMap((c) => [c.name, ...c.synonyms]);
+// The full text (longDescription) is also searchable, even though it only shows in the "ler mais" popover.
+const index = normalize([p.name, p.description, (p.longDescription ?? '').replaceAll('*', ''), p.neighborhood ?? '', ...synonyms, ...p.tags].join(' '));
+const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(greetingName ? `Olá, ${greetingName}! Vi o seu serviço no ${SITE_NAME}.` : `Olá! Vi o seu serviço no ${SITE_NAME}.`)}`;
+---
+
+<li
+	id={p.slug}
+	data-prestador
+	data-categorias={p.categories.join(' ')}
+	data-cidades={p.cities.join(' ')}
+	data-indice={index}
+	data-texto-completo={p.longDescription ?? p.description}
+	data-tem-longo={p.longDescription ? '' : undefined}
+	data-fotos-balao={JSON.stringify(paid && p.photos?.length ? gallery : (p.fullPhoto ?? p.photo) ? [url((p.fullPhoto ?? p.photo)!)] : [])}
+	class:list={['card group', paid && 'perfil-completo compacto']}
+>
+	<div
+		class:list={[
+			'caixa h-full rounded-[2.25rem] p-4 ring-1 transition',
+			paid
+				? 'grid gap-6 bg-amber-50 ring-amber-200 hover:shadow-lg hover:shadow-amber-900/10 hover:ring-amber-300 sm:grid-cols-[3fr_2fr] sm:items-center sm:gap-6 sm:p-5'
+				: 'flex flex-col bg-white pr-5 pt-5 shadow-sm ring-teal-200 hover:shadow-md hover:ring-teal-300',
+		]}
+	>
+	<div class="relative">
+		<!-- Offset outline, behind the photo -->
+		<div
+			class:list={[
+				'contorno pointer-events-none absolute inset-0 rounded-[2rem] border-2 transition-transform duration-300',
+				paid ? 'border-amber-400' : 'border-teal-300',
+			]}
+			aria-hidden="true"
+		>
+		</div>
+
+		<div class="foto relative aspect-[4/3] overflow-hidden sm:aspect-square rounded-[2rem] bg-teal-800">
+			{
+				gallery.length === 0 ? (
+					<div class="sem-foto grid size-full place-items-center" aria-hidden="true">
+						<span class="text-6xl font-extrabold tracking-tight text-amber-300">{initials}</span>
+					</div>
+				) : !slider ? (
+					<img
+						src={gallery[0]}
+						alt={`Serviço de ${p.name}`}
+						width="600"
+						height="600"
+						loading="lazy"
+						draggable="false"
+						class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+					/>
+				) : (
+					<div data-slider class="size-full" role="region" aria-roledescription="carrossel" aria-label={`Fotos de ${p.name}`}>
+						<div data-trilho class="trilho flex size-full snap-x snap-mandatory overflow-x-auto">
+							{gallery.map((src, i) => (
+								<img
+									src={src}
+									alt={`Serviço de ${p.name}, foto ${i + 1} de ${gallery.length}`}
+									width="600"
+									height="600"
+									loading="lazy"
+						draggable="false"
+									class="size-full shrink-0 snap-center object-cover"
+								/>
+							))}
+						</div>
+						<button type="button" data-anterior aria-label="Foto anterior" class="seta left-3">
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+						</button>
+						<button type="button" data-proxima aria-label="Próxima foto" class="seta right-3">
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+						</button>
+						<div class="absolute bottom-4 left-4 flex gap-1.5 rounded-full bg-black/45 px-2 py-1.5">
+							{gallery.map((_, i) => (
+								<button
+									type="button"
+									data-ponto={i}
+									aria-label={`Ver foto ${i + 1}`}
+									aria-current={i === 0 ? 'true' : undefined}
+									class="ponto size-2 rounded-full bg-white/50 transition-all aria-[current=true]:w-5 aria-[current=true]:bg-white"
+								></button>
+							))}
+						</div>
+					</div>
+				)
+			}
+
+			<!-- Selos sobre a foto -->
+			<div class="absolute left-4 top-4 flex flex-wrap gap-1.5">
+				
+				{draft && <span class="rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">Rascunho · não publica</span>}
+			</div>
+
+			{
+				// Free card: tapping the photo opens the popover with the full photo and the full text.
+				!paid && (
+					<button type="button" data-ampliar class="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white" aria-label={`Ver foto e detalhes de ${p.name}`}></button>
+				)
+			}
+			<!-- Copy the card link (torrez.com.br/guia-prestadores/#slug) to share it. Sits above the photo button. -->
+			<button
+				type="button"
+				data-copiar-link={p.slug}
+				aria-label={`Copiar link de ${p.name}`}
+				class="copiar-link absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-900/10 transition hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+			>
+				<svg class="icone-link size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
+				<svg class="icone-ok size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+			</button>
+			<!-- Notch in the bottom-right corner, with WhatsApp inside -->
+			<span class="recorte" aria-hidden="true"></span>
+			<a
+				href={whats}
+				target="_blank"
+				rel="noopener"
+				data-whatsapp={p.slug}
+				aria-label={`Chamar ${firstName} no WhatsApp`}
+				class="aperta absolute bottom-1.5 right-1.5 grid size-[3.75rem] place-items-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-600 motion-safe:hover:-rotate-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+			>
+				<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<path
+						d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.4 11.4 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"
+					></path>
+				</svg>
+			</a>
+			<!-- Visual hint for the button (screen readers already use the link's aria-label) -->
+			<span class="dica" aria-hidden="true">Chamar no WhatsApp</span>
+		</div>
+	</div>
+
+	<div class:list={['texto', paid ? 'pr-2' : 'mt-5 px-1 pb-1']}>
+		<h3 class:list={['titulo font-bold leading-snug text-slate-900', paid ? 'text-2xl' : 'text-lg']}>{p.name}</h3>
+		<p class:list={['desc mt-1 text-sm leading-6 text-slate-500', paid ? 'sm:text-base' : 'line-clamp-2']}>{p.description}</p>
+		<!-- Shown (by the page script) when the text was cut or there is a full text; opens the popover without growing the card -->
+		<button
+			type="button"
+			data-ler-mais
+			hidden
+			class="-my-2 py-2.5 pr-4 text-xs font-semibold text-teal-700 underline-offset-2 hover:text-teal-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+			aria-label={`Ler mais sobre ${p.name}`}
+		>
+			ler mais
+		</button>
+		{p.neighborhood && <p class="mt-1 text-xs text-slate-400">Atende: {p.neighborhood}</p>}
+		<ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Categorias">
+			{
+				p.categories.map((c) => (
+					<li>
+						{/* Clickable: opens the showcase filtered by this category */}
+						<button
+							type="button"
+							data-filtrar-cat={c}
+							aria-label={`Ver todos de ${categoryName(c)}`}
+							class:list={[
+								'relative z-10 rounded-full px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600',
+								paid ? 'bg-amber-100 text-amber-900 hover:bg-amber-200' : 'bg-teal-50 text-teal-800 hover:bg-teal-100',
+							]}
+						>
+							{categoryName(c)}
+						</button>
+					</li>
+				))
+			}
+		</ul>
+		{
+			paid && (
+				<div class="mt-4 flex flex-wrap items-center gap-2">
+					<a
+						data-ver-mais
+						href={sitePath(`guia-prestadores/${p.slug}/`)}
+						class="aperta inline-flex min-h-11 items-center gap-1.5 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white transition hover:bg-slate-700"
+					>
+						Ver mais <span aria-hidden="true">→</span>
+					</a>
+					{p.instagram && (
+						<a
+							href={`https://instagram.com/${p.instagram.replace(/^@/, '')}`}
+							target="_blank"
+							rel="noopener"
+							aria-label={`Instagram de ${p.name}`}
+							class="aperta grid size-11 place-items-center rounded-full border border-slate-300 text-slate-700 transition hover:border-pink-400 hover:text-pink-600"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+						</a>
+					)}
+					{p.linkedin && (
+						<a
+							href={p.linkedin}
+							target="_blank"
+							rel="noopener"
+							aria-label={`LinkedIn de ${p.name}`}
+							class="aperta grid size-11 place-items-center rounded-full border border-slate-300 text-slate-700 transition hover:border-sky-500 hover:text-sky-700"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4V9.5Z" /></svg>
+						</a>
+					)}
+					{p.site && (
+						<a
+							href={p.site}
+							target="_blank"
+							rel="noopener"
+							aria-label={`Site de ${p.name}`}
+							class="aperta grid size-11 place-items-center rounded-full border border-slate-300 text-slate-700 transition hover:border-teal-500 hover:text-teal-700"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+						</a>
+					)}
+				</div>
+			)
+		}
+	</div>
+	</div>
+</li>
+
+<style>
+	/* Page background color: the cutout "punches" the photo with it. */
+	.card {
+		--fundo: white;
+		--r: 1.5rem; /* radius of the cutout curves */
+		--n: 4.75rem; /* cutout size */
+	}
+	.contorno {
+		transform: translate(0.6rem, -0.6rem);
+	}
+	/* Full profile (paid): amber background and outline. Not "featured": featured will be an ad (future). */
+	.perfil-completo {
+		--fundo: var(--color-amber-50);
+	}
+	.perfil-completo .contorno {
+		border-width: 3px;
+	}
+	/* "Compact" full profile: takes 1 column (so it leaves no hole in the grid), with the free card layout
+	   and the paid card colors and buttons. The page sets the class. The CSS here beats the utility classes. */
+	.perfil-completo.compacto {
+		grid-column: span 1 / span 1;
+	}
+	.compacto .caixa {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		padding: 1.25rem 1.25rem 1rem 1rem;
+	}
+	.compacto .texto {
+		margin-top: 1.25rem;
+		padding: 0 0.25rem 0.25rem;
+	}
+	.compacto .titulo {
+		font-size: 1.125rem;
+		line-height: 1.375;
+	}
+	.compacto .desc {
+		font-size: 0.875rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.card:hover .contorno {
+			transform: translate(0.9rem, -0.9rem);
+		}
+	}
+	/* WhatsApp button tooltip: solid dark pill (no transparency), to the left of the button. */
+	.dica {
+		position: absolute;
+		bottom: 1.25rem;
+		right: 5.1rem;
+		padding: 0.4rem 0.8rem;
+		border-radius: 9999px;
+		background: var(--color-slate-900);
+		color: white;
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.1rem;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transform: translateX(0.4rem);
+	}
+	/* Little arrow pointing at the button */
+	.dica::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 100%;
+		width: 0.55rem;
+		height: 0.55rem;
+		margin-left: -0.3rem;
+		background: var(--color-slate-900);
+		transform: translateY(-50%) rotate(45deg);
+		border-radius: 0.1rem;
+	}
+	[data-whatsapp]:hover ~ .dica,
+	[data-whatsapp]:focus-visible ~ .dica {
+		opacity: 1;
+		transform: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.dica {
+			transition: opacity 0.15s ease, transform 0.15s ease;
+		}
+	}
+	.recorte {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: var(--n);
+		height: var(--n);
+		background: var(--fundo);
+		border-top-left-radius: calc(var(--r) + 0.25rem);
+	}
+	/* Concave curves joining the cutout to the photo edges */
+	.recorte::before,
+	.recorte::after {
+		content: '';
+		position: absolute;
+		width: var(--r);
+		height: var(--r);
+		background: radial-gradient(circle at 0 0, transparent var(--r), var(--fundo) calc(var(--r) + 0.5px));
+	}
+	.recorte::before {
+		right: 0;
+		bottom: 100%;
+	}
+	.recorte::after {
+		right: 100%;
+		bottom: 0;
+	}
+	/* No photo: green tower with amber "windows", like the logo */
+	.sem-foto {
+		background:
+			radial-gradient(rgb(251 191 36 / 0.25) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
+			var(--color-teal-800);
+	}
+	.trilho {
+		scrollbar-width: none;
+		scroll-behavior: smooth;
+	}
+	.trilho::-webkit-scrollbar {
+		display: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.trilho {
+			scroll-behavior: auto;
+		}
+	}
+	.seta {
+		position: absolute;
+		top: 50%;
+		display: grid;
+		width: 2.5rem;
+		height: 2.5rem;
+		place-items: center;
+		border-radius: 9999px;
+		background: var(--color-amber-400);
+		color: var(--color-amber-950);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+		transform: translateY(-50%);
+		opacity: 0;
+		transition: opacity 150ms;
+	}
+	/* Arrows show on mouse hover or with the keyboard; on touch, the photo is dragged. */
+	[data-slider]:hover .seta,
+	.seta:focus-visible {
+		opacity: 1;
+	}
+	.seta:hover {
+		background: var(--color-amber-300);
+	}
+	.seta:disabled {
+		opacity: 0 !important;
+		pointer-events: none;
+	}
+	/* The photo behaves like a background: it cannot be dragged or selected. */
+	.foto img {
+		-webkit-user-drag: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+</style>
+
+<script>
+	// Photo carousel of the full-page card: auto-advances, arrows, dots and drag (touch).
+	// Auto-advance pauses with keyboard focus inside, while a finger drags, when off screen,
+	// when the tab is hidden, and never starts for users who ask for reduced motion.
+	const INTERVAL = 4000;
+	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	document.querySelectorAll<HTMLElement>('[data-slider]').forEach((el, n) => {
+		const rail = el.querySelector<HTMLElement>('[data-trilho]')!;
+		const dots = [...el.querySelectorAll<HTMLButtonElement>('[data-ponto]')];
+		const previous = el.querySelector<HTMLButtonElement>('[data-anterior]')!;
+		const nextOne = el.querySelector<HTMLButtonElement>('[data-proxima]')!;
+		const total = dots.length;
+		const current = () => Math.round(rail.scrollLeft / rail.clientWidth);
+		const ir = (i: number) => rail.scrollTo({ left: ((i + total) % total) * rail.clientWidth });
+		const mark = () => {
+			const i = current();
+			dots.forEach((p, j) => (j === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
+			previous.disabled = i === 0;
+			nextOne.disabled = i === total - 1;
+		};
+
+		let timer: number | undefined;
+		let focus = false;
+		let visible = false;
+		const stop = () => {
+			clearInterval(timer);
+			timer = undefined;
+		};
+		const play = () => {
+			stop();
+			if (reducedMotion || focus || !visible || document.hidden) return;
+			timer = window.setInterval(() => ir(current() + 1), INTERVAL);
+		};
+
+		rail.addEventListener('scroll', mark, { passive: true });
+		// Touched by hand: restarts the countdown so it does not switch right away.
+		const manual = (i: number) => {
+			ir(i);
+			play();
+		};
+		previous.addEventListener('click', () => manual(current() - 1));
+		nextOne.addEventListener('click', () => manual(current() + 1));
+		dots.forEach((p, i) => p.addEventListener('click', () => manual(i)));
+		rail.addEventListener('touchstart', stop, { passive: true });
+		rail.addEventListener('touchend', play, { passive: true });
+
+		el.addEventListener('focusin', () => ((focus = true), play()));
+		el.addEventListener('focusout', () => ((focus = false), play()));
+		document.addEventListener('visibilitychange', play);
+		new IntersectionObserver(([e]) => ((visible = e.isIntersecting), play()), { threshold: 0.5 }).observe(el);
+		// Cards do not all switch together: each one starts a little after the previous.
+		window.setTimeout(play, (n % 4) * 900);
+
+		mark();
+	});
+</script>

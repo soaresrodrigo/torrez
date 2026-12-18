@@ -1,7 +1,7 @@
 ---
 // Cookie banner. Nothing from Google or Microsoft (GTM → GA4 + Clarity) loads before "Aceitar"; "Recusar" is as easy as accepting.
 // Reopened by the footer link "Preferências de cookies" (any element with data-abrir-cookies).
-import { GTM, caminho } from '../site.ts';
+import { GTM, sitePath } from '../site.ts';
 
 // In `astro dev` the banner shows up for testing, but GTM only loads on the production site.
 const gtm = import.meta.env.PROD ? GTM : '';
@@ -19,7 +19,7 @@ const gtm = import.meta.env.PROD ? GTM : '';
 	<p id="aviso-cookies-titulo" class="font-semibold text-slate-900">Cookies de medição</p>
 	<p class="mt-1 leading-6">
 		Se você aceitar, uso o Google Analytics e o Microsoft Clarity (com cookies) para entender como o site é usado. Se
-		recusar, o site funciona igual. <a href={caminho('privacidade')} class="font-medium text-teal-700 underline underline-offset-4">Saiba mais</a>
+		recusar, o site funciona igual. <a href={sitePath('privacidade')} class="font-medium text-teal-700 underline underline-offset-4">Saiba mais</a>
 	</p>
 	<div class="mt-3 flex gap-2">
 		<button type="button" data-cookies="recusado" class="aperta min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 transition hover:border-teal-500">
@@ -30,6 +30,17 @@ const gtm = import.meta.env.PROD ? GTM : '';
 		</button>
 	</div>
 </div>
+
+<!--
+	Shows the banner in the first paint when no choice is stored. The bundled script below runs later (deferred module),
+	and a banner that pops in after the page has painted becomes the late LCP element. Same rule as readChoice().
+-->
+<script is:inline>
+	try {
+		const v = localStorage.getItem('torrez-cookies-v1');
+		if (v !== 'aceito' && v !== 'recusado') document.getElementById('aviso-cookies').hidden = false;
+	} catch (e) {}
+</script>
 
 <script>
 	import { loadGtm, readChoice, revokeTracking, saveChoice, type Choice } from '../lib/consent.ts';

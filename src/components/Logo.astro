@@ -1,19 +1,19 @@
 ---
-// Marca do Torre Z: um prédio com as janelas acesas desenhando um Z.
-// Decorativa por padrão (o nome vem escrito ao lado); passe `titulo` para usá-la sozinha.
+// Torre Z logo: a building whose lit windows draw a Z.
+// Decorative by default (the name is written next to it); pass `title` to use it on its own.
 interface Props {
 	class?: string;
-	titulo?: string;
+	title?: string;
 }
-const { class: classe = 'h-9 w-auto', titulo } = Astro.props;
+const { class: cls = 'h-9 w-auto', title } = Astro.props;
 ---
 
 <svg
-	class={classe}
+	class={cls}
 	viewBox="24 2 52 96"
-	role={titulo ? 'img' : undefined}
-	aria-label={titulo}
-	aria-hidden={titulo ? undefined : 'true'}
+	role={title ? 'img' : undefined}
+	aria-label={title}
+	aria-hidden={title ? undefined : 'true'}
 >
 	<rect x="26" y="4" width="48" height="92" rx="6" fill="#0f766e" />
 	<rect x="32.5" y="12" width="9" height="9" rx="2" fill="#fbbf24" />

@@ -74,6 +74,7 @@ export function revokeTracking(): void {
 /**
  * Maps a GoatCounter event path (e.g. 'whatsapp/maria-clara') to the event pushed to the GTM dataLayer.
  * Never sends what was typed in the search box: it may contain a name or phone number.
+ * The `prestador` key is the GA4 event parameter (custom dimension "Prestador"), so it stays as is.
  */
 export function gaEvent(path: string): { event: string; prestador?: string } | null {
 	const [kind, ...rest] = path.split('/');

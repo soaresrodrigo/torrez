@@ -1,35 +1,35 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Menu from '../../components/Menu.astro';
-import CardPrestador from '../../components/guia/CardPrestador.astro';
-import BannerFoto from '../../components/BannerFoto.astro';
-import { CATEGORIAS } from '../../data/categorias.ts';
-import { CIDADES, CIDADE_PADRAO } from '../../data/cidades.ts';
-import { prestadoresVisiveis } from '../../data/prestadores.ts';
-import { NOME_SITE, caminho, linkWhatsapp } from '../../site.ts';
+import ProviderCard from '../../components/guide/ProviderCard.astro';
+import PhotoBanner from '../../components/PhotoBanner.astro';
+import { CATEGORIES } from '../../data/categories.ts';
+import { CITIES, DEFAULT_CITY } from '../../data/cities.ts';
+import { visibleProviders } from '../../data/providers.ts';
+import { SITE_NAME, sitePath, whatsappLink } from '../../site.ts';
 import { serviceCityPages } from '../../data/service-city.ts';
 
-const lista = prestadoresVisiveis(import.meta.env.DEV);
+const items = visibleProviders(import.meta.env.DEV);
 // Shortcuts to the service + city pages (/pintor-em-salvador/).
-const byService = serviceCityPages(lista);
-// Categorias com card, as mais cheias primeiro (empate: ordem da lista, reforma antes).
-const usadas = CATEGORIAS.map((c) => ({ ...c, total: lista.filter((p) => p.categorias.includes(c.id)).length }))
+const byService = serviceCityPages(items);
+// Categories with cards, fullest first (ties: list order, renovation first).
+const usedCategories = CATEGORIES.map((c) => ({ ...c, total: items.filter((p) => p.categories.includes(c.id)).length }))
 	.filter((c) => c.total > 0)
 	.sort((a, b) => b.total - a.total);
-// Só as principais ficam à vista; o resto abre em "Mais categorias".
-const VISIVEIS = 7;
-const principais = usadas.slice(0, VISIVEIS);
-const outras = usadas.slice(VISIVEIS);
-// Canal só para pedir a remoção de um cadastro desta vitrine (perfil falso, golpe). Não é atendimento de conflitos.
-const denuncia = linkWhatsapp(`Olá! Quero pedir a remoção de um cadastro da vitrine do ${NOME_SITE}. Nome do prestador: `);
-const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do ${NOME_SITE}.`);
+// Only the main ones are visible; the rest opens under "Mais categorias".
+const VISIBLE_COUNT = 7;
+const mainCategories = usedCategories.slice(0, VISIBLE_COUNT);
+const others = usedCategories.slice(VISIBLE_COUNT);
+// Channel only to request removal of a listing from this showcase (fake profile, scam). Not for dispute handling.
+const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da vitrine do ${SITE_NAME}. Nome do prestador: `);
+const inviteLink = whatsappLink(`Olá! Presto serviço e quero entrar na vitrine do ${SITE_NAME}.`);
 ---
 
 <Layout
-	title={`Guia de prestadores em Salvador e Lauro de Freitas | ${NOME_SITE}`}
+	title={`Guia de prestadores em Salvador e Lauro de Freitas | ${SITE_NAME}`}
 	description="Prestadores em Salvador e Lauro de Freitas: pintor, eletricista, pedreiro, gesseiro, encanador, informática, festas, comida e mais. Contato pelo WhatsApp."
-	imagem="og/guia.jpg"
-	imagemAlt={`Guia de prestadores do ${NOME_SITE} em Salvador e Lauro de Freitas`}
+	image="og/guia.jpg"
+	imageAlt={`Guia de prestadores do ${SITE_NAME} em Salvador e Lauro de Freitas`}
 >
 	<Menu />
 	<main id="conteudo" class="bg-slate-50">
@@ -45,7 +45,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 						<nav aria-label="Prestadores por serviço" class="anima-entrar mt-4 flex flex-wrap items-center gap-2 text-sm" style="--atraso: 120ms">
 							<span class="text-slate-500">Por serviço:</span>
 							{byService.map((p) => (
-								<a href={caminho(p.slug)} class="rounded-full border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
+								<a href={sitePath(p.slug)} class="rounded-full border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
 									{p.copy.trade[0].toUpperCase() + p.copy.trade.slice(1)} em {p.cityName}
 								</a>
 							))}
@@ -54,7 +54,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				}
 
 				<form id="busca" role="search" class="mt-6 space-y-4" onsubmit="return false">
-					<!-- Busca + cidade lado a lado (no celular, a cidade fica embaixo) -->
+					<!-- Search + city side by side (on mobile, the city goes below) -->
 					<div class="anima-entrar relative z-20 flex flex-col gap-2 sm:flex-row" style="--atraso: 160ms">
 					<label class="relative block min-w-0 flex-1">
 						<span class="sr-only">Buscar prestador ou serviço</span>
@@ -88,10 +88,10 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 						</button>
 					</label>
-					<!-- Cidade: lista própria (não a do navegador). O <select> escondido guarda o valor para a busca. -->
+					<!-- City: custom list (not the browser's). The hidden <select> keeps the value for the search. -->
 					<div class="cidade relative sm:w-60" data-cidade>
 						<select name="cidade" hidden aria-hidden="true" tabindex="-1">
-							{CIDADES.map((c) => <option value={c.id} selected={c.id === CIDADE_PADRAO}>{`${c.nome}, ${c.uf}`}</option>)}
+							{CITIES.map((c) => <option value={c.id} selected={c.id === DEFAULT_CITY}>{`${c.name}, ${c.uf}`}</option>)}
 							<option value="">Todas as cidades</option>
 						</select>
 						<button
@@ -104,7 +104,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 						>
 							<svg class="size-5 shrink-0 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
 							<span class="sr-only">Cidade: </span>
-							<span id="cidade-rotulo" class="min-w-0 flex-1 truncate">{CIDADES.find((c) => c.id === CIDADE_PADRAO)!.nome}, {CIDADES.find((c) => c.id === CIDADE_PADRAO)!.uf}</span>
+							<span id="cidade-rotulo" class="min-w-0 flex-1 truncate">{CITIES.find((c) => c.id === DEFAULT_CITY)!.name}, {CITIES.find((c) => c.id === DEFAULT_CITY)!.uf}</span>
 							<svg class="seta-cidade size-4 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 						</button>
 						<ul
@@ -116,14 +116,14 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 							class="lista-cidade absolute right-0 top-[calc(100%+0.5rem)] z-30 w-full min-w-56 space-y-0.5 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-slate-900/10 outline-none"
 						>
 							{
-								[...CIDADES.map((c) => ({ id: c.id, nome: c.nome, uf: c.uf })), { id: '', nome: 'Todas as cidades', uf: '' }].map((c) => (
+								[...CITIES.map((c) => ({ id: c.id, name: c.name, uf: c.uf })), { id: '', name: 'Todas as cidades', uf: '' }].map((c) => (
 									<li
 										role="option"
 										data-valor={c.id}
-										aria-selected={c.id === CIDADE_PADRAO ? 'true' : 'false'}
+										aria-selected={c.id === DEFAULT_CITY ? 'true' : 'false'}
 										class="opcao-cidade flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"
 									>
-										<span class="flex-1">{c.nome}{c.uf && <span class="text-slate-400">, {c.uf}</span>}</span>
+										<span class="flex-1">{c.name}{c.uf && <span class="text-slate-400">, {c.uf}</span>}</span>
 										<svg class="certo size-4 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
 									</li>
 								))
@@ -136,24 +136,24 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 						<div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
 							<label class="chip">
 								<input type="radio" name="cat" value="" checked class="sr-only" />
-								<span>Todas <span class="opacity-60" data-conta="">{lista.length}</span></span>
+								<span>Todas <span class="opacity-60" data-conta="">{items.length}</span></span>
 							</label>
-							{principais.map((c) => (
+							{mainCategories.map((c) => (
 									<label class="chip">
 										<input type="radio" name="cat" value={c.id} class="sr-only" />
 										<span>
-											{c.nome} <span class="opacity-60" data-conta={c.id}>{c.total}</span>
+											{c.name} <span class="opacity-60" data-conta={c.id}>{c.total}</span>
 										</span>
 									</label>
 								))}
 							{
-								outras.length > 0 && (
+								others.length > 0 && (
 									<span id="mais-categorias" hidden class="contents">
-										{outras.map((c) => (
+										{others.map((c) => (
 									<label class="chip">
 										<input type="radio" name="cat" value={c.id} class="sr-only" />
 										<span>
-											{c.nome} <span class="opacity-60" data-conta={c.id}>{c.total}</span>
+											{c.name} <span class="opacity-60" data-conta={c.id}>{c.total}</span>
 										</span>
 									</label>
 								))}
@@ -161,16 +161,16 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 								)
 							}
 							{
-								outras.length > 0 && (
+								others.length > 0 && (
 									<button
 										type="button"
 										id="botao-mais"
 										aria-expanded="false"
 										aria-controls="mais-categorias"
 										class="chip !border-dashed !text-teal-800"
-										data-mais={`+ ${outras.length} categorias`}
+										data-mais={`+ ${others.length} categorias`}
 									>
-										+ {outras.length} categorias
+										+ {others.length} categorias
 									</button>
 								)
 							}
@@ -182,17 +182,17 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 
 		<section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
 			<div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-				<p id="contagem" class="text-slate-500" aria-live="polite">{lista.length} prestadores</p>
+				<p id="contagem" class="text-slate-500" aria-live="polite">{items.length} prestadores</p>
 				<button type="button" data-abrir-cuidados class="-my-2 inline-flex items-center gap-1.5 py-2 text-slate-500 underline-offset-2 hover:text-amber-800 hover:underline">
 					<svg class="size-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg>
 					Prestadores não verificados: veja os cuidados
 				</button>
 			</div>
 			<ul id="cards" class="grid grid-flow-dense gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
-				{lista.map((p) => <CardPrestador p={p} />)}
+				{items.map((p) => <ProviderCard p={p} />)}
 			</ul>
 
-			<!-- Relacionados: quem é de uma categoria ligada ao que foi buscado (ex.: drywall → Gesso), à parte e com aviso -->
+			<!-- Related: providers in a category linked to the search (e.g. drywall → Gesso), apart and with a note -->
 			<section id="relacionados" hidden aria-labelledby="relacionados-titulo" class="mt-10">
 				<h2 id="relacionados-titulo" class="text-lg font-bold text-slate-900"></h2>
 				<p class="mt-1 text-sm text-slate-500">Podem fazer esse serviço também, mas não está no cadastro deles. Confirme com o profissional.</p>
@@ -211,7 +211,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 					Limpar busca
 				</button>
 				<a
-					href={linkWhatsapp(`Olá! Procuro um prestador no ${NOME_SITE} e não achei.`)}
+					href={whatsappLink(`Olá! Procuro um prestador no ${SITE_NAME} e não achei.`)}
 					target="_blank"
 					rel="noopener"
 					class="aperta inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-700"
@@ -223,62 +223,62 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 
 		</section>
 
-		<!-- Convite para prestadores, no mesmo estilo do banner da calculadora. Foto: Unsplash License. -->
+		<!-- Invitation for providers, in the same style as the calculator banner. Photo: Unsplash License. -->
 		<div class="mt-6">
-			<BannerFoto
-				foto="photo-1621905252507-b35492cc74b4"
-				posicao="object-[35%_30%]"
-				espelhar
-				titulo="Você presta serviço?"
-				texto="Entre na vitrine de graça: nome, fotos do seu trabalho e o seu WhatsApp."
-				revelar
+			<PhotoBanner
+				photo="photo-1621905252507-b35492cc74b4"
+				position="object-[35%_30%]"
+				mirror
+				title="Você presta serviço?"
+				text="Entre na vitrine de graça: nome, fotos do seu trabalho e o seu WhatsApp."
+				reveal
 			>
 				<a
-					href={convite}
+					href={inviteLink}
 					target="_blank"
 					rel="noopener"
 					class="aperta inline-flex w-fit items-center rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
 				>
 					Quero aparecer aqui
 				</a>
-			</BannerFoto>
+			</PhotoBanner>
 		</div>
 
 		<section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
 
-			<!-- Aviso de cuidados completo, no fim da lista (no topo fica só uma linha discreta) -->
+			<!-- Full safety notice, at the end of the list (at the top there is only a discreet line) -->
 			<div role="note" class="mt-10 flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 sm:p-5">
 				<svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg>
 				<div class="text-sm leading-6">
-					<p class="font-semibold">Os prestadores desta vitrine não são verificados pelo {NOME_SITE}.</p>
+					<p class="font-semibold">Os prestadores desta vitrine não são verificados pelo {SITE_NAME}.</p>
 					<p class="mt-1">
 						A conversa e a contratação são direto com o profissional, por sua conta. Peça referências e fotos de trabalhos,
 						combine tudo por escrito e <strong>não pague adiantado a quem você não conhece</strong>.
 						<button type="button" data-abrir-cuidados-2 class="font-semibold underline underline-offset-2 hover:text-amber-800">Ver todos os cuidados</button>
 					</p>
 					<p class="mt-2">
-						O {NOME_SITE} não intermedia nem resolve problemas de serviço. Em caso de golpe, registre boletim de ocorrência; em
+						O {SITE_NAME} não intermedia nem resolve problemas de serviço. Em caso de golpe, registre boletim de ocorrência; em
 						conflitos de consumo, procure o Procon ou o consumidor.gov.br. Se um cadastro daqui for falso ou golpe,
-						<a href={denuncia} target="_blank" rel="noopener" class="font-semibold underline underline-offset-2 hover:text-amber-800">peça a remoção</a>.
+						<a href={reportLink} target="_blank" rel="noopener" class="font-semibold underline underline-offset-2 hover:text-amber-800">peça a remoção</a>.
 					</p>
 				</div>
 			</div>
 
 			<p class="mt-8 text-xs leading-5 text-slate-500">
-				O {NOME_SITE} publica o contato informado pelo próprio prestador, com a autorização dele, e não confere documentos,
+				O {SITE_NAME} publica o contato informado pelo próprio prestador, com a autorização dele, e não confere documentos,
 				qualificação nem a qualidade do serviço. Não indicamos, não intermediamos e não garantimos serviços, preços ou pagamentos:
 				a contratação é direta entre você e o prestador. Não atendemos reclamações de serviço. Para pedir a remoção de um cadastro desta vitrine (perfil falso ou golpe),
-				<a href={denuncia} target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-slate-700">fale pelo WhatsApp</a>.
+				<a href={reportLink} target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-slate-700">fale pelo WhatsApp</a>.
 			</p>
 		</section>
 	</main>
 
-	<!-- Modal de cuidados: aparece no 1º clique no WhatsApp de um prestador (e pelo link do aviso) -->
-	<!-- Balão "ler mais": texto completo do prestador, por cima da página (card não cresce). No celular, sobe de baixo. -->
+	<!-- Safety-tips dialog: shows on the first click on a provider's WhatsApp (and through the notice link) -->
+	<!-- "ler mais" popover: the provider's full text, above the page (the card does not grow). On mobile, slides up from the bottom. -->
 	<dialog id="sobre" aria-labelledby="sobre-titulo" class="sobre m-auto overflow-hidden w-[min(34rem,calc(100%-2rem))] rounded-3xl bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60">
-		<!-- A rolagem fica numa caixa interna: o dialog corta os cantos, então a barra também fica arredondada -->
+		<!-- Scrolling lives in an inner box: the dialog clips the corners, so the scrollbar is rounded too -->
 		<div data-rolagem class="rolagem max-h-[90vh] overflow-y-auto">
-		<!-- Botão de fechar fixo no canto (continua visível ao rolar a foto e o texto) -->
+		<!-- Close button pinned to the corner (stays visible while scrolling the photo and text) -->
 		<div class="sticky top-0 z-10 flex h-0 justify-end gap-2">
 			<button type="button" id="sobre-copiar" data-copiar-link="" aria-label="Copiar link deste prestador" class="copiar-link relative my-3 grid size-10 place-items-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-900/10 hover:text-teal-700">
 				<svg class="icone-link size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
@@ -288,7 +288,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 			</button>
 		</div>
-		<!-- Fotos do balão: uma (grátis) ou várias em slides (dourado) -->
+		<!-- Popover photos: one (free) or several as slides (golden) -->
 		<div id="sobre-galeria" hidden class="relative bg-slate-100">
 			<div data-trilho-balao class="trilho flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"></div>
 			<button type="button" data-balao-anterior aria-label="Foto anterior" class="seta-balao left-3">
@@ -305,9 +305,9 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 			</div>
 			<div id="sobre-categorias" class="mt-3"></div>
 			<p id="sobre-texto" class="mt-4 whitespace-pre-line text-[15px] leading-7 text-slate-600"></p>
-			<!-- Botões grudados no pé do balão: no celular aparecem sem precisar rolar até o fim do texto -->
+			<!-- Buttons stuck to the popover bottom: on mobile they show without scrolling to the end of the text -->
 			<div class="sticky bottom-0 -mx-6 -mb-6 mt-6 flex flex-col gap-2 border-t border-slate-100 bg-white px-6 pb-5 pt-3 sm:-mx-7 sm:-mb-7 sm:flex-row sm:px-7">
-				<!-- Só no card dourado: leva para a página própria do prestador -->
+				<!-- Golden card only: goes to the provider's own page -->
 				<a id="sobre-ver-mais" hidden href="#" class="aperta flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-700">
 					Ver mais <span aria-hidden="true">→</span>
 				</a>
@@ -327,7 +327,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				<h2 id="cuidados-titulo" class="text-xl font-bold text-slate-900">Antes de chamar, alguns cuidados</h2>
 			</div>
 			<p class="mt-4 text-sm leading-6 text-slate-600">
-				O {NOME_SITE} só divulga o contato que o próprio prestador informou. <strong class="text-slate-900">Ninguém aqui é verificado</strong>
+				O {SITE_NAME} só divulga o contato que o próprio prestador informou. <strong class="text-slate-900">Ninguém aqui é verificado</strong>
 				e a contratação é direto entre você e ele.
 			</p>
 			<ul class="mt-4 space-y-2.5 text-sm leading-6">
@@ -338,7 +338,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				<li class="flex gap-2"><span aria-hidden="true">🚩</span><span>Desconfie de preço muito abaixo do normal, pressa para fechar ou pedido de dados bancários e senhas.</span></li>
 			</ul>
 			<p class="mt-4 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
-				O {NOME_SITE} não resolve problemas entre você e o prestador. Golpe: boletim de ocorrência. Problema com serviço: Procon
+				O {SITE_NAME} não resolve problemas entre você e o prestador. Golpe: boletim de ocorrência. Problema com serviço: Procon
 				ou consumidor.gov.br.
 			</p>
 			<div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -351,7 +351,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 
 <style>
 	.chip {
-		/* relative: o input escondido (sr-only, absoluto) fica preso ao chip; sem isso ele "vaza" da faixa rolável e alarga a página no celular */
+		/* relative: the hidden input (sr-only, absolute) stays pinned to the chip; without it it "leaks" out of the scrolling strip and widens the page on mobile */
 		position: relative;
 		display: inline-flex;
 		flex-shrink: 0;
@@ -376,7 +376,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		background: var(--color-teal-700);
 		color: white;
 	}
-	/* Com um modal aberto (balão ou cuidados), a página do fundo não rola. A reserva da barra de rolagem evita que a página "pule". */
+	/* With a modal open (popover or care tips), the page behind does not scroll. Reserving the scrollbar gutter keeps the page from "jumping". */
 	:global(html) {
 		scrollbar-gutter: stable;
 	}
@@ -386,8 +386,8 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 	:global(dialog) {
 		overscroll-behavior: contain;
 	}
-	/* ---- Animações da vitrine (somem com "reduzir movimento", ver global.css) ---- */
-	/* Cards entram de baixo, um depois do outro; o script põe .entra e --atraso. */
+	/* ---- Showcase animations (removed with "reduced motion", see global.css) ---- */
+	/* Cards come in from below, one after another; the script sets .entra and --atraso. */
 	:global(.js) #cards > :global([data-prestador]) {
 		opacity: 0;
 	}
@@ -399,12 +399,12 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		animation: entrar 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 		animation-delay: var(--atraso, 0ms);
 	}
-	/* O botão do WhatsApp "estala" logo depois do card chegar. */
+	/* The WhatsApp button "pops" right after the card arrives. */
 	#cards > :global([data-prestador].entra [data-whatsapp]) {
 		animation: estalar 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 		animation-delay: calc(var(--atraso, 0ms) + 250ms);
 	}
-	/* Card sobe um pouco ao passar o mouse. */
+	/* Card lifts a little on hover. */
 	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
 		#cards :global(.caixa) {
 			transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease;
@@ -413,7 +413,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 			transform: translateY(-4px);
 		}
 	}
-	/* Chip escolhido dá um pulinho; contagem também, quando muda. */
+	/* Chosen chip does a little hop; so does the count, when it changes. */
 	.chip:has(input:checked) {
 		animation: pulso 0.35s ease-out;
 	}
@@ -422,7 +422,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		display: inline-block;
 	}
 
-	/* Setas dos slides do balão (mesma cor âmbar do carrossel do card dourado) */
+	/* Popover slide arrows (same amber as the golden card carousel) */
 	.seta-balao {
 		position: absolute;
 		top: 50%;
@@ -443,7 +443,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		display: none;
 	}
 
-	/* Card aberto por link direto: anel verde pulsando algumas vezes */
+	/* Card opened from a direct link: green ring pulsing a few times */
 	#cards > :global(.destacado) .caixa,
 	#cards > :global(.destacado) :global(.caixa) {
 		box-shadow: 0 0 0 4px var(--color-emerald-400);
@@ -459,7 +459,7 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		}
 	}
 
-	/* Balão "ler mais" vira gaveta no celular */
+	/* The "ler mais" popover becomes a drawer on mobile */
 	@media (max-width: 639px) {
 		:global(dialog.sobre) {
 			margin: auto 0 0;
@@ -472,11 +472,11 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 			border-radius: 1.5rem 1.5rem 0 0;
 		}
 	}
-	/* Usamos o nosso botão de limpar, não o do navegador. */
+	/* We use our own clear button, not the browser's. */
 	.campo-busca::-webkit-search-cancel-button {
 		display: none;
 	}
-	/* Lista de cidades */
+	/* City list */
 	.opcao-cidade .certo {
 		visibility: hidden;
 	}
@@ -516,172 +516,172 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 </style>
 
 <script>
-	import { categoriasRelacionadas, combina, normalizar } from '../../lib/guia/filtrar.ts';
-	import { CATEGORIAS } from '../../data/categorias.ts';
-	import { contar } from '../../lib/medir.ts';
-	import { marcarLink } from '../../lib/origem.ts';
+	import { relatedCategories, matches, normalize } from '../../lib/guide/filter.ts';
+	import { CATEGORIES } from '../../data/categories.ts';
+	import { track } from '../../lib/metrics.ts';
+	import { tagLink } from '../../lib/traffic-source.ts';
 
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
-	const campo = form.elements.namedItem('q') as HTMLInputElement;
-	const seletorCidade = form.elements.namedItem('cidade') as HTMLSelectElement;
-	const CIDADE_INICIAL = seletorCidade.value; // a pré-selecionada (Salvador)
+	const field = form.elements.namedItem('q') as HTMLInputElement;
+	const citySelect = form.elements.namedItem('cidade') as HTMLSelectElement;
+	const INITIAL_CITY = citySelect.value; // the preselected one (Salvador)
 
-	// Lista de cidades própria: botão + listbox (setas, Enter, Esc, clique fora). Escolher grava no <select> escondido
-	// e dispara os mesmos eventos de antes, então a busca, o link e a medição continuam iguais.
-	const cidadeBotao = document.querySelector<HTMLButtonElement>('#cidade-botao')!;
-	const cidadeLista = document.querySelector<HTMLUListElement>('#cidade-lista')!;
-	const cidadeRotulo = document.querySelector<HTMLElement>('#cidade-rotulo')!;
-	const opcoesCidade = [...cidadeLista.querySelectorAll<HTMLLIElement>('[role="option"]')];
-	opcoesCidade.forEach((o, k) => (o.id = `cidade-opcao-${k}`));
-	let cidadeAtiva = 0;
-	function atualizarCidadeUI() {
-		for (const o of opcoesCidade) o.setAttribute('aria-selected', String(o.dataset.valor === seletorCidade.value));
-		cidadeRotulo.textContent = seletorCidade.selectedOptions[0]?.textContent ?? '';
+	// Custom city list: button + listbox (arrows, Enter, Esc, click outside). Choosing writes to the hidden <select>
+	// and fires the same events as before, so search, link and metrics stay the same.
+	const cityButton = document.querySelector<HTMLButtonElement>('#cidade-botao')!;
+	const cityList = document.querySelector<HTMLUListElement>('#cidade-lista')!;
+	const cityLabel = document.querySelector<HTMLElement>('#cidade-rotulo')!;
+	const cityOptions = [...cityList.querySelectorAll<HTMLLIElement>('[role="option"]')];
+	cityOptions.forEach((o, k) => (o.id = `cidade-opcao-${k}`));
+	let activeCity = 0;
+	function updateCityUi() {
+		for (const o of cityOptions) o.setAttribute('aria-selected', String(o.dataset.valor === citySelect.value));
+		cityLabel.textContent = citySelect.selectedOptions[0]?.textContent ?? '';
 	}
-	function marcarAtiva(k: number) {
-		cidadeAtiva = (k + opcoesCidade.length) % opcoesCidade.length;
-		opcoesCidade.forEach((o, i) => o.classList.toggle('ativa', i === cidadeAtiva));
-		cidadeLista.setAttribute('aria-activedescendant', opcoesCidade[cidadeAtiva].id);
+	function markActive(k: number) {
+		activeCity = (k + cityOptions.length) % cityOptions.length;
+		cityOptions.forEach((o, i) => o.classList.toggle('ativa', i === activeCity));
+		cityList.setAttribute('aria-activedescendant', cityOptions[activeCity].id);
 	}
-	function abrirCidades(abrir: boolean) {
-		cidadeLista.hidden = !abrir;
-		cidadeBotao.setAttribute('aria-expanded', String(abrir));
-		if (abrir) {
-			marcarAtiva(Math.max(0, opcoesCidade.findIndex((o) => o.dataset.valor === seletorCidade.value)));
-			cidadeLista.focus();
+	function openCities(open: boolean) {
+		cityList.hidden = !open;
+		cityButton.setAttribute('aria-expanded', String(open));
+		if (open) {
+			markActive(Math.max(0, cityOptions.findIndex((o) => o.dataset.valor === citySelect.value)));
+			cityList.focus();
 		}
 	}
-	function escolherCidade(k: number) {
-		const valor = opcoesCidade[k]?.dataset.valor ?? '';
-		abrirCidades(false);
-		cidadeBotao.focus();
-		if (valor === seletorCidade.value) return;
-		seletorCidade.value = valor;
-		seletorCidade.dispatchEvent(new Event('input', { bubbles: true }));
-		seletorCidade.dispatchEvent(new Event('change', { bubbles: true }));
+	function chooseCity(k: number) {
+		const value = cityOptions[k]?.dataset.valor ?? '';
+		openCities(false);
+		cityButton.focus();
+		if (value === citySelect.value) return;
+		citySelect.value = value;
+		citySelect.dispatchEvent(new Event('input', { bubbles: true }));
+		citySelect.dispatchEvent(new Event('change', { bubbles: true }));
 	}
-	cidadeBotao.addEventListener('click', () => abrirCidades(cidadeLista.hidden));
-	cidadeBotao.addEventListener('keydown', (e) => {
+	cityButton.addEventListener('click', () => openCities(cityList.hidden));
+	cityButton.addEventListener('keydown', (e) => {
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
-			abrirCidades(true);
+			openCities(true);
 		}
 	});
-	cidadeLista.addEventListener('keydown', (e) => {
-		if (e.key === 'ArrowDown') marcarAtiva(cidadeAtiva + 1);
-		else if (e.key === 'ArrowUp') marcarAtiva(cidadeAtiva - 1);
-		else if (e.key === 'Home') marcarAtiva(0);
-		else if (e.key === 'End') marcarAtiva(opcoesCidade.length - 1);
-		else if (e.key === 'Enter' || e.key === ' ') escolherCidade(cidadeAtiva);
+	cityList.addEventListener('keydown', (e) => {
+		if (e.key === 'ArrowDown') markActive(activeCity + 1);
+		else if (e.key === 'ArrowUp') markActive(activeCity - 1);
+		else if (e.key === 'Home') markActive(0);
+		else if (e.key === 'End') markActive(cityOptions.length - 1);
+		else if (e.key === 'Enter' || e.key === ' ') chooseCity(activeCity);
 		else if (e.key === 'Escape') {
-			abrirCidades(false);
-			cidadeBotao.focus();
-		} else if (e.key === 'Tab') abrirCidades(false);
+			openCities(false);
+			cityButton.focus();
+		} else if (e.key === 'Tab') openCities(false);
 		else return;
 		e.preventDefault();
 	});
-	opcoesCidade.forEach((o, k) => {
-		o.addEventListener('click', () => escolherCidade(k));
-		o.addEventListener('mousemove', () => cidadeAtiva !== k && marcarAtiva(k));
+	cityOptions.forEach((o, k) => {
+		o.addEventListener('click', () => chooseCity(k));
+		o.addEventListener('mousemove', () => activeCity !== k && markActive(k));
 	});
 	document.addEventListener('pointerdown', (e) => {
-		if (!cidadeLista.hidden && !(e.target as Element).closest('[data-cidade]')) abrirCidades(false);
+		if (!cityList.hidden && !(e.target as Element).closest('[data-cidade]')) openCities(false);
 	});
 	const cards = [...document.querySelectorAll<HTMLElement>('[data-prestador]')];
-	const contagem = document.querySelector<HTMLElement>('#contagem')!;
-	const vazio = document.querySelector<HTMLElement>('#vazio')!;
-	const botaoLimpar = document.querySelector<HTMLButtonElement>('#limpar-busca')!;
-	const limparTudo = document.querySelector<HTMLButtonElement>('#limpar-tudo')!;
-	const contas = [...form.querySelectorAll<HTMLElement>('[data-conta]')];
-	const itens = cards.map((el) => ({
+	const countEl = document.querySelector<HTMLElement>('#contagem')!;
+	const emptyEl = document.querySelector<HTMLElement>('#vazio')!;
+	const clearButton = document.querySelector<HTMLButtonElement>('#limpar-busca')!;
+	const clearAll = document.querySelector<HTMLButtonElement>('#limpar-tudo')!;
+	const counters = [...form.querySelectorAll<HTMLElement>('[data-conta]')];
+	const itemList = cards.map((el) => ({
 		el,
-		categorias: (el.dataset.categorias ?? '').split(' '),
-		indice: el.dataset.indice ?? '',
-		cidades: (el.dataset.cidades ?? '').split(' ').filter(Boolean),
+		categories: (el.dataset.categorias ?? '').split(' '),
+		index: el.dataset.indice ?? '',
+		cities: (el.dataset.cidades ?? '').split(' ').filter(Boolean),
 	}));
 
-	for (const c of contas) {
+	for (const c of counters) {
 		const id = c.dataset.conta ?? '';
-		if (id && !itens.some((i) => i.categorias.includes(id))) c.closest('label')?.remove();
+		if (id && !itemList.some((i) => i.categories.includes(id))) c.closest('label')?.remove();
 	}
-	const contasVivas = contas.filter((c) => c.isConnected);
-	// Ajusta o "+ N categorias" ao que sobrou (some se não sobrou nenhuma escondida).
+	const liveCounters = counters.filter((c) => c.isConnected);
+	// Adjusts the "+ N categorias" to what is left (hidden if none is left hidden).
 	{
-		const escondidas = document.querySelectorAll('#mais-categorias label').length;
-		const botao = document.querySelector<HTMLButtonElement>('#botao-mais');
-		if (botao && escondidas === 0) botao.remove();
-		else if (botao) {
-			botao.dataset.mais = `+ ${escondidas} ${escondidas === 1 ? 'categoria' : 'categorias'}`;
-			botao.textContent = botao.dataset.mais;
+		const hiddenCategories = document.querySelectorAll('#mais-categorias label').length;
+		const button = document.querySelector<HTMLButtonElement>('#botao-mais');
+		if (button && hiddenCategories === 0) button.remove();
+		else if (button) {
+			button.dataset.mais = `+ ${hiddenCategories} ${hiddenCategories === 1 ? 'categoria' : 'categorias'}`;
+			button.textContent = button.dataset.mais;
 		}
 	}
-	function categoriaAtual(): string {
+	function currentCategory(): string {
 		return (form.querySelector<HTMLInputElement>('input[name="cat"]:checked')?.value ?? '').trim();
 	}
 
 
-	// Card dourado (perfil completo) tem sempre o tamanho de um card normal: classe `compacto` fixa no componente.
-	const grade = document.querySelector<HTMLElement>('#cards')!;
+	// The golden card (full profile) always has a normal card's size: `compacto` class fixed in the component.
+	const grid = document.querySelector<HTMLElement>('#cards')!;
 
 
-	// Animação de entrada dos cards: na carga, quando chegam na tela ao rolar, e de novo a cada busca/filtro.
-	const vistos = new IntersectionObserver(
-		(entradas) => {
+	// Card entrance animation: on load, when they scroll into view, and again on every search/filter.
+	const seen = new IntersectionObserver(
+		(observedEntries) => {
 			let n = 0;
-			for (const e of entradas) {
+			for (const e of observedEntries) {
 				if (!e.isIntersecting) continue;
 				const el = e.target as HTMLElement;
 				el.style.setProperty('--atraso', `${Math.min(n++, 8) * 70}ms`);
 				el.classList.add('entra');
-				vistos.unobserve(el);
+				seen.unobserve(el);
 			}
 		},
 		{ rootMargin: '0px 0px -40px 0px' },
 	);
-	let visiveisAntes = '';
-	function animarCards() {
-		// Só reanima quando a lista visível muda (digitar letra por letra não fica piscando).
-		const agora = itens.map((i) => (i.el.hidden ? 0 : 1)).join('');
-		if (agora === visiveisAntes) return;
-		visiveisAntes = agora;
-		for (const i of itens) {
+	let visibleBefore = '';
+	function animateCards() {
+		// Only re-animates when the visible list changes (typing letter by letter does not flicker).
+		const now = itemList.map((i) => (i.el.hidden ? 0 : 1)).join('');
+		if (now === visibleBefore) return;
+		visibleBefore = now;
+		for (const i of itemList) {
 			i.el.classList.remove('entra');
-			vistos.unobserve(i.el);
+			seen.unobserve(i.el);
 		}
-		void grade.offsetWidth; // reinicia a animação
-		for (const i of itens) if (!i.el.hidden) vistos.observe(i.el);
+		void grid.offsetWidth; // restarts the animation
+		for (const i of itemList) if (!i.el.hidden) seen.observe(i.el);
 	}
-	let contagemAnterior = '';
+	let previousCount = '';
 
-	// Bloco "Relacionados": cópias dos cards das categorias ligadas à busca, sem repetir quem já apareceu.
-	const relacionados = document.querySelector<HTMLElement>('#relacionados')!;
-	const cardsRelacionados = document.querySelector<HTMLElement>('#cards-relacionados')!;
-	const nomeCat = (id: string) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
-	function mostrarRelacionados(q: string) {
-		const cats = q.trim() && !categoriaAtual() ? categoriasRelacionadas(q) : [];
-		const cidade = seletorCidade.value;
-		const extras = itens.filter((i) => i.el.hidden && (!cidade || i.cidades.includes(cidade)) && i.categorias.some((c) => cats.includes(c)));
-		relacionados.hidden = extras.length === 0;
+	// "Relacionados" block: copies of the cards from the categories linked to the search, without repeating those already shown.
+	const relatedEl = document.querySelector<HTMLElement>('#relacionados')!;
+	const relatedCards = document.querySelector<HTMLElement>('#cards-relacionados')!;
+	const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
+	function showRelated(q: string) {
+		const cats = q.trim() && !currentCategory() ? relatedCategories(q) : [];
+		const city = citySelect.value;
+		const extras = itemList.filter((i) => i.el.hidden && (!city || i.cities.includes(city)) && i.categories.some((c) => cats.includes(c)));
+		relatedEl.hidden = extras.length === 0;
 		if (extras.length === 0) {
-			cardsRelacionados.replaceChildren();
+			relatedCards.replaceChildren();
 			return;
 		}
-		const usadas = cats.filter((c) => extras.some((i) => i.categorias.includes(c))).map(nomeCat);
-		relacionados.querySelector('h2')!.textContent = `Relacionados: profissionais de ${usadas.join(', ').replace(/, ([^,]*)$/, ' e $1')}`;
-		cardsRelacionados.replaceChildren(
+		const usedCategories = cats.filter((c) => extras.some((i) => i.categories.includes(c))).map(catName);
+		relatedEl.querySelector('h2')!.textContent = `Relacionados: profissionais de ${usedCategories.join(', ').replace(/, ([^,]*)$/, ' e $1')}`;
+		relatedCards.replaceChildren(
 			...extras.map((i, k) => {
 				const c = i.el.cloneNode(true) as HTMLElement;
 				c.hidden = false;
-				c.removeAttribute('data-prestador'); // fora da busca principal
+				c.removeAttribute('data-prestador'); // outside the main search
 				c.setAttribute('data-prestador-relacionado', '');
 				c.style.setProperty('--atraso', `${Math.min(k, 8) * 70}ms`);
 				c.classList.add('entra');
 				return c;
 			}),
 		);
-		// "ler mais" das cópias: mesmo critério dos cards principais (texto cortado ou texto completo).
+		// "ler mais" on the copies: same rule as the main cards (cut text or full text).
 		requestAnimationFrame(() => {
-			for (const c of cardsRelacionados.children) {
+			for (const c of relatedCards.children) {
 				const b = c.querySelector<HTMLButtonElement>('[data-ler-mais]');
 				const d = c.querySelector<HTMLElement>('.desc');
 				if (b && d) b.hidden = !(d.scrollHeight > d.clientHeight + 1 || c.hasAttribute('data-tem-longo'));
@@ -689,154 +689,154 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 		});
 	}
 
-	function aplicar(gravar = true) {
-		const q = campo.value;
-		const cat = categoriaAtual();
-		const cidade = seletorCidade.value;
-		atualizarCidadeUI();
+	function apply(persist = true) {
+		const q = field.value;
+		const cat = currentCategory();
+		const city = citySelect.value;
+		updateCityUi();
 		let n = 0;
-		for (const i of itens) {
-			const ok = combina(i, q, cat, cidade);
+		for (const i of itemList) {
+			const ok = matches(i, q, cat, city);
 			i.el.hidden = !ok;
 			if (ok) n++;
 		}
-		vazio.hidden = n > 0;
-		mostrarRelacionados(q);
-		animarCards();
-		botaoLimpar.hidden = q.length === 0;
-		// O número de cada categoria mostra quantos prestadores ela tem para a busca atual (sem busca, o total).
-		for (const c of contasVivas) {
-			c.textContent = String(itens.filter((i) => combina(i, q, c.dataset.conta ?? '', cidade)).length);
+		emptyEl.hidden = n > 0;
+		showRelated(q);
+		animateCards();
+		clearButton.hidden = q.length === 0;
+		// Each category's number shows how many providers it has for the current search (without a search, the total).
+		for (const c of liveCounters) {
+			c.textContent = String(itemList.filter((i) => matches(i, q, c.dataset.conta ?? '', city)).length);
 		}
-		const texto = n === 1 ? '1 prestador' : `${n} prestadores`;
-		if (contagemAnterior && texto !== contagemAnterior) {
-			contagem.classList.remove('mudou');
-			void contagem.offsetWidth;
-			contagem.classList.add('mudou');
+		const text = n === 1 ? '1 prestador' : `${n} prestadores`;
+		if (previousCount && text !== previousCount) {
+			countEl.classList.remove('mudou');
+			void countEl.offsetWidth;
+			countEl.classList.add('mudou');
 		}
-		contagemAnterior = texto;
-		contagem.textContent = texto;
-		if (gravar) {
+		previousCount = text;
+		countEl.textContent = text;
+		if (persist) {
 			const url = new URL(location.href);
 			q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
 			cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
-			// Cidade: só vai no link quando não é a pré-selecionada ("todas" quando escolheu todas as cidades).
-			cidade === CIDADE_INICIAL ? url.searchParams.delete('cidade') : url.searchParams.set('cidade', cidade || 'todas');
+			// City: only goes in the link when it is not the preselected one ("todas" when all cities were chosen).
+			city === INITIAL_CITY ? url.searchParams.delete('cidade') : url.searchParams.set('cidade', city || 'todas');
 			history.replaceState(null, '', url);
 		}
 	}
 
-	// Estado vindo do link (ex.: ?cat=pintura&q=textura).
+	// State coming from the link (e.g. ?cat=pintura&q=textura).
 	const params = new URLSearchParams(location.search);
-	campo.value = params.get('q') ?? '';
+	field.value = params.get('q') ?? '';
 	const cat = params.get('cat');
 	const radio = cat && form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(cat)}"]`);
 	if (radio) radio.checked = true;
-	const cidadeLink = params.get('cidade');
-	if (cidadeLink === 'todas') seletorCidade.value = '';
-	else if (cidadeLink && [...seletorCidade.options].some((o) => o.value === cidadeLink)) seletorCidade.value = cidadeLink;
+	const cityLink = params.get('cidade');
+	if (cityLink === 'todas') citySelect.value = '';
+	else if (cityLink && [...citySelect.options].some((o) => o.value === cityLink)) citySelect.value = cityLink;
 
-	// "Mais categorias": abre e fecha o resto dos filtros.
-	const mais = document.querySelector<HTMLElement>('#mais-categorias');
-	const botaoMais = document.querySelector<HTMLButtonElement>('#botao-mais');
-	function abrirMais(aberto: boolean) {
-		if (!mais || !botaoMais) return;
-		mais.hidden = !aberto;
-		botaoMais.setAttribute('aria-expanded', String(aberto));
-		botaoMais.textContent = aberto ? 'Menos categorias' : (botaoMais.dataset.mais ?? '');
+	// "Mais categorias": opens and closes the rest of the filters.
+	const more = document.querySelector<HTMLElement>('#mais-categorias');
+	const moreButton = document.querySelector<HTMLButtonElement>('#botao-mais');
+	function openMore(isOpen: boolean) {
+		if (!more || !moreButton) return;
+		more.hidden = !isOpen;
+		moreButton.setAttribute('aria-expanded', String(isOpen));
+		moreButton.textContent = isOpen ? 'Menos categorias' : (moreButton.dataset.mais ?? '');
 	}
-	botaoMais?.addEventListener('click', () => abrirMais(mais?.hidden ?? false));
-	// Categoria escondida escolhida pelo link: já abre a lista.
-	if (radio && mais?.contains(radio)) abrirMais(true);
-	aplicar(false);
+	moreButton?.addEventListener('click', () => openMore(more?.hidden ?? false));
+	// Hidden category chosen through the link: opens the list right away.
+	if (radio && more?.contains(radio)) openMore(true);
+	apply(false);
 
-	botaoLimpar.addEventListener('click', () => {
-		campo.value = '';
-		campo.focus();
-		aplicar();
+	clearButton.addEventListener('click', () => {
+		field.value = '';
+		field.focus();
+		apply();
 	});
-	limparTudo.addEventListener('click', () => {
-		campo.value = '';
-		const todas = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
-		if (todas) todas.checked = true;
-		campo.focus();
-		aplicar();
+	clearAll.addEventListener('click', () => {
+		field.value = '';
+		const all = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
+		if (all) all.checked = true;
+		field.focus();
+		apply();
 	});
-	// Busca e categoria não se misturam: digitar volta para "Todas"; escolher uma categoria limpa o texto.
+	// Search and category do not mix: typing goes back to "Todas"; choosing a category clears the text.
 	form.addEventListener('input', (e) => {
-		if (e.target === campo) {
-			if (campo.value.trim()) {
-				const todas = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
-				if (todas) todas.checked = true;
+		if (e.target === field) {
+			if (field.value.trim()) {
+				const all = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
+				if (all) all.checked = true;
 			}
-		} else if (e.target !== seletorCidade) {
-			// A cidade combina com tudo; só a categoria limpa o texto.
-			campo.value = '';
+		} else if (e.target !== citySelect) {
+			// The city combines with everything; only the category clears the text.
+			field.value = '';
 		}
-		aplicar();
+		apply();
 	});
-	form.addEventListener('change', () => aplicar());
+	form.addEventListener('change', () => apply());
 
-	// Medição: o que as pessoas buscam (termo normalizado, depois de 1,5 s parado) e quais categorias clicam.
-	let espera: ReturnType<typeof setTimeout> | undefined;
-	campo.addEventListener('input', () => {
-		clearTimeout(espera);
-		espera = setTimeout(() => {
-			const termo = normalizar(campo.value).trim().slice(0, 40);
-			if (termo.length >= 3) contar(`busca/${termo}`, `Busca: ${termo}`);
+	// Metrics: what people search for (normalized term, after 1.5 s idle) and which categories they click.
+	let debounce: ReturnType<typeof setTimeout> | undefined;
+	field.addEventListener('input', () => {
+		clearTimeout(debounce);
+		debounce = setTimeout(() => {
+			const term = normalize(field.value).trim().slice(0, 40);
+			if (term.length >= 3) track(`busca/${term}`, `Busca: ${term}`);
 		}, 1500);
 	});
 	form.addEventListener('change', (e) => {
 		const r = e.target as HTMLInputElement;
-		if (r.name === 'cat' && r.value) contar(`categoria/${r.value}`, `Categoria: ${r.value}`);
-		if (r.name === 'cidade') contar(`cidade/${r.value || 'todas'}`, `Cidade: ${r.value || 'todas'}`);
+		if (r.name === 'cat' && r.value) track(`categoria/${r.value}`, `Categoria: ${r.value}`);
+		if (r.name === 'cidade') track(`cidade/${r.value || 'todas'}`, `Cidade: ${r.value || 'todas'}`);
 	});
 
-	// Modal de cuidados: no 1º clique no WhatsApp de um prestador, mostra os cuidados antes de abrir.
-	// Depois de "Entendi", não aparece mais neste navegador (guardado no localStorage, se disponível).
-	// Balão "ler mais": mostra o botão só onde o texto foi cortado ou existe texto completo.
-	const sobre = document.querySelector<HTMLDialogElement>('#sobre')!;
-	const sobreWhats = document.querySelector<HTMLAnchorElement>('#sobre-whatsapp')!;
-	function marcarLerMais() {
+	// Safety-tips dialog: on the first click on a provider's WhatsApp, shows the tips before opening it.
+	// After "Entendi", it does not show again in this browser (saved in localStorage, if available).
+	// "ler mais" popover: shows the button only where the text was cut or there is a full text.
+	const about = document.querySelector<HTMLDialogElement>('#sobre')!;
+	const aboutWhats = document.querySelector<HTMLAnchorElement>('#sobre-whatsapp')!;
+	function markReadMore() {
 		for (const card of document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')) {
-			const botao = card.querySelector<HTMLButtonElement>('[data-ler-mais]');
+			const button = card.querySelector<HTMLButtonElement>('[data-ler-mais]');
 			const desc = card.querySelector<HTMLElement>('.desc');
-			if (!botao || !desc || card.hidden) continue;
-			// Perfil completo largo já tem "Ver mais" e mostra a descrição inteira.
+			if (!button || !desc || card.hidden) continue;
+			// A wide full profile already has "Ver mais" and shows the whole description.
 			if (card.classList.contains('perfil-completo') && !card.classList.contains('compacto')) {
-				botao.hidden = true;
+				button.hidden = true;
 				continue;
 			}
-			const cortado = desc.scrollHeight > desc.clientHeight + 1;
-			botao.hidden = !(cortado || card.hasAttribute('data-tem-longo'));
+			const clipped = desc.scrollHeight > desc.clientHeight + 1;
+			button.hidden = !(clipped || card.hasAttribute('data-tem-longo'));
 		}
 	}
-	new ResizeObserver(() => marcarLerMais()).observe(document.querySelector('#cards')!);
-	form.addEventListener('input', () => requestAnimationFrame(marcarLerMais));
-	form.addEventListener('change', () => requestAnimationFrame(marcarLerMais));
-	// Galeria do balão: monta os slides (nunca mostra a foto do balão anterior; cada uma aparece quando carrega).
-	const galeriaBalao = sobre.querySelector<HTMLElement>('#sobre-galeria')!;
-	const trilhoBalao = galeriaBalao.querySelector<HTMLElement>('[data-trilho-balao]')!;
-	const pontosBalao = galeriaBalao.querySelector<HTMLElement>('[data-pontos-balao]')!;
-	const antBalao = galeriaBalao.querySelector<HTMLButtonElement>('[data-balao-anterior]')!;
-	const proxBalao = galeriaBalao.querySelector<HTMLButtonElement>('[data-balao-proxima]')!;
-	let totalBalao = 0;
-	const atualBalao = () => Math.round(trilhoBalao.scrollLeft / Math.max(1, trilhoBalao.clientWidth));
-	function irBalao(i: number) {
-		const n = (i + totalBalao) % totalBalao;
-		trilhoBalao.scrollTo({ left: n * trilhoBalao.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	new ResizeObserver(() => markReadMore()).observe(document.querySelector('#cards')!);
+	form.addEventListener('input', () => requestAnimationFrame(markReadMore));
+	form.addEventListener('change', () => requestAnimationFrame(markReadMore));
+	// Popover gallery: builds the slides (never shows the previous popover's photo; each one appears when it loads).
+	const popoverGallery = about.querySelector<HTMLElement>('#sobre-galeria')!;
+	const popoverRail = popoverGallery.querySelector<HTMLElement>('[data-trilho-balao]')!;
+	const popoverDots = popoverGallery.querySelector<HTMLElement>('[data-pontos-balao]')!;
+	const popoverPrev = popoverGallery.querySelector<HTMLButtonElement>('[data-balao-anterior]')!;
+	const popoverNext = popoverGallery.querySelector<HTMLButtonElement>('[data-balao-proxima]')!;
+	let popoverTotal = 0;
+	const currentPopover = () => Math.round(popoverRail.scrollLeft / Math.max(1, popoverRail.clientWidth));
+	function goPopover(i: number) {
+		const n = (i + popoverTotal) % popoverTotal;
+		popoverRail.scrollTo({ left: n * popoverRail.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	}
-	function marcarPontoBalao() {
-		const i = atualBalao();
-		pontosBalao.querySelectorAll('span').forEach((p, k) => (p.className = `block size-2 rounded-full ${k === i ? 'bg-white' : 'bg-white/45'}`));
+	function markPopoverDot() {
+		const i = currentPopover();
+		popoverDots.querySelectorAll('span').forEach((p, k) => (p.className = `block size-2 rounded-full ${k === i ? 'bg-white' : 'bg-white/45'}`));
 	}
-	function montarGaleria(fotos: string[], nome: string) {
-		totalBalao = fotos.length;
-		galeriaBalao.hidden = fotos.length === 0;
-		trilhoBalao.replaceChildren(
-			...fotos.map((src, i) => {
+	function buildGallery(photos: string[], name: string) {
+		popoverTotal = photos.length;
+		popoverGallery.hidden = photos.length === 0;
+		popoverRail.replaceChildren(
+			...photos.map((src, i) => {
 				const img = document.createElement('img');
-				img.alt = fotos.length > 1 ? `Foto ${i + 1} de ${fotos.length} de ${nome}` : `Foto de ${nome}`;
+				img.alt = photos.length > 1 ? `Foto ${i + 1} de ${photos.length} de ${name}` : `Foto de ${name}`;
 				img.draggable = false;
 				img.className = 'max-h-[55vh] w-full shrink-0 snap-center select-none object-contain opacity-0 transition-opacity duration-200';
 				img.onload = () => (img.style.opacity = '1');
@@ -844,231 +844,231 @@ const convite = linkWhatsapp(`Olá! Presto serviço e quero entrar na vitrine do
 				return img;
 			}),
 		);
-		trilhoBalao.scrollLeft = 0;
-		const varias = fotos.length > 1;
-		antBalao.hidden = proxBalao.hidden = pontosBalao.hidden = !varias;
-		pontosBalao.replaceChildren(...fotos.map(() => document.createElement('span')));
-		marcarPontoBalao();
-		tocarBalao();
+		popoverRail.scrollLeft = 0;
+		const multiple = photos.length > 1;
+		popoverPrev.hidden = popoverNext.hidden = popoverDots.hidden = !multiple;
+		popoverDots.replaceChildren(...photos.map(() => document.createElement('span')));
+		markPopoverDot();
+		playPopover();
 	}
-	// Slides do balão passam sozinhos (como o carrossel do card). Parado com "reduzir movimento";
-	// recomeça a contar quando a pessoa usa as setas, o teclado ou arrasta.
-	const INTERVALO_BALAO = 4000;
-	let relogioBalao: ReturnType<typeof setInterval> | undefined;
-	function pararBalao() {
-		clearInterval(relogioBalao);
-		relogioBalao = undefined;
+	// Popover slides advance on their own (like the card carousel). Stopped with "reduce motion";
+	// the countdown restarts when the person uses the arrows, the keyboard or drags.
+	const POPOVER_INTERVAL = 4000;
+	let popoverTimer: ReturnType<typeof setInterval> | undefined;
+	function stopPopover() {
+		clearInterval(popoverTimer);
+		popoverTimer = undefined;
 	}
-	function tocarBalao() {
-		pararBalao();
-		if (totalBalao < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		relogioBalao = setInterval(() => {
-			if (!sobre.open || document.hidden) return;
-			irBalao(atualBalao() + 1);
-		}, INTERVALO_BALAO);
+	function playPopover() {
+		stopPopover();
+		if (popoverTotal < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		popoverTimer = setInterval(() => {
+			if (!about.open || document.hidden) return;
+			goPopover(currentPopover() + 1);
+		}, POPOVER_INTERVAL);
 	}
-	sobre.addEventListener('close', pararBalao);
-	trilhoBalao.addEventListener('pointerdown', tocarBalao);
-	antBalao.addEventListener('click', () => {
-		irBalao(atualBalao() - 1);
-		tocarBalao();
+	about.addEventListener('close', stopPopover);
+	popoverRail.addEventListener('pointerdown', playPopover);
+	popoverPrev.addEventListener('click', () => {
+		goPopover(currentPopover() - 1);
+		playPopover();
 	});
-	proxBalao.addEventListener('click', () => {
-		irBalao(atualBalao() + 1);
-		tocarBalao();
+	popoverNext.addEventListener('click', () => {
+		goPopover(currentPopover() + 1);
+		playPopover();
 	});
-	trilhoBalao.addEventListener('scroll', () => requestAnimationFrame(marcarPontoBalao), { passive: true });
-	sobre.addEventListener('keydown', (e) => {
-		if (totalBalao < 2) return;
-		if (e.key === 'ArrowLeft') irBalao(atualBalao() - 1);
-		if (e.key === 'ArrowRight') irBalao(atualBalao() + 1);
-		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') tocarBalao();
+	popoverRail.addEventListener('scroll', () => requestAnimationFrame(markPopoverDot), { passive: true });
+	about.addEventListener('keydown', (e) => {
+		if (popoverTotal < 2) return;
+		if (e.key === 'ArrowLeft') goPopover(currentPopover() - 1);
+		if (e.key === 'ArrowRight') goPopover(currentPopover() + 1);
+		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') playPopover();
 	});
 
-	// Tocar numa foto do carrossel do card dourado também abre o balão (as setas e os pontos continuam funcionando).
+	// Tapping a photo in the golden card carousel also opens the popover (arrows and dots keep working).
 	document.addEventListener('click', (e) => {
 		const img = (e.target as Element).closest('.perfil-completo [data-trilho] img');
 		if (img) img.closest('[data-prestador], [data-prestador-relacionado]')?.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click();
 	});
 
 	document.addEventListener('click', (e) => {
-		const botao = (e.target as Element).closest('[data-ler-mais], [data-ampliar]');
-		if (!botao) return;
-		const card = botao.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!;
-		montarGaleria(JSON.parse(card.dataset.fotosBalao ?? '[]') as string[], card.querySelector('h3')?.textContent ?? '');
-		sobre.querySelector('#sobre-titulo')!.textContent = card.querySelector('h3')?.textContent ?? '';
-		// Texto do prestador, no estilo do WhatsApp: *trecho* vira negrito. Montado com nós de texto (sem HTML vindo dos dados).
-		const texto = card.dataset.textoCompleto ?? '';
-		const partes = texto.split(/(\*[^*\n]+\*)/g).flatMap((t) => {
+		const button = (e.target as Element).closest('[data-ler-mais], [data-ampliar]');
+		if (!button) return;
+		const card = button.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!;
+		buildGallery(JSON.parse(card.dataset.fotosBalao ?? '[]') as string[], card.querySelector('h3')?.textContent ?? '');
+		about.querySelector('#sobre-titulo')!.textContent = card.querySelector('h3')?.textContent ?? '';
+		// Provider text, WhatsApp style: *snippet* becomes bold. Built with text nodes (no HTML coming from the data).
+		const text = card.dataset.textoCompleto ?? '';
+		const parts = text.split(/(\*[^*\n]+\*)/g).flatMap((t) => {
 			if (/^\*[^*\n]+\*$/.test(t)) {
 				const b = document.createElement('strong');
 				b.className = 'font-semibold text-slate-800';
 				b.textContent = t.slice(1, -1);
 				return [b];
 			}
-			// Texto simples: @perfil aparece escrito, mas sem link (link clicável é do perfil completo, pago).
+			// Plain text: @profile is written, but without a link (clickable links are for the paid full profile).
 			return [document.createTextNode(t)];
 		});
-		sobre.querySelector('#sobre-texto')!.replaceChildren(...partes);
+		about.querySelector('#sobre-texto')!.replaceChildren(...parts);
 		const cats = card.querySelector('ul[aria-label="Categorias"]')?.cloneNode(true) as HTMLElement | undefined;
-		sobre.querySelector('#sobre-categorias')!.replaceChildren(...(cats ? [cats] : []));
-		const verMais = card.querySelector<HTMLAnchorElement>('a[data-ver-mais]');
-		const sobreVerMais = sobre.querySelector<HTMLAnchorElement>('#sobre-ver-mais')!;
-		sobreVerMais.hidden = !verMais;
-		if (verMais) sobreVerMais.href = verMais.href;
-		const sobreCopiar = sobre.querySelector<HTMLButtonElement>('#sobre-copiar')!;
-		sobreCopiar.dataset.copiarLink = card.querySelector<HTMLElement>('[data-copiar-link]')?.dataset.copiarLink ?? '';
-		sobreCopiar.hidden = !sobreCopiar.dataset.copiarLink;
-		sobreCopiar.classList.remove('copiado');
+		about.querySelector('#sobre-categorias')!.replaceChildren(...(cats ? [cats] : []));
+		const seeMore = card.querySelector<HTMLAnchorElement>('a[data-ver-mais]');
+		const aboutSeeMore = about.querySelector<HTMLAnchorElement>('#sobre-ver-mais')!;
+		aboutSeeMore.hidden = !seeMore;
+		if (seeMore) aboutSeeMore.href = seeMore.href;
+		const aboutCopy = about.querySelector<HTMLButtonElement>('#sobre-copiar')!;
+		aboutCopy.dataset.copiarLink = card.querySelector<HTMLElement>('[data-copiar-link]')?.dataset.copiarLink ?? '';
+		aboutCopy.hidden = !aboutCopy.dataset.copiarLink;
+		aboutCopy.classList.remove('copiado');
 		const w = card.querySelector<HTMLAnchorElement>('a[data-whatsapp]');
 		if (w) {
-			sobreWhats.href = w.href;
-			sobreWhats.dataset.whatsapp = w.dataset.whatsapp;
+			aboutWhats.href = w.href;
+			aboutWhats.dataset.whatsapp = w.dataset.whatsapp;
 		}
-		sobre.showModal();
+		about.showModal();
 	});
-	sobre.querySelectorAll('[data-fechar-sobre]').forEach((b) => b.addEventListener('click', () => sobre.close()));
-	sobre.addEventListener('click', (e) => {
-		if (e.target === sobre) sobre.close();
+	about.querySelectorAll('[data-fechar-sobre]').forEach((b) => b.addEventListener('click', () => about.close()));
+	about.addEventListener('click', (e) => {
+		if (e.target === about) about.close();
 	});
 
-	const cuidados = document.querySelector<HTMLDialogElement>('#cuidados')!;
-	const seguir = document.querySelector<HTMLAnchorElement>('#cuidados-seguir')!;
-	const CHAVE = 'torrez:cuidados-vistos';
-	const jaViu = () => {
+	const careDialog = document.querySelector<HTMLDialogElement>('#cuidados')!;
+	const proceed = document.querySelector<HTMLAnchorElement>('#cuidados-seguir')!;
+	const STORAGE_KEY = 'torrez:cuidados-vistos';
+	const alreadySeen = () => {
 		try {
-			return localStorage.getItem(CHAVE) === '1';
+			return localStorage.getItem(STORAGE_KEY) === '1';
 		} catch {
 			return false;
 		}
 	};
-	function abrirCuidados(href?: string) {
-		if (!href) seguir.dataset.slug = '';
-		seguir.hidden = !href;
-		if (href) seguir.href = href;
-		cuidados.showModal();
+	function openCareDialog(href?: string) {
+		if (!href) proceed.dataset.slug = '';
+		proceed.hidden = !href;
+		if (href) proceed.href = href;
+		careDialog.showModal();
 	}
 	document.addEventListener('click', (e) => {
 		const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-whatsapp]');
-		if (link && sobre.open && !jaViu()) sobre.close();
+		if (link && about.open && !alreadySeen()) about.close();
 		if (!link) return;
-		if (jaViu()) {
-			contar(`whatsapp/${link.dataset.whatsapp}`, `WhatsApp: ${link.dataset.whatsapp}`);
+		if (alreadySeen()) {
+			track(`whatsapp/${link.dataset.whatsapp}`, `WhatsApp: ${link.dataset.whatsapp}`);
 			return;
 		}
 		e.preventDefault();
-		seguir.dataset.slug = link.dataset.whatsapp ?? '';
-		abrirCuidados(link.href);
+		proceed.dataset.slug = link.dataset.whatsapp ?? '';
+		openCareDialog(link.href);
 	});
-	seguir.addEventListener('click', () => {
-		if (seguir.dataset.slug) contar(`whatsapp/${seguir.dataset.slug}`, `WhatsApp: ${seguir.dataset.slug}`);
+	proceed.addEventListener('click', () => {
+		if (proceed.dataset.slug) track(`whatsapp/${proceed.dataset.slug}`, `WhatsApp: ${proceed.dataset.slug}`);
 		try {
-			localStorage.setItem(CHAVE, '1');
+			localStorage.setItem(STORAGE_KEY, '1');
 		} catch {
-			/* sem armazenamento: o modal volta a aparecer na próxima vez */
+			/* no storage: the dialog shows up again next time */
 		}
-		cuidados.close();
+		careDialog.close();
 	});
-	document.querySelector('[data-fechar-cuidados]')!.addEventListener('click', () => cuidados.close());
-	document.querySelectorAll('[data-abrir-cuidados], [data-abrir-cuidados-2]').forEach((b) => b.addEventListener('click', () => abrirCuidados()));
-	// Clique fora da caixa fecha.
-	cuidados.addEventListener('click', (e) => {
-		if (e.target === cuidados) cuidados.close();
+	document.querySelector('[data-fechar-cuidados]')!.addEventListener('click', () => careDialog.close());
+	document.querySelectorAll('[data-abrir-cuidados], [data-abrir-cuidados-2]').forEach((b) => b.addEventListener('click', () => openCareDialog()));
+	// Clicking outside the box closes it.
+	careDialog.addEventListener('click', (e) => {
+		if (e.target === careDialog) careDialog.close();
 	});
 
-	// Categoria do card (ou do balão) clicável: fecha o balão, limpa a busca e aplica o filtro daquela categoria.
+	// Clickable card (or popover) category: closes the popover, clears the search and applies that category filter.
 	document.addEventListener('click', (e) => {
-		const botao = (e.target as Element).closest<HTMLElement>('[data-filtrar-cat]');
-		const id = botao?.dataset.filtrarCat;
-		if (!botao || !id) return;
-		const radioCat = form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(id)}"]`);
-		if (!radioCat) return;
+		const button = (e.target as Element).closest<HTMLElement>('[data-filtrar-cat]');
+		const id = button?.dataset.filtrarCat;
+		if (!button || !id) return;
+		const catRadio = form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(id)}"]`);
+		if (!catRadio) return;
 		e.stopPropagation();
 		document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
-		campo.value = '';
-		radioCat.checked = true;
-		if (mais?.contains(radioCat)) abrirMais(true);
-		aplicar();
-		contar(`categoria/${id}`, `Categoria: ${id}`);
+		field.value = '';
+		catRadio.checked = true;
+		if (more?.contains(catRadio)) openMore(true);
+		apply();
+		track(`categoria/${id}`, `Categoria: ${id}`);
 		form.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	});
 
-	// Copiar o link do card (no card e no balão). O ícone vira um "certo" com a pílula "Link copiado" por 2 s.
-	async function copiarTexto(texto: string): Promise<boolean> {
+	// Copy the card link (on the card and in the popover). The icon turns into a check with the "Link copiado" pill for 2 s.
+	async function copyText(text: string): Promise<boolean> {
 		try {
-			await navigator.clipboard.writeText(texto);
+			await navigator.clipboard.writeText(text);
 			return true;
 		} catch {
-			// Sem a API (navegador antigo ou página sem https): copia por um campo escondido.
-			const campoCopia = document.createElement('textarea');
-			campoCopia.value = texto;
-			campoCopia.setAttribute('readonly', '');
-			campoCopia.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-			(document.querySelector('dialog[open]') ?? document.body).appendChild(campoCopia);
-			campoCopia.select();
+			// Without the API (old browser or non-https page): copies through a hidden field.
+			const copyField = document.createElement('textarea');
+			copyField.value = text;
+			copyField.setAttribute('readonly', '');
+			copyField.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+			(document.querySelector('dialog[open]') ?? document.body).appendChild(copyField);
+			copyField.select();
 			let ok = false;
 			try {
 				ok = document.execCommand('copy');
 			} catch {
 				ok = false;
 			}
-			campoCopia.remove();
+			copyField.remove();
 			return ok;
 		}
 	}
 	document.addEventListener('click', async (e) => {
-		const botao = (e.target as Element).closest<HTMLButtonElement>('[data-copiar-link]');
-		const slug = botao?.dataset.copiarLink;
-		if (!botao || !slug) return;
+		const button = (e.target as Element).closest<HTMLButtonElement>('[data-copiar-link]');
+		const slug = button?.dataset.copiarLink;
+		if (!button || !slug) return;
 		e.stopPropagation();
-		// Link marcado (utm_source=card, utm_campaign=<prestador>): no GoatCounter dá para ver quantas visitas vieram do link de cada card.
-		const url = marcarLink(`${location.origin}${location.pathname.replace(/\/?$/, '/')}#${slug}`, 'card', slug);
-		const rotulo = botao.getAttribute('aria-label') ?? '';
-		if (await copiarTexto(url)) {
-			botao.classList.add('copiado');
-			botao.setAttribute('aria-label', 'Link copiado');
-			contar(`link/${slug}`, `Link copiado: ${slug}`);
+		// Tagged link (utm_source=card, utm_campaign=<provider>): GoatCounter shows how many visits came from each card's link.
+		const url = tagLink(`${location.origin}${location.pathname.replace(/\/?$/, '/')}#${slug}`, 'card', slug);
+		const label = button.getAttribute('aria-label') ?? '';
+		if (await copyText(url)) {
+			button.classList.add('copiado');
+			button.setAttribute('aria-label', 'Link copiado');
+			track(`link/${slug}`, `Link copiado: ${slug}`);
 		} else {
 			window.prompt('Copie o link:', url);
 		}
 		setTimeout(() => {
-			botao.classList.remove('copiado');
-			botao.setAttribute('aria-label', rotulo);
+			button.classList.remove('copiado');
+			button.setAttribute('aria-label', label);
 		}, 2000);
 	});
 
-	// Link direto para um card (ex.: torrez.com.br/guia-prestadores/#dg-decorr): rola até ele, destaca e abre o balão.
-	// Roda ao abrir a página, quando só o "#..." muda (mesma página) e ao voltar pelo histórico.
-	function abrirPorLink() {
-		// Aceita o endereço do card (#batatae) e também o nome com ou sem acento (#batataê, #tribo-gelada).
-		const alvo = normalizar(decodeURIComponent(location.hash.slice(1))).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-		if (!alvo) return;
-		const emNome = (el: HTMLElement) =>
-			normalizar(el.querySelector('h3')?.textContent ?? '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-		const todosCards = [...document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')];
-		const cardAlvo =
-			todosCards.find((c) => c.id === alvo) ?? todosCards.find((c) => emNome(c) === alvo) ?? todosCards.find((c) => emNome(c).startsWith(alvo));
-		if (!cardAlvo) return;
-		if (cardAlvo.hidden) {
-			// O card ficou escondido por uma busca ou pela cidade: limpa a busca e, se preciso, troca a cidade.
-			const cidadesAlvo = (cardAlvo.dataset.cidades ?? '').split(' ').filter(Boolean);
-			if (seletorCidade.value && cidadesAlvo.length && !cidadesAlvo.includes(seletorCidade.value)) seletorCidade.value = cidadesAlvo[0];
-			campo.value = '';
-			const todas = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
-			if (todas) todas.checked = true;
-			aplicar(false);
+	// Direct link to a card (e.g. torrez.com.br/guia-prestadores/#dg-decorr): scrolls to it, highlights it and opens the popover.
+	// Runs when the page opens, when only the "#..." changes (same page) and when going back in history.
+	function openFromLink() {
+		// Accepts the card address (#batatae) and also the name with or without accents (#batataê, #tribo-gelada).
+		const target = normalize(decodeURIComponent(location.hash.slice(1))).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		if (!target) return;
+		const inName = (el: HTMLElement) =>
+			normalize(el.querySelector('h3')?.textContent ?? '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		const allCards = [...document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')];
+		const targetCard =
+			allCards.find((c) => c.id === target) ?? allCards.find((c) => inName(c) === target) ?? allCards.find((c) => inName(c).startsWith(target));
+		if (!targetCard) return;
+		if (targetCard.hidden) {
+			// The card was hidden by a search or by the city: clears the search and, if needed, switches the city.
+			const targetCities = (targetCard.dataset.cidades ?? '').split(' ').filter(Boolean);
+			if (citySelect.value && targetCities.length && !targetCities.includes(citySelect.value)) citySelect.value = targetCities[0];
+			field.value = '';
+			const all = form.querySelector<HTMLInputElement>('input[name="cat"][value=""]');
+			if (all) all.checked = true;
+			apply(false);
 		}
 		document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
 		document.querySelectorAll('#cards > .destacado').forEach((c) => c.classList.remove('destacado'));
 		setTimeout(() => {
-			cardAlvo.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-			cardAlvo.classList.add('destacado');
-			setTimeout(() => cardAlvo.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click(), 900);
+			targetCard.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+			targetCard.classList.add('destacado');
+			setTimeout(() => targetCard.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click(), 900);
 		}, 400);
 	}
-	abrirPorLink();
-	window.addEventListener('hashchange', abrirPorLink);
+	openFromLink();
+	window.addEventListener('hashchange', openFromLink);
 	window.addEventListener('pageshow', (e) => {
-		if (e.persisted) abrirPorLink();
+		if (e.persisted) openFromLink();
 	});
 </script>

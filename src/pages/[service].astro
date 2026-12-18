@@ -4,49 +4,49 @@
 // what to agree on before hiring and reference prices with source and date. Visible copy is in Portuguese.
 import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
-import { nomeCategoria } from '../data/categorias.ts';
-import { prestadoresVisiveis } from '../data/prestadores.ts';
-import { precos } from '../data/precos.ts';
+import { categoryName } from '../data/categories.ts';
+import { visibleProviders } from '../data/providers.ts';
+import { prices } from '../data/prices.ts';
 import { serviceCityPages, type ServiceCityPage } from '../data/service-city.ts';
 import { trimText } from '../lib/seo.ts';
-import { NOME_SITE, caminho } from '../site.ts';
+import { SITE_NAME, sitePath } from '../site.ts';
 
 export function getStaticPaths() {
-	return serviceCityPages(prestadoresVisiveis(import.meta.env.DEV)).map((page) => ({ params: { service: page.slug }, props: { page } }));
+	return serviceCityPages(visibleProviders(import.meta.env.DEV)).map((page) => ({ params: { service: page.slug }, props: { page } }));
 }
 
 const { page } = Astro.props as { page: ServiceCityPage };
 const { copy, cityName, providers } = page;
-const others = serviceCityPages(prestadoresVisiveis(import.meta.env.DEV)).filter((p) => p.slug !== page.slug);
+const others = serviceCityPages(visibleProviders(import.meta.env.DEV)).filter((p) => p.slug !== page.slug);
 
 const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
 const heading = `${capitalize(copy.trade)} em ${cityName}`;
 const intro = copy.intro.replace('{cidade}', cityName);
-const category = nomeCategoria(copy.categoria);
-const references = copy.prices.map((id) => precos.find((p) => p.id === id)).filter((p) => !!p);
+const category = categoryName(copy.category);
+const references = copy.prices.map((id) => prices.find((p) => p.id === id)).filter((p) => !!p);
 
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-const unitLabel = { m2: 'm²', m: 'metro', unidade: 'unidade', apartamento: 'apartamento' } as const;
+const unitLabel = { m2: 'm²', m: 'metro', unit: 'unidade', apartamento: 'apartamento' } as const;
 const monthYear = (s: string) => {
 	const [y, m] = s.split('-');
 	return `${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(m) - 1]}/${y}`;
 };
 
-const assetUrl = (f: string) => (/^https?:/.test(f) ? f : caminho(f));
+const assetUrl = (f: string) => (/^https?:/.test(f) ? f : sitePath(f));
 // Paid-plan providers have their own page; free cards are anchors on the guide.
-const detailsUrl = (slug: string, plan: string) => (plan === 'pagina' ? caminho(`guia-prestadores/${slug}`) : `${caminho('guia-prestadores')}#${slug}`);
+const detailsUrl = (slug: string, plan: string) => (plan === 'pagina' ? sitePath(`guia-prestadores/${slug}`) : `${sitePath('guia-prestadores')}#${slug}`);
 const whatsappUrl = (number: string, name: string) =>
-	`https://wa.me/${number}?text=${encodeURIComponent(`Olá, ${name.split(/[ ·]/)[0]}! Vi seu contato no ${NOME_SITE} (${heading.toLowerCase()}) e queria um orçamento.`)}`;
+	`https://wa.me/${number}?text=${encodeURIComponent(`Olá, ${name.split(/[ ·]/)[0]}! Vi seu contato no ${SITE_NAME} (${heading.toLowerCase()}) e queria um orçamento.`)}`;
 
-const pageUrl = new URL(caminho(page.slug), Astro.site).href;
+const pageUrl = new URL(sitePath(page.slug), Astro.site).href;
 const jsonLd = {
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: NOME_SITE, item: new URL(caminho(''), Astro.site).href },
-				{ '@type': 'ListItem', position: 2, name: 'Guia de prestadores', item: new URL(caminho('guia-prestadores'), Astro.site).href },
+				{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: new URL(sitePath(''), Astro.site).href },
+				{ '@type': 'ListItem', position: 2, name: 'Guia de prestadores', item: new URL(sitePath('guia-prestadores'), Astro.site).href },
 				{ '@type': 'ListItem', position: 3, name: heading, item: pageUrl },
 			],
 		},
@@ -57,8 +57,8 @@ const jsonLd = {
 			itemListElement: providers.map((p, i) => ({
 				'@type': 'ListItem',
 				position: i + 1,
-				name: p.nome,
-				url: new URL(detailsUrl(p.slug, p.plano), Astro.site).href,
+				name: p.name,
+				url: new URL(detailsUrl(p.slug, p.tier), Astro.site).href,
 			})),
 		},
 	],
@@ -66,10 +66,10 @@ const jsonLd = {
 ---
 
 <Layout
-	title={`${heading}: contato direto no WhatsApp | ${NOME_SITE}`}
+	title={`${heading}: contato direto no WhatsApp | ${SITE_NAME}`}
 	description={trimText(`${providers.length} ${copy.plural} que atendem em ${cityName}, com o que cada um faz e contato direto pelo WhatsApp. Veja o que combinar antes de fechar e o preço de referência.`, 160)}
-	imagem="og/guia.jpg"
-	imagemAlt={`${heading} no guia de prestadores do ${NOME_SITE}`}
+	image="og/guia.jpg"
+	imageAlt={`${heading} no guia de prestadores do ${SITE_NAME}`}
 >
 	<script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 	<Menu />
@@ -77,9 +77,9 @@ const jsonLd = {
 		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
 			<div class="mx-auto max-w-4xl px-4 pb-6 pt-8 sm:px-6 md:pt-12">
 				<nav aria-label="Você está em" class="text-sm text-slate-500">
-					<a href={caminho('')} class="hover:text-teal-800 hover:underline">{NOME_SITE}</a>
+					<a href={sitePath('')} class="hover:text-teal-800 hover:underline">{SITE_NAME}</a>
 					<span aria-hidden="true"> › </span>
-					<a href={caminho('guia-prestadores')} class="hover:text-teal-800 hover:underline">Guia de prestadores</a>
+					<a href={sitePath('guia-prestadores')} class="hover:text-teal-800 hover:underline">Guia de prestadores</a>
 					<span aria-hidden="true"> › </span>
 					<span class="text-slate-700">{heading}</span>
 				</nav>
@@ -96,21 +96,21 @@ const jsonLd = {
 						providers.map((p) => (
 							<li class="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
 								<div class="flex gap-4">
-									{p.foto ? (
-										<img src={assetUrl(p.foto)} alt={`Serviço de ${p.nome}`} width="96" height="96" loading="lazy" class="size-24 shrink-0 rounded-xl object-cover" />
+									{p.photo ? (
+										<img src={assetUrl(p.photo)} alt={`Serviço de ${p.name}`} width="96" height="96" loading="lazy" class="size-24 shrink-0 rounded-xl object-cover" />
 									) : (
 										<div class="grid size-24 shrink-0 place-items-center rounded-xl bg-teal-800 text-2xl font-extrabold text-amber-300" aria-hidden="true">
-											{p.nome.slice(0, 2).toUpperCase()}
+											{p.name.slice(0, 2).toUpperCase()}
 										</div>
 									)}
 									<div class="min-w-0">
-										<h3 class="font-semibold leading-snug text-slate-900">{p.nome}</h3>
-										<p class="mt-1 text-sm leading-6 text-slate-600">{p.descricao}</p>
+										<h3 class="font-semibold leading-snug text-slate-900">{p.name}</h3>
+										<p class="mt-1 text-sm leading-6 text-slate-600">{p.description}</p>
 									</div>
 								</div>
 								<div class="mt-4 flex flex-wrap gap-2">
 									<a
-										href={whatsappUrl(p.whatsapp, p.pessoa ?? p.nome)}
+										href={whatsappUrl(p.whatsapp, p.person ?? p.name)}
 										target="_blank"
 										rel="noopener"
 										data-zap={p.slug}
@@ -118,7 +118,7 @@ const jsonLd = {
 									>
 										Chamar no WhatsApp
 									</a>
-									<a href={detailsUrl(p.slug, p.plano)} class="aperta inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-teal-500">
+									<a href={detailsUrl(p.slug, p.tier)} class="aperta inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-teal-500">
 										Ver detalhes
 									</a>
 								</div>
@@ -127,8 +127,8 @@ const jsonLd = {
 					}
 				</ul>
 				<p class="mt-4 text-sm text-slate-500">
-					O {NOME_SITE} divulga o contato de quem autorizou, mas não verifica prestadores e não intermedia a contratação. Veja os
-					<a href={caminho('perguntas')} class="font-medium text-teal-700 underline underline-offset-4">cuidados antes de contratar</a>.
+					O {SITE_NAME} divulga o contato de quem autorizou, mas não verifica prestadores e não intermedia a contratação. Veja os
+					<a href={sitePath('perguntas')} class="font-medium text-teal-700 underline underline-offset-4">cuidados antes de contratar</a>.
 				</p>
 			</section>
 
@@ -149,11 +149,11 @@ const jsonLd = {
 								{references.map((r) => (
 									<li class="py-3">
 										<p class="font-medium text-slate-900">
-											{brl(r.min)} a {brl(r.max)} por {unitLabel[r.unidade]}
+											{brl(r.min)} a {brl(r.max)} por {unitLabel[r.unit]}
 										</p>
-										<p class="text-sm text-slate-600">{r.descricao}</p>
+										<p class="text-sm text-slate-600">{r.description}</p>
 										<p class="text-xs text-slate-500">
-											Referência de {monthYear(r.atualizado)}. Fonte: {r.fonte}.
+											Referência de {monthYear(r.updated)}. Fonte: {r.source}.
 										</p>
 									</li>
 								))}
@@ -167,7 +167,7 @@ const jsonLd = {
 				}
 				<p class="mt-3 leading-7 text-slate-700">
 					Para estimar a reforma do apartamento inteiro, com quantidade de material, use a
-					<a href={caminho('calculadora-de-reforma')} class="font-medium text-teal-700 underline underline-offset-4">calculadora de reforma</a>.
+					<a href={sitePath('calculadora-de-reforma')} class="font-medium text-teal-700 underline underline-offset-4">calculadora de reforma</a>.
 				</p>
 			</section>
 
@@ -177,14 +177,14 @@ const jsonLd = {
 					{
 						others.map((o) => (
 							<li>
-								<a href={caminho(o.slug)} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
+								<a href={sitePath(o.slug)} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
 									{capitalize(o.copy.trade)} em {o.cityName}
 								</a>
 							</li>
 						))
 					}
 					<li>
-						<a href={`${caminho('guia-prestadores')}?cat=${copy.categoria}`} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
+						<a href={`${sitePath('guia-prestadores')}?cat=${copy.category}`} class="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:border-teal-500 hover:text-teal-800">
 							{category} no guia (todas as cidades)
 						</a>
 					</li>
@@ -195,8 +195,8 @@ const jsonLd = {
 </Layout>
 
 <script>
-	import { contar } from '../lib/medir.ts';
+	import { track } from '../lib/metrics.ts';
 	for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-zap]')) {
-		a.addEventListener('click', () => contar(`whatsapp/${a.dataset.zap}`, `WhatsApp: ${a.dataset.zap}`));
+		a.addEventListener('click', () => track(`whatsapp/${a.dataset.zap}`, `WhatsApp: ${a.dataset.zap}`));
 	}
 </script>

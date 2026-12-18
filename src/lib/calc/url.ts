@@ -1,36 +1,36 @@
-import { CATEGORIAS, categoriaPorId } from './categorias.ts';
-import { LIMITES } from './edicao.ts';
-import { normalizarSelecao, PERDA_PADRAO } from './reforma.ts';
-import { ehPadrao, LADOS, normalizarRevestimento } from './revestimentos.ts';
-import type { Lado, Revestimento } from './revestimentos.ts';
-import { EXTRAS_ID } from './servicos.ts';
-import type { Categoria, Comodo, Planta, Selecao } from './tipos.ts';
+import { CATEGORIES, categoryById } from './categories.ts';
+import { LIMITS } from './editing.ts';
+import { normalizeSelection, DEFAULT_WASTE } from './renovation.ts';
+import { isDefault, SIDES, normalizeCovering } from './coverings.ts';
+import type { Side, Covering } from './coverings.ts';
+import { EXTRAS_ID } from './services.ts';
+import type { Category, Room, Plan, Selection } from './types.ts';
 
-export interface EstadoCalculadora {
-	/** planta invertida (imagem no espelho), comum em apartamentos vizinhos de porta */
-	espelhada: boolean;
-	selecao: Selecao;
-	perda: number;
-	/** planta editada pela pessoa; ausente = planta padrão */
-	planta?: Planta;
-	/** revestimentos de parede por cômodo; ausente = 1 revestimento nas 4 paredes */
-	revestimentos?: Record<string, Revestimento[]>;
+export interface CalculatorState {
+	/** mirrored plan (mirror image), common in next-door apartments */
+	mirrored: boolean;
+	selection: Selection;
+	waste: number;
+	/** plan edited by the person; missing = default plan */
+	plan?: Plan;
+	/** wall coverings per room; missing = 1 covering on all 4 walls */
+	coverings?: Record<string, Covering[]>;
 }
 
-// ---------- revestimentos no link ----------
-// Um parâmetro `r-<cômodo>` por cômodo com configuração própria; revestimentos separados por vírgula,
-// campos por til: forma~lados~perda%~comprimento~altura. Ex.: `r-coz=p~nso,f~l~15~1.8~0.45`.
-// Os ids de cômodo não têm hífen, então `r-…` nunca colide com um cômodo.
+// ---------- coverings in the link ----------
+// One `r-<room>` parameter per room with its own configuration; coverings separated by commas,
+// fields by tilde: shape~sides~waste%~length~height. E.g. `r-coz=p~nso,f~l~15~1.8~0.45`.
+// Room ids have no hyphen, so `r-…` never clashes with a room.
 
-function codificarRevestimentos(lista: Revestimento[]): string {
-	return lista
+function encodeCoverings(items: Covering[]): string {
+	return items
 		.map((r) =>
 			[
-				r.forma === 'faixa' ? 'f' : 'p',
-				r.lados.join(''),
-				r.perda === undefined ? '' : String(Math.round(r.perda * 100)),
-				r.forma === 'faixa' ? String(r.comprimento ?? '') : '',
-				r.forma === 'faixa' ? String(r.altura ?? '') : '',
+				r.shape === 'faixa' ? 'f' : 'p',
+				r.sides.join(''),
+				r.waste === undefined ? '' : String(Math.round(r.waste * 100)),
+				r.shape === 'faixa' ? String(r.length ?? '') : '',
+				r.shape === 'faixa' ? String(r.height ?? '') : '',
 			]
 				.join('~')
 				.replace(/~+$/, ''),
@@ -38,145 +38,145 @@ function codificarRevestimentos(lista: Revestimento[]): string {
 		.join(',');
 }
 
-function decodificarRevestimentos(texto: string, comodo: Comodo): Revestimento[] {
-	const lista: Revestimento[] = [];
-	for (const parte of texto.split(',').slice(0, 6)) {
-		const [f, lados, perda, comp, alt] = parte.split('~');
-		const r = normalizarRevestimento(
+function decodeCoverings(text: string, room: Room): Covering[] {
+	const items: Covering[] = [];
+	for (const part of text.split(',').slice(0, 6)) {
+		const [f, sides, waste, comp, alt] = part.split('~');
+		const r = normalizeCovering(
 			{
-				forma: f === 'f' ? 'faixa' : f === 'p' ? 'paredes' : undefined,
-				lados: [...(lados ?? '')].filter((l): l is Lado => (LADOS as string[]).includes(l)),
-				perda: perda ? Number(perda) / 100 : undefined,
-				comprimento: comp ? Number(comp) : undefined,
-				altura: alt ? Number(alt) : undefined,
+				shape: f === 'f' ? 'faixa' : f === 'p' ? 'paredes' : undefined,
+				sides: [...(sides ?? '')].filter((l): l is Side => (SIDES as string[]).includes(l)),
+				waste: waste ? Number(waste) / 100 : undefined,
+				length: comp ? Number(comp) : undefined,
+				height: alt ? Number(alt) : undefined,
 			},
-			comodo,
+			room,
 		);
-		if (r) lista.push(r);
+		if (r) items.push(r);
 	}
-	return lista;
+	return items;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
-const ID_VALIDO = /^[a-z0-9]{1,8}$/;
-const RESERVADOS = new Set(['p', 'pd', 'perda', 'espelhada', EXTRAS_ID]);
+const VALID_ID = /^[a-z0-9]{1,8}$/;
+const RESERVED = new Set(['p', 'pd', 'perda', 'espelhada', EXTRAS_ID]);
 
-/** Campos que definem a forma da planta (o que vai no link). */
-const assinatura = (c: Comodo) => [c.id, c.categoria, r2(c.x), r2(c.y), r2(c.largura), r2(c.comprimento), c.nome];
+/** Fields that define the plan's shape (what goes in the link). */
+const signature = (c: Room) => [c.id, c.category, r2(c.x), r2(c.y), r2(c.width), r2(c.length), c.name];
 
-/** A planta editada difere da padrão em algo que vai no link? */
-export function plantaMudou(padrao: Planta, planta: Planta): boolean {
-	if (r2(padrao.peDireito) !== r2(planta.peDireito)) return true;
-	return JSON.stringify(padrao.comodos.map(assinatura)) !== JSON.stringify(planta.comodos.map(assinatura));
+/** Does the edited plan differ from the default in something that goes in the link? */
+export function planChanged(defaults: Plan, plan: Plan): boolean {
+	if (r2(defaults.ceilingHeight) !== r2(plan.ceilingHeight)) return true;
+	return JSON.stringify(defaults.rooms.map(signature)) !== JSON.stringify(plan.rooms.map(signature));
 }
 
-/** `id~categoria~x~y~largura~comprimento~nome` por cômodo, separados por `;`. */
-function codificarComodos(planta: Planta): string {
-	return planta.comodos.map((c) => assinatura(c).join('~')).join(';');
+/** `id~category~x~y~width~length~name` per room, separated by `;`. */
+function encodeRooms(plan: Plan): string {
+	return plan.rooms.map((c) => signature(c).join('~')).join(';');
 }
 
-function decodificarComodos(padrao: Planta, texto: string): Comodo[] | undefined {
-	const comodos: Comodo[] = [];
+function decodeRooms(defaults: Plan, text: string): Room[] | undefined {
+	const rooms: Room[] = [];
 	const ids = new Set<string>();
-	for (const parte of texto.split(';')) {
-		const [id, cat, xs, ys, ls, cs, ...resto] = parte.split('~');
-		const nome = resto.join('~').replace(/\s+/g, ' ').trim().slice(0, LIMITES.nome.max);
-		const [x, y, largura, comprimento] = [xs, ys, ls, cs].map(Number);
-		const lado = (v: number) => Number.isFinite(v) && v >= LIMITES.lado.min && v <= LIMITES.lado.max;
+	for (const part of text.split(';')) {
+		const [id, cat, xs, ys, ls, cs, ...rest] = part.split('~');
+		const name = rest.join('~').replace(/\s+/g, ' ').trim().slice(0, LIMITS.name.max);
+		const [x, y, width, length] = [xs, ys, ls, cs].map(Number);
+		const side = (v: number) => Number.isFinite(v) && v >= LIMITS.side.min && v <= LIMITS.side.max;
 		if (
-			!id || !ID_VALIDO.test(id) || RESERVADOS.has(id) || ids.has(id) ||
-			!CATEGORIAS.some((c) => c.id === cat) ||
+			!id || !VALID_ID.test(id) || RESERVED.has(id) || ids.has(id) ||
+			!CATEGORIES.some((c) => c.id === cat) ||
 			!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 100 || Math.abs(y) > 100 ||
-			!lado(largura) || !lado(comprimento) || !nome
+			!side(width) || !side(length) || !name
 		) {
 			continue;
 		}
 		ids.add(id);
-		const categoria = cat as Categoria;
-		// Cômodo da planta padrão com a mesma categoria mantém portas e janelas dela.
-		const original = padrao.comodos.find((c) => c.id === id && c.categoria === categoria);
-		const def = categoriaPorId(categoria);
-		comodos.push({
+		const category = cat as Category;
+		// A default-plan room with the same category keeps its doors and windows.
+		const original = defaults.rooms.find((c) => c.id === id && c.category === category);
+		const def = categoryById(category);
+		rooms.push({
 			id,
-			nome,
-			categoria,
+			name,
+			category,
 			x: r2(x),
 			y: r2(y),
-			largura: r2(largura),
-			comprimento: r2(comprimento),
-			tipo: def.tipo,
-			portas: original?.portas ?? def.portas,
-			janelas: original?.janelas ?? def.janelas,
-			ladoAberto: original?.ladoAberto ?? 0,
+			width: r2(width),
+			length: r2(length),
+			type: def.type,
+			doors: original?.doors ?? def.doors,
+			windows: original?.windows ?? def.windows,
+			openSide: original?.openSide ?? 0,
 		});
-		if (comodos.length >= LIMITES.comodos.max) break;
+		if (rooms.length >= LIMITS.rooms.max) break;
 	}
-	return comodos.length ? comodos : undefined;
+	return rooms.length ? rooms : undefined;
 }
 
 /**
- * Estado → query string. Um parâmetro por cômodo com os serviços separados por vírgula:
+ * State → query string. One parameter per room with the services separated by commas:
  * `?espelhada=1&sala=piso,pintura-parede&q1=piso&perda=15&p=…&pd=2.8`.
- * Planta normal, perda padrão e planta padrão ficam de fora para o link sair curto.
+ * Normal plan, default waste and default plan stay out so the link is short.
  */
-export function serializarEstado(padrao: Planta, estado: EstadoCalculadora): string {
-	const planta = estado.planta ?? padrao;
+export function serializeState(defaults: Plan, state: CalculatorState): string {
+	const plan = state.plan ?? defaults;
 	const params = new URLSearchParams();
-	if (estado.espelhada) params.set('espelhada', '1');
-	const selecao = normalizarSelecao(planta, estado.selecao);
-	for (const chave of [...planta.comodos.map((c) => c.id), EXTRAS_ID]) {
-		const ids = selecao[chave];
-		if (ids?.length) params.set(chave, ids.join(','));
+	if (state.mirrored) params.set('espelhada', '1');
+	const selection = normalizeSelection(plan, state.selection);
+	for (const key of [...plan.rooms.map((c) => c.id), EXTRAS_ID]) {
+		const ids = selection[key];
+		if (ids?.length) params.set(key, ids.join(','));
 	}
-	for (const c of planta.comodos) {
-		const lista = estado.revestimentos?.[c.id];
-		if (selecao[c.id]?.includes('revestimento-parede') && lista?.length && !ehPadrao(lista)) {
-			params.set(`r-${c.id}`, codificarRevestimentos(lista));
+	for (const c of plan.rooms) {
+		const items = state.coverings?.[c.id];
+		if (selection[c.id]?.includes('revestimento-parede') && items?.length && !isDefault(items)) {
+			params.set(`r-${c.id}`, encodeCoverings(items));
 		}
 	}
-	const pct = Math.round(estado.perda * 100);
-	if (pct !== Math.round(PERDA_PADRAO * 100)) params.set('perda', String(pct));
-	if (estado.planta && plantaMudou(padrao, planta)) {
-		const formaMudou = JSON.stringify(padrao.comodos.map(assinatura)) !== JSON.stringify(planta.comodos.map(assinatura));
-		if (formaMudou) params.set('p', codificarComodos(planta));
-		if (r2(planta.peDireito) !== r2(padrao.peDireito)) params.set('pd', String(r2(planta.peDireito)));
+	const pct = Math.round(state.waste * 100);
+	if (pct !== Math.round(DEFAULT_WASTE * 100)) params.set('perda', String(pct));
+	if (state.plan && planChanged(defaults, plan)) {
+		const shapeChanged = JSON.stringify(defaults.rooms.map(signature)) !== JSON.stringify(plan.rooms.map(signature));
+		if (shapeChanged) params.set('p', encodeRooms(plan));
+		if (r2(plan.ceilingHeight) !== r2(defaults.ceilingHeight)) params.set('pd', String(r2(plan.ceilingHeight)));
 	}
-	// Vírgula, ponto e vírgula, til e dois-pontos são seguros na query e ficam mais legíveis.
+	// Comma, semicolon, tilde and colon are safe in the query and more readable.
 	return params.toString().replaceAll('%2C', ',').replaceAll('%3B', ';').replaceAll('%7E', '~');
 }
 
-export function lerEstado(padrao: Planta, query: string): EstadoCalculadora {
+export function readState(defaults: Plan, query: string): CalculatorState {
 	const params = new URLSearchParams(query);
 
-	let planta: Planta = padrao;
-	const comodos = params.has('p') ? decodificarComodos(padrao, params.get('p')!) : undefined;
-	if (comodos) planta = { ...planta, comodos };
+	let plan: Plan = defaults;
+	const rooms = params.has('p') ? decodeRooms(defaults, params.get('p')!) : undefined;
+	if (rooms) plan = { ...plan, rooms };
 	const pd = Number(params.get('pd'));
-	if (params.has('pd') && Number.isFinite(pd) && pd >= LIMITES.peDireito.min && pd <= LIMITES.peDireito.max) {
-		planta = { ...planta, peDireito: r2(pd) };
+	if (params.has('pd') && Number.isFinite(pd) && pd >= LIMITS.ceilingHeight.min && pd <= LIMITS.ceilingHeight.max) {
+		plan = { ...plan, ceilingHeight: r2(pd) };
 	}
 
-	const selecao: Selecao = {};
-	for (const chave of [...planta.comodos.map((c) => c.id), EXTRAS_ID]) {
-		const valor = params.get(chave);
-		if (valor) selecao[chave] = valor.split(',').filter(Boolean);
+	const selection: Selection = {};
+	for (const key of [...plan.rooms.map((c) => c.id), EXTRAS_ID]) {
+		const value = params.get(key);
+		if (value) selection[key] = value.split(',').filter(Boolean);
 	}
 	const pct = Number(params.get('perda'));
-	const perda = Number.isFinite(pct) && pct >= 0 && pct <= 50 && params.has('perda') ? pct / 100 : PERDA_PADRAO;
+	const waste = Number.isFinite(pct) && pct >= 0 && pct <= 50 && params.has('perda') ? pct / 100 : DEFAULT_WASTE;
 
-	const estado: EstadoCalculadora = {
-		espelhada: params.get('espelhada') === '1',
-		selecao: normalizarSelecao(planta, selecao),
-		perda,
+	const state: CalculatorState = {
+		mirrored: params.get('espelhada') === '1',
+		selection: normalizeSelection(plan, selection),
+		waste,
 	};
-	const revestimentos: Record<string, Revestimento[]> = {};
-	for (const c of planta.comodos) {
-		const texto = params.get(`r-${c.id}`);
-		if (!texto || !estado.selecao[c.id]?.includes('revestimento-parede')) continue;
-		const lista = decodificarRevestimentos(texto, c);
-		if (lista.length) revestimentos[c.id] = lista;
+	const coverings: Record<string, Covering[]> = {};
+	for (const c of plan.rooms) {
+		const text = params.get(`r-${c.id}`);
+		if (!text || !state.selection[c.id]?.includes('revestimento-parede')) continue;
+		const items = decodeCoverings(text, c);
+		if (items.length) coverings[c.id] = items;
 	}
-	if (Object.keys(revestimentos).length) estado.revestimentos = revestimentos;
-	if (plantaMudou(padrao, planta)) estado.planta = planta;
-	return estado;
+	if (Object.keys(coverings).length) state.coverings = coverings;
+	if (planChanged(defaults, plan)) state.plan = plan;
+	return state;
 }

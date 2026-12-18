@@ -1,31 +1,31 @@
 import type { APIRoute } from 'astro';
-import { prestadoresVisiveis } from '../data/prestadores.ts';
+import { visibleProviders } from '../data/providers.ts';
 import { serviceCityPages } from '../data/service-city.ts';
 
-// Sitemap gerado no build, sem dependência extra. Pega as páginas de src/pages
-// (ignora as que começam com _ e as rotas dinâmicas).
-const paginas = import.meta.glob('./**/*.astro');
+// Sitemap generated at build time, no extra dependency. Takes the pages from src/pages
+// (ignores those starting with _ and dynamic routes).
+const pages = import.meta.glob('./**/*.astro');
 
 export const GET: APIRoute = ({ site }) => {
-	const rotas = Object.keys(paginas)
-		.filter((p) => !p.split('/').some((parte) => parte.startsWith('_') || parte.includes('[')))
+	const routes = Object.keys(pages)
+		.filter((p) => !p.split('/').some((part) => part.startsWith('_') || part.includes('[')))
 		.filter((p) => !/\/(404|simulador-reforma)\.astro$/.test(p))
 		.map((p) => p.replace(/^\.\//, '').replace(/\.astro$/, '').replace(/(^|\/)index$/, ''))
 		.sort();
-	// Páginas próprias (plano pago) do guia: uma rota por prestador.
-	const proprias = prestadoresVisiveis(false)
-		.filter((p) => p.plano === 'pagina')
+	// Own pages (paid tier) of the guide: one route per provider.
+	const ownPages = visibleProviders(false)
+		.filter((p) => p.tier === 'pagina')
 		.map((p) => `guia-prestadores/${p.slug}`);
-	rotas.push(...proprias);
+	routes.push(...ownPages);
 	// Service + city pages (/pintor-em-salvador/), only those with enough providers.
-	rotas.push(...serviceCityPages(prestadoresVisiveis(false)).map((p) => p.slug));
-	const prioridade = (r: string) => (r === '' ? '1.0' : r === 'guia-prestadores' ? '0.9' : r === 'privacidade' ? '0.3' : r.startsWith('guia-prestadores/') ? '0.7' : '0.8');
-	const urls = rotas
+	routes.push(...serviceCityPages(visibleProviders(false)).map((p) => p.slug));
+	const priority = (r: string) => (r === '' ? '1.0' : r === 'guia-prestadores' ? '0.9' : r === 'privacidade' ? '0.3' : r.startsWith('guia-prestadores/') ? '0.7' : '0.8');
+	const urls = routes
 		.map((r) => {
-			// Com barra no fim: é a URL que o GitHub Pages serve e a canônica das páginas.
+			// With a trailing slash: that is the URL GitHub Pages serves and the pages' canonical.
 			const loc = new URL(r ? `/${r}/` : '/', site).href;
 			// No <lastmod>: the build date changed on every URL at each deploy, and Google ignores a lastmod that isn't real.
-			return `  <url><loc>${loc}</loc><priority>${prioridade(r)}</priority></url>`;
+			return `  <url><loc>${loc}</loc><priority>${priority(r)}</priority></url>`;
 		})
 		.join('\n');
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

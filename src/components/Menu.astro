@@ -1,19 +1,19 @@
 ---
-import { NOME_SITE, caminho } from '../site.ts';
+import { SITE_NAME, sitePath } from '../site.ts';
 import Logo from './Logo.astro';
-// Menu das ferramentas. Sem JS: no celular abre com <details>.
+// Tools menu. No JS: on mobile it opens with <details>.
 const links = [
-	{ href: caminho(''), rotulo: 'Início' },
-	{ href: caminho('calculadora-de-reforma'), rotulo: 'Calculadora de reforma' },
-	{ href: caminho('guia-prestadores'), rotulo: 'Prestadores' },
-	{ href: caminho('sobras'), rotulo: 'Sobras', emBreve: true },
+	{ href: sitePath(''), label: 'Início' },
+	{ href: sitePath('calculadora-de-reforma'), label: 'Calculadora de reforma' },
+	{ href: sitePath('guia-prestadores'), label: 'Prestadores' },
+	{ href: sitePath('sobras'), label: 'Sobras', comingSoon: true },
 ];
 
-// Compara sem a barra final e já com o caminho base (ex.: /torrez).
-const semBarra = (c: string) => c.replace(/\/$/, '');
-const atual = semBarra(Astro.url.pathname);
-const raiz = semBarra(caminho(''));
-const ativo = (href: string) => (semBarra(href) === raiz ? atual === raiz : atual.startsWith(semBarra(href)));
+// Compares without the trailing slash and already with the base path (e.g. /torrez).
+const withoutSlash = (c: string) => c.replace(/\/$/, '');
+const current = withoutSlash(Astro.url.pathname);
+const root = withoutSlash(sitePath(''));
+const active = (href: string) => (withoutSlash(href) === root ? current === root : current.startsWith(withoutSlash(href)));
 ---
 
 <a
@@ -24,27 +24,27 @@ const ativo = (href: string) => (semBarra(href) === raiz ? atual === raiz : atua
 </a>
 <header class="border-b border-slate-200 bg-white">
 	<nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6" aria-label="Principal">
-		<a href={caminho('')} class="flex min-h-14 items-center gap-2 font-bold tracking-tight text-slate-900">
+		<a href={sitePath('')} class="flex min-h-14 items-center gap-2 font-bold tracking-tight text-slate-900">
 			<Logo class="h-9 w-auto" />
-			{NOME_SITE}
+			{SITE_NAME}
 		</a>
 
 		<ul class="hidden items-center gap-1 text-sm md:flex">
 			{
 				links.map((l) => (
 					<li>
-						{l.emBreve ? (
+						{l.comingSoon ? (
 							<span class="flex min-h-11 items-center gap-1.5 px-3 text-slate-400" aria-disabled="true">
-								{l.rotulo}
+								{l.label}
 								<span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-500">em breve</span>
 							</span>
 						) : (
 							<a
 								href={l.href}
-								aria-current={ativo(l.href) ? 'page' : undefined}
+								aria-current={active(l.href) ? 'page' : undefined}
 								class="flex min-h-11 items-center rounded-lg px-3 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-800"
 							>
-								{l.rotulo}
+								{l.label}
 							</a>
 						)}
 					</li>
@@ -68,18 +68,18 @@ const ativo = (href: string) => (semBarra(href) === raiz ? atual === raiz : atua
 				{
 					links.map((l) => (
 						<li>
-							{l.emBreve ? (
+							{l.comingSoon ? (
 								<span class="flex min-h-11 items-center justify-between px-3 text-slate-400" aria-disabled="true">
-									{l.rotulo}
+									{l.label}
 									<span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-500">em breve</span>
 								</span>
 							) : (
 								<a
 									href={l.href}
-									aria-current={ativo(l.href) ? 'page' : undefined}
+									aria-current={active(l.href) ? 'page' : undefined}
 									class="flex min-h-11 items-center rounded-lg px-3 font-medium text-slate-700 hover:bg-slate-100 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-800"
 								>
-									{l.rotulo}
+									{l.label}
 								</a>
 							)}
 						</li>

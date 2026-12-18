@@ -1,25 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
-import { linkWhatsapp, NOME_SITE, WHATSAPP_VISIVEL } from '../site.ts';
+import { whatsappLink, SITE_NAME, WHATSAPP_DISPLAY } from '../site.ts';
 
-const atualizada = '17 de dezembro de 2026';
+const updatedOn = '17 de dezembro de 2026';
 ---
 
 <Layout
-	title={`Privacidade e cookies | ${NOME_SITE}`}
-	description={`Como o ${NOME_SITE} trata os seus dados: medição sem cookies para todos, Google Analytics e Clarity só com o seu aceite e seus direitos pela LGPD.`}
+	title={`Privacidade e cookies | ${SITE_NAME}`}
+	description={`Como o ${SITE_NAME} trata os seus dados: medição sem cookies para todos, Google Analytics e Clarity só com o seu aceite e seus direitos pela LGPD.`}
 >
 	<Menu />
 	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-12">
 		<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900">Privacidade</h1>
-		<p class="anima-entrar mt-2 text-sm text-slate-500" style="--atraso: 60ms">Atualizada em {atualizada}.</p>
+		<p class="anima-entrar mt-2 text-sm text-slate-500" style="--atraso: 60ms">Atualizada em {updatedOn}.</p>
 
 		<div class="anima-entrar mt-8 space-y-6 leading-7 text-slate-700" style="--atraso: 120ms">
 			<section>
 				<h2 class="text-lg font-semibold text-slate-900">Resumo</h2>
 				<p class="mt-2">
-					A {NOME_SITE} não pede cadastro e não coleta dados pessoais pelas ferramentas. A calculadora funciona inteira no
+					A {SITE_NAME} não pede cadastro e não coleta dados pessoais pelas ferramentas. A calculadora funciona inteira no
 					seu navegador. Cookies de medição do Google só com o seu aceite.
 				</p>
 			</section>
@@ -88,7 +88,7 @@ const atualizada = '17 de dezembro de 2026';
 				<p class="mt-2">
 					Nome, telefone, fotos e descrição de cada prestador são publicados com a autorização dele, dada por escrito, e
 					servem só para divulgar o serviço. O prestador pode pedir para corrigir ou remover o cadastro a qualquer momento,
-					pelo WhatsApp abaixo. O {NOME_SITE} não verifica prestadores e não intermedia contratações.
+					pelo WhatsApp abaixo. O {SITE_NAME} não verifica prestadores e não intermedia contratações.
 				</p>
 			</section>
 
@@ -97,7 +97,7 @@ const atualizada = '17 de dezembro de 2026';
 				<p class="mt-2">
 					Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para saber, corrigir ou apagar dados seus que eu
 					tenha. Fale comigo pelo WhatsApp
-					<a href={linkWhatsapp('Olá! Tenho uma dúvida sobre privacidade no site.')} class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">{WHATSAPP_VISIVEL}</a>.
+					<a href={whatsappLink('Olá! Tenho uma dúvida sobre privacidade no site.')} class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">{WHATSAPP_DISPLAY}</a>.
 				</p>
 			</section>
 

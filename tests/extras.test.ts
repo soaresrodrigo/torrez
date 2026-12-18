@@ -1,39 +1,39 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import plantaJson from '../src/data/planta-comum.json' with { type: 'json' };
-import { precos } from '../src/data/precos.ts';
-import { regrasCondominio } from '../src/data/regras-condominio.ts';
-import { calcularReforma, EXTRAS_ID, normalizarSelecao, SERVICOS, servicoSeAplica } from '../src/lib/calc/index.ts';
-import type { Planta } from '../src/lib/calc/tipos.ts';
+import planJson from '../src/data/standard-plan.json' with { type: 'json' };
+import { prices } from '../src/data/prices.ts';
+import { buildingRules } from '../src/data/building-rules.ts';
+import { calculateRenovation, EXTRAS_ID, normalizeSelection, SERVICES, serviceApplies } from '../src/lib/calc/index.ts';
+import type { Plan } from '../src/lib/calc/types.ts';
 
-const plantaComum = plantaJson as Planta;
+const standardPlan = planJson as Plan;
 
-describe('extras do apartamento inteiro', () => {
-	it('valem uma vez, com o valor exato do orçamento de referência', () => {
-		const r = calcularReforma(
-			{ planta: plantaComum, selecao: { [EXTRAS_ID]: ['limpeza-final', 'art'] } },
-			{ precos, regras: regrasCondominio },
+describe('whole-apartment extras', () => {
+	it('count once, at the exact reference quote value', () => {
+		const r = calculateRenovation(
+			{ plan: standardPlan, selection: { [EXTRAS_ID]: ['limpeza-final', 'art'] } },
+			{ prices, rules: buildingRules },
 		);
 		assert.equal(r.total?.min, 646);
 		assert.equal(r.total?.max, 646);
 	});
 
-	it('não aparecem em nenhum cômodo', () => {
-		const extra = SERVICOS.find((s) => s.id === 'limpeza-final')!;
-		assert.ok(plantaComum.comodos.every((c) => !servicoSeAplica(extra, c)));
+	it('do not show up in any room', () => {
+		const extra = SERVICES.find((s) => s.id === 'limpeza-final')!;
+		assert.ok(standardPlan.rooms.every((c) => !serviceApplies(extra, c)));
 	});
 
-	it('a normalização mantém só extras válidos', () => {
-		const limpa = normalizarSelecao(plantaComum, { [EXTRAS_ID]: ['limpeza-final', 'nao-existe', 'piso'] });
-		assert.deepEqual(limpa, { [EXTRAS_ID]: ['limpeza-final'] });
+	it('normalization keeps only valid extras', () => {
+		const cleared = normalizeSelection(standardPlan, { [EXTRAS_ID]: ['limpeza-final', 'nao-existe', 'piso'] });
+		assert.deepEqual(cleared, { [EXTRAS_ID]: ['limpeza-final'] });
 	});
 
-	it('confecção do banheiro não vai junto com piso no mesmo banheiro', () => {
-		const ban = plantaComum.comodos.find((c) => c.categoria === 'banheiro')!;
-		const junto = normalizarSelecao(plantaComum, { [ban.id]: ['piso', 'confeccao-banheiro'] });
-		assert.deepEqual(junto[ban.id], ['piso']);
-		const sozinha = normalizarSelecao(plantaComum, { [ban.id]: ['confeccao-banheiro', 'box-vidro'] });
-		assert.deepEqual(sozinha[ban.id], ['box-vidro', 'confeccao-banheiro']); // ordem do catálogo
+	it('bathroom build-out does not combine with flooring in the same bathroom', () => {
+		const ban = standardPlan.rooms.find((c) => c.category === 'banheiro')!;
+		const together = normalizeSelection(standardPlan, { [ban.id]: ['piso', 'confeccao-banheiro'] });
+		assert.deepEqual(together[ban.id], ['piso']);
+		const alone = normalizeSelection(standardPlan, { [ban.id]: ['confeccao-banheiro', 'box-vidro'] });
+		assert.deepEqual(alone[ban.id], ['box-vidro', 'confeccao-banheiro']); // catalog order
 	});
 });

@@ -1,0 +1,55 @@
+---
+// Banner with a sharp background photo and the text on a frosted-glass panel (Apple style).
+// On desktop the photo takes the right 3/5 and fades into the light background; on mobile it covers everything.
+// Unsplash photos (Unsplash License): pass only the `photo-...` id and note the credit where it is used.
+interface Props {
+	/** photo id on images.unsplash.com, e.g. "photo-1714647212013-760bd7d975bd" */
+	photo: string;
+	/** object-position of the photo (Tailwind class), to frame the person */
+	position?: string;
+	title: string;
+	text: string;
+	/** mirrors the photo horizontally (so the person is not hidden behind the panel) */
+	mirror?: boolean;
+	/** turns on the page entrance animation (data-revelar), where it exists */
+	reveal?: boolean;
+}
+const { photo, position = 'object-center', title, text, mirror = false, reveal = false } = Astro.props;
+const url = (w: number) => `https://images.unsplash.com/${photo}?auto=format&w=${w}&q=75`;
+const src = url(1800);
+// On phones the photo covers the whole width; on desktop, 3/5 of it.
+const srcset = [640, 960, 1280, 1800].map((w) => `${url(w)} ${w}w`).join(', ');
+---
+
+<section class="relative isolate overflow-hidden bg-slate-100 py-16 sm:py-28">
+	<img
+		src={src}
+		srcset={srcset}
+		sizes="(min-width: 768px) 60vw, 100vw"
+		alt=""
+		loading="lazy"
+		decoding="async"
+		class:list={[
+			'absolute inset-y-0 right-0 -z-10 h-full w-full object-cover md:w-3/5',
+			// The fade is always on the panel side; when mirrored, the photo flips and so must the gradient.
+			mirror
+				? '-scale-x-100 md:[mask-image:linear-gradient(to_left,transparent,black_35%)]'
+				: 'md:[mask-image:linear-gradient(to_right,transparent,black_35%)]',
+			position,
+		]}
+	/>
+	<div class="mx-auto max-w-6xl px-4 sm:px-6">
+		<div
+			class="flex max-w-2xl flex-col gap-5 rounded-3xl border border-white/50 bg-white/55 p-6 shadow-xl shadow-slate-900/10 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150 sm:p-8"
+			data-revelar={reveal ? '' : undefined}
+		>
+			<div>
+				<h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h2>
+				<p class="mt-3 text-slate-700">{text}</p>
+			</div>
+			<div class="flex flex-wrap items-center gap-3">
+				<slot />
+			</div>
+		</div>
+	</div>
+</section>

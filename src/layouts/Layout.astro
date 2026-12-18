@@ -1,61 +1,61 @@
 ---
 import '../styles/global.css';
-import Rodape from '../components/Rodape.astro';
+import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
-import { GOATCOUNTER, NOME_SITE, caminho, INSTAGRAM_URL } from '../site.ts';
+import { GOATCOUNTER, SITE_NAME, sitePath, INSTAGRAM_URL } from '../site.ts';
 
-// Conta visitas só no site publicado (sem cookies; ver /privacidade).
-const medir = import.meta.env.PROD && GOATCOUNTER;
+// Counts visits only on the production site (no cookies; see /privacidade).
+const metricsEnabled = import.meta.env.PROD && GOATCOUNTER;
 
 interface Props {
 	title?: string;
 	description?: string;
 	bodyClass?: string;
-	/** Imagem de prévia (WhatsApp, Instagram, Google), relativa a public/. Padrão: og/torre-z.jpg (montagem com a foto do banner e a marca). */
-	imagem?: string;
-	imagemAlt?: string;
-	/** Esconde a página do Google (ex.: rascunhos). */
-	semIndice?: boolean;
+	/** Preview image (WhatsApp, Instagram, Google), relative to public/. Default: og/torre-z.jpg (montage with the banner photo and the logo). */
+	image?: string;
+	imageAlt?: string;
+	/** Hides the page from Google (e.g. drafts). */
+	noIndex?: boolean;
 }
 
 const {
-	title = `${NOME_SITE} | Prestadores de serviço em Salvador e Lauro de Freitas`,
+	title = `${SITE_NAME} | Prestadores de serviço em Salvador e Lauro de Freitas`,
 	description = 'Prestadores de serviço em Salvador e Lauro de Freitas, de reforma a festas, comida, veterinária e informática, e calculadora grátis de reforma. Sem cadastro.',
 	bodyClass = 'bg-white text-slate-800 antialiased',
-	imagem = 'og/torre-z.jpg',
-	imagemAlt = `${NOME_SITE}: encontre quem presta serviço perto de você em Salvador e Lauro de Freitas`,
-	semIndice = false,
+	image = 'og/torre-z.jpg',
+	imageAlt = `${SITE_NAME}: encontre quem presta serviço perto de você em Salvador e Lauro de Freitas`,
+	noIndex = false,
 } = Astro.props;
 
 // URLs absolutas: o WhatsApp e o Facebook ignoram caminhos relativos.
-const canonica = new URL(Astro.url.pathname, Astro.site).href;
-const imagemUrl = new URL(caminho(imagem), Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(sitePath(image), Astro.site).href;
 
-// Dados estruturados (Google): quem é o site e a busca do guia. Só na home.
-const ehHome = Astro.url.pathname === caminho('') || Astro.url.pathname === caminho('').replace(/\/$/, '');
-const site = new URL(caminho(''), Astro.site).href;
+// Structured data (Google): who the site is and the guide search. Home page only.
+const isHome = Astro.url.pathname === sitePath('') || Astro.url.pathname === sitePath('').replace(/\/$/, '');
+const site = new URL(sitePath(''), Astro.site).href;
 const jsonLd = {
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
 			'@type': 'Organization',
 			'@id': `${site}#org`,
-			name: NOME_SITE,
+			name: SITE_NAME,
 			url: site,
-			logo: new URL(caminho('logo-torre-z.svg'), Astro.site).href,
+			logo: new URL(sitePath('logo-torre-z.svg'), Astro.site).href,
 			areaServed: ['Salvador, BA', 'Lauro de Freitas, BA'],
 			sameAs: [INSTAGRAM_URL],
 		},
 		{
 			'@type': 'WebSite',
 			'@id': `${site}#site`,
-			name: NOME_SITE,
+			name: SITE_NAME,
 			url: site,
 			inLanguage: 'pt-BR',
 			publisher: { '@id': `${site}#org` },
 			potentialAction: {
 				'@type': 'SearchAction',
-				target: `${new URL(caminho('guia-prestadores/'), Astro.site).href}?q={search_term_string}`,
+				target: `${new URL(sitePath('guia-prestadores/'), Astro.site).href}?q={search_term_string}`,
 				'query-input': 'required name=search_term_string',
 			},
 		},
@@ -68,67 +68,67 @@ const jsonLd = {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href={caminho('favicon.svg')} />
-		<link rel="icon" href={caminho('favicon.ico')} />
+		<link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
+		<link rel="icon" href={sitePath('favicon.ico')} />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<link rel="canonical" href={canonica} />
-		{semIndice && <meta name="robots" content="noindex, nofollow" />}
+		<link rel="canonical" href={canonical} />
+		{noIndex && <meta name="robots" content="noindex, nofollow" />}
 		<meta name="theme-color" content="#0f766e" />
-		<link rel="sitemap" href={caminho('sitemap.xml')} />
+		<link rel="sitemap" href={sitePath('sitemap.xml')} />
 
-		<!-- Prévia ao compartilhar (WhatsApp, Facebook, Instagram, LinkedIn) -->
+		<!-- Preview when sharing (WhatsApp, Facebook, Instagram, LinkedIn) -->
 		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content={NOME_SITE} />
+		<meta property="og:site_name" content={SITE_NAME} />
 		<meta property="og:locale" content="pt_BR" />
-		<meta property="og:url" content={canonica} />
+		<meta property="og:url" content={canonical} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:image" content={imagemUrl} />
-		<meta property="og:image:secure_url" content={imagemUrl} />
-		<meta property="og:image:type" content={imagem.endsWith('.png') ? 'image/png' : 'image/jpeg'} />
+		<meta property="og:image" content={imageUrl} />
+		<meta property="og:image:secure_url" content={imageUrl} />
+		<meta property="og:image:type" content={image.endsWith('.png') ? 'image/png' : 'image/jpeg'} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content={imagemAlt} />
+		<meta property="og:image:alt" content={imageAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={imagemUrl} />
-		{ehHome && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-		<!-- Marca que o JS está ativo: só então elementos [data-revelar] começam escondidos. -->
+		<meta name="twitter:image" content={imageUrl} />
+		{isHome && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+		<!-- Marks that JS is running: only then do [data-revelar] elements start hidden. -->
 		<script is:inline>document.documentElement.classList.add('js');</script>
 		<slot name="head" />
-		{medir && <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>}
+		{metricsEnabled && <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>}
 	</head>
 	<body class={bodyClass}>
 		<slot />
-		<Rodape />
+		<Footer />
 		<CookieBanner />
 		<script>
-			// Revela [data-revelar] quando entra na tela. Filhos de [data-revelar-filhos]
-			// entram um depois do outro.
-			for (const pai of document.querySelectorAll<HTMLElement>('[data-revelar-filhos]')) {
-				[...pai.children].forEach((filho, i) => {
-					(filho as HTMLElement).dataset.revelar = '';
-					(filho as HTMLElement).style.setProperty('--atraso', `${i * 90}ms`);
+			// Reveals [data-revelar] when it enters the screen. Children of [data-revelar-filhos]
+			// come in one after another.
+			for (const parent of document.querySelectorAll<HTMLElement>('[data-revelar-filhos]')) {
+				[...parent.children].forEach((child, i) => {
+					(child as HTMLElement).dataset.revelar = '';
+					(child as HTMLElement).style.setProperty('--atraso', `${i * 90}ms`);
 				});
 			}
-			const alvos = document.querySelectorAll<HTMLElement>('[data-revelar]');
+			const targets = document.querySelectorAll<HTMLElement>('[data-revelar]');
 			if ('IntersectionObserver' in window) {
-				const obs = new IntersectionObserver(
-					(entradas) => {
-						for (const e of entradas) {
+				const observer = new IntersectionObserver(
+					(observedEntries) => {
+						for (const e of observedEntries) {
 							if (!e.isIntersecting) continue;
 							e.target.classList.add('revelado');
-							obs.unobserve(e.target);
+							observer.unobserve(e.target);
 						}
 					},
 					{ rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
 				);
-				alvos.forEach((a) => obs.observe(a));
+				targets.forEach((a) => observer.observe(a));
 			} else {
-				alvos.forEach((a) => a.classList.add('revelado'));
+				targets.forEach((a) => a.classList.add('revelado'));
 			}
 		</script>
 	</body>

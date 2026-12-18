@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { MIN_PROVIDERS, SERVICE_COPY, serviceCityPages } from '../src/data/service-city.ts';
-import { prestadoresVisiveis } from '../src/data/prestadores.ts';
-import { precos } from '../src/data/precos.ts';
+import { visibleProviders } from '../src/data/providers.ts';
+import { prices } from '../src/data/prices.ts';
 
 describe('service + city pages', () => {
-	const pages = serviceCityPages(prestadoresVisiveis(false));
+	const pages = serviceCityPages(visibleProviders(false));
 
 	it('only creates a page with enough providers', () => {
 		assert.ok(pages.length > 0);
@@ -28,7 +28,7 @@ describe('service + city pages', () => {
 	it('quoted prices exist and are ranges, not a single quote', () => {
 		for (const c of SERVICE_COPY)
 			for (const id of c.prices) {
-				const r = precos.find((x) => x.id === id);
+				const r = prices.find((x) => x.id === id);
 				assert.ok(r, id);
 				assert.ok(r.max > r.min, `${id} is not a range`);
 			}

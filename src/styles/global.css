@@ -9,7 +9,7 @@
     font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
-  /* Mãozinha em tudo que é clicável (o Tailwind 4 deixa botões com a seta padrão). */
+  /* Pointer cursor on everything clickable (Tailwind 4 leaves buttons with the default arrow). */
   a[href],
   button:not(:disabled),
   [role="button"],
@@ -24,7 +24,7 @@
     cursor: not-allowed;
   }
 }
-/* Desenho da planta (svgPlanta), usado na calculadora e na home. */
+/* Floor plan drawing (planSvg), used in the calculator and on the home page. */
 .planta-svg .comodo {
   fill: #f8fafc;
   stroke: #334155;
@@ -114,11 +114,11 @@
   }
 }
 
-/* Barra de rolagem na cor da marca (teal), fina e arredondada, no site todo. */
+/* Brand-colored (teal) scrollbar, thin and rounded, site-wide. */
 :root {
   scrollbar-color: var(--color-teal-600) var(--color-slate-100);
 }
-/* Safari (que ainda não aceita scrollbar-color) */
+/* Safari (which does not support scrollbar-color yet) */
 ::-webkit-scrollbar {
   width: 12px;
   height: 12px;
@@ -134,7 +134,7 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-teal-700);
 }
-/* Dentro de caixas arredondadas (ex.: balão "ler mais"): trilho transparente e longe dos cantos. */
+/* Inside rounded boxes (e.g. the "ler mais" popover): transparent track kept away from the corners. */
 .rolagem {
   overscroll-behavior: contain;
   scrollbar-color: var(--color-teal-600) transparent;
@@ -149,10 +149,10 @@
 }
 
 /* ------------------------------------------------------------------
-   Animações. Todas somem com "reduzir movimento" (fim do arquivo).
+   Animations. All of them are disabled by "reduce motion" (end of file).
    ------------------------------------------------------------------ */
 
-/* Troca suave entre páginas (nativo do navegador, sem JS). */
+/* Smooth transition between pages (native browser feature, no JS). */
 @view-transition {
   navigation: auto;
 }
@@ -192,7 +192,7 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Entrada ao carregar: use com style="--atraso: 120ms" para escalonar. */
+/* Entrance on load: use with style="--atraso: 120ms" to stagger. */
 .anima-entrar {
   animation: entrar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--atraso, 0ms);
@@ -218,11 +218,11 @@
   animation-delay: var(--atraso, 0ms);
 }
 
-/* Revelar ao rolar: só esconde se o JS estiver ativo (classe .js no <html>). */
+/* Reveal on scroll: only hides when JS is active (.js class on <html>). */
 .js [data-revelar] {
   opacity: 0;
 }
-/* Animação (e não transição) para não brigar com transições de hover do elemento. */
+/* Animation (not transition) so it does not fight the element's hover transitions. */
 .js [data-revelar].revelado {
   animation: entrar 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--atraso, 0ms);
@@ -236,17 +236,17 @@ dialog[open]::backdrop {
   animation: surgir 0.22s ease;
 }
 
-/* Menu do celular abrindo. */
+/* Mobile menu opening. */
 nav details[open] > ul {
   animation: entrar 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Rodapé chegando. */
+/* Footer arriving. */
 body > footer {
   animation: surgir 0.6s ease both;
 }
 
-/* Botões: leve "afundar" ao tocar. */
+/* Buttons: slight "press" on tap. */
 .aperta {
   transition: transform 0.12s ease;
 }
@@ -276,8 +276,8 @@ body > footer {
   }
 }
 
-/* Botão "copiar link" do card e do balão: dica igual à do WhatsApp (pílula escura com setinha, à esquerda).
-   Passando o mouse: "Copiar link". Depois de copiar: ícone vira um "certo" e a dica diz "Link copiado" por 2 s. */
+/* "copiar link" button on the card and in the popover: same hint as WhatsApp (dark pill with a small arrow, on the left).
+   On hover: "Copiar link". After copying: the icon turns into a check and the hint says "Link copiado" for 2 s. */
 .copiar-link .icone-ok { display: none; }
 .copiar-link.copiado { color: #047857; }
 .copiar-link.copiado .icone-link { display: none; }
@@ -302,7 +302,7 @@ body > footer {
 	line-height: 1.1rem;
 	white-space: nowrap;
 }
-/* Setinha apontando para o botão */
+/* Little arrow pointing at the button */
 .copiar-link::before {
 	content: '';
 	right: calc(100% + 0.35rem);

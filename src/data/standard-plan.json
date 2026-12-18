@@ -1,0 +1,22 @@
+{
+  "id": "comum",
+  "name": "Apartamento de 2 quartos, cerca de 40 m²",
+  "ceilingHeight": 2.6,
+  "rooms": [
+    { "id": "q1", "name": "Dormitório 01", "category": "quarto", "x": 0, "y": 0, "width": 2.4, "length": 3.1, "type": "seca", "doors": 1, "windows": 1, "openSide": 0 },
+    { "id": "q2", "name": "Dormitório 02", "category": "quarto", "x": 3.5, "y": 0, "width": 2.0, "length": 3.5, "type": "seca", "doors": 1, "windows": 1, "openSide": 0 },
+    { "id": "sala", "name": "Estar/jantar", "category": "sala", "x": 0, "y": 3.1, "width": 2.4, "length": 4.5, "type": "seca", "doors": 1, "windows": 1, "openSide": 0 },
+    { "id": "circ", "name": "Circulação", "category": "circulacao", "x": 2.4, "y": 2.1, "width": 0.85, "length": 3.4, "type": "seca", "doors": 0, "windows": 0, "openSide": 0 },
+    { "id": "coz", "name": "Cozinha/serviço", "category": "cozinha", "x": 3.5, "y": 3.5, "width": 1.7, "length": 4, "type": "molhada", "doors": 0, "windows": 1, "openSide": 0 },
+    { "id": "ban", "name": "Banho", "category": "banheiro", "x": 2.4, "y": 0, "width": 1.1, "length": 2.1, "type": "molhada", "doors": 1, "windows": 1, "openSide": 0 }
+  ],
+  "defaultOpenings": {
+    "door": { "width": 0.8, "height": 2.1 },
+    "window": { "width": 1.2, "height": 1.0 }
+  },
+  "provisional": [
+    "Portas e janelas por cômodo são um palpite: conferir na planta e na vistoria.",
+    "Janela padrão 1,20 × 1,00 m é estimativa: medir na vistoria.",
+    "Lados abertos (sala, circulação, cozinha) ainda não marcados: ladoAberto = 0 em todos."
+  ]
+}
