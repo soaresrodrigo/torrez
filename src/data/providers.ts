@@ -10,6 +10,30 @@ import { CITIES_WHEN_UNKNOWN, CITY_IDS } from './cities.ts';
 
 const data = [
 	{
+		// Signed up through the Tally form on 18/12/2026, 13:55, ticking the authorization ("Sim, autorizo").
+		// Name, services, cities, text and photo from the form. Architect (CAU) and engineer (CREA): check the registrations before a full profile.
+		slug: 'eunice-lopes-arquitetura',
+		name: 'Eunice Lopes Arquitetura & Engenharia',
+		person: 'Eunice',
+		categories: ['arquitetura', 'engenharia', 'vistoria'],
+		cities: ['salvador', 'lauro-de-freitas'],
+		description: 'Arquiteta e engenheira: projeto, reforma e gestão de obra residencial e comercial, do planejamento à entrega.',
+		whatsapp: '5571988538901',
+		photo: 'prestadores/eunice-lopes-arquitetura.webp',
+		fullPhoto: 'prestadores/eunice-lopes-arquitetura-original.webp',
+		longDescription: [
+			'Sou *Eunice Lopes*, arquiteta e engenheira em Salvador.',
+			'',
+			'Faço *projeto, reforma e gestão de obra* para espaços residenciais e comerciais, do planejamento à entrega, com orçamento e etapas claros.',
+			'',
+			'Atendo quem comprou na planta, vai receber as chaves ou quer transformar um imóvel.',
+		].join('\n'),
+		tags: ['eunice', 'lopes', 'arquiteta', 'engenheira', 'projeto de reforma', 'gestao de obra', 'planta', 'imovel na planta', 'entrega das chaves', 'residencial', 'comercial'],
+		status: 'ativo',
+		consentedAt: '2026-12-18',
+		tier: 'gratis',
+	},
+	{
 		// Authorized in writing on WhatsApp on 15/12/2026, 22:42 ("Sim", site and Instagram). His text + business card.
 		slug: 'geovane-carga-entulho',
 		name: 'Geovane · Carga, Descarga e Entulho',
