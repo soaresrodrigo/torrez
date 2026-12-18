@@ -10,6 +10,30 @@ import { CITIES_WHEN_UNKNOWN, CITY_IDS } from './cities.ts';
 
 const data = [
 	{
+		// Authorized in writing on WhatsApp on 16/12/2026, 15:04 ("Autorizo sim", site and Instagram). Chat number 71 8887-4418;
+		// contact WhatsApp he gave: 71 99292-8085. Photo: his studio's flyer (if studio architecture). Architecture: check the CAU before a full profile.
+		slug: 'italo-fonseca-arquitetura',
+		name: 'Ítalo Fonseca · Arquitetura e Interiores',
+		categories: ['arquitetura'],
+		description: 'Projeto de interiores, decoração, modelagem e render 3D.',
+		whatsapp: '5571992928085',
+		photo: 'prestadores/italo-fonseca-arquitetura.webp',
+		fullPhoto: 'prestadores/italo-fonseca-arquitetura-original.webp',
+		longDescription: [
+			'*Arquitetura com identidade e sensibilidade.*',
+			'',
+			'• Projeto de interiores',
+			'• Decoração',
+			'• Modelagem e render 3D',
+			'',
+			'if studio architecture · Arquitetura, interiores e design.',
+		].join('\n'),
+		tags: ['italo', 'fonseca', 'if studio', 'arquiteto', 'design de interiores', 'decoracao', 'decorador', 'render', 'modelagem 3d', 'projeto 3d', 'maquete eletronica'],
+		status: 'ativo',
+		consentedAt: '2026-12-16',
+		tier: 'gratis',
+	},
+	{
 		// Signed up through the Tally form on 18/12/2026, 13:55, ticking the authorization ("Sim, autorizo").
 		// Name, services, cities, text and photo from the form. Architect (CAU) and engineer (CREA): check the registrations before a full profile.
 		slug: 'eunice-lopes-arquitetura',
