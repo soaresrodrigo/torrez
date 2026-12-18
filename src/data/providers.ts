@@ -10,6 +10,28 @@ import { CITIES_WHEN_UNKNOWN, CITY_IDS } from './cities.ts';
 
 const data = [
 	{
+		// Sent the title, text and WhatsApp on 15/12/2026; authorized in writing on WhatsApp on 18/12/2026, 15:22
+		// ("Sim", Torre Z channels including the site). Photo: vinyl floor and baseboards he installed. No. 26 on the note 15b list.
+		slug: 'pisos-bahia',
+		name: 'Pisos Bahia',
+		categories: ['piso'],
+		description: 'Piso vinílico e rodapés para apartamentos, do revestimento ao acabamento final.',
+		whatsapp: '5571997200168',
+		photo: 'prestadores/pisos-bahia.webp',
+		fullPhoto: 'prestadores/pisos-bahia-original.webp',
+		longDescription: [
+			'A *Pisos Bahia* é especializada em transformar ambientes, oferecendo soluções completas para apartamentos, desde a escolha dos revestimentos até os acabamentos finais.',
+			'',
+			'Trabalhamos com *pisos vinílicos, rodapés, grama sintética, painéis ripados, tapetes* e muito mais, sempre buscando unir qualidade, sofisticação e praticidade.',
+			'',
+			'Atendemos projetos residenciais, oferecendo produtos e soluções que valorizam cada espaço e deixam os apartamentos mais aconchegantes, modernos e elegantes.',
+		].join('\n'),
+		tags: ['pisos bahia', 'piso vinilico', 'vinilico', 'rodape', 'grama sintetica', 'painel ripado', 'ripado', 'tapete', 'piso laminado'],
+		status: 'ativo',
+		consentedAt: '2026-12-18',
+		tier: 'gratis',
+	},
+	{
 		// Authorized in writing on WhatsApp on 16/12/2026, 15:04 ("Autorizo sim", site and Instagram). Chat number 71 8887-4418;
 		// contact WhatsApp he gave: 71 99292-8085. Photo: his studio's flyer (if studio architecture). Architecture: check the CAU before a full profile.
 		slug: 'italo-fonseca-arquitetura',
