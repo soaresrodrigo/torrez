@@ -139,7 +139,7 @@ const columns: { title: string; icon: string; links: Link[] }[] = [
 						{col.links.map((l) => (
 							<li>
 								{l.comingSoon ? (
-									<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500">
+									<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-400">
 										{l.label}
 										<span class="whitespace-nowrap rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">em breve</span>
 									</span>
@@ -162,7 +162,7 @@ const columns: { title: string; icon: string; links: Link[] }[] = [
 	</div>
 
 	<div class="border-t border-slate-800">
-		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
 			<p>© {year} {SITE_NAME} · Salvador, BA</p>
 			<p class="sm:text-center">Preços de referência e cadastros são informativos: confira antes de contratar.</p>
 			<div class="flex gap-4">

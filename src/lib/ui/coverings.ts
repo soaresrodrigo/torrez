@@ -66,7 +66,7 @@ function htmlOne(room: Room, r: Covering, i: number, total: number, mirrored: bo
 			: '';
 	const shapeButton = (shape: Covering['shape'], label: string) =>
 		`<button type="button" data-rv-acao="forma" data-rv-i="${i}" data-valor="${shape}" aria-pressed="${r.shape === shape}" ` +
-		`class="min-h-9 rounded-md px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 aria-pressed:bg-teal-600 aria-pressed:text-white aria-pressed:hover:bg-teal-600">${label}</button>`;
+		`class="min-h-9 rounded-md px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 aria-pressed:bg-teal-700 aria-pressed:text-white aria-pressed:hover:bg-teal-700">${label}</button>`;
 
 	const wasteField =
 		`<label class="${labelClass}">Perda %<input type="number" inputmode="numeric" min="0" max="50" step="1" value="${pct(wasteOf(r))}" ` +

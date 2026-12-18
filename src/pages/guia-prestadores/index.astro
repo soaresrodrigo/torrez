@@ -137,13 +137,13 @@ const inviteLink = whatsappLink(`Olá! Presto serviço e quero entrar na vitrine
 						<div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
 							<label class="chip">
 								<input type="radio" name="cat" value="" checked class="sr-only" />
-								<span>Todas <span class="opacity-60" data-conta="">{items.length}</span></span>
+								<span>Todas <span class="opacity-90" data-conta="">{items.length}</span></span>
 							</label>
 							{mainCategories.map((c) => (
 									<label class="chip">
 										<input type="radio" name="cat" value={c.id} class="sr-only" />
 										<span>
-											{c.name} <span class="opacity-60" data-conta={c.id}>{c.total}</span>
+											{c.name} <span class="opacity-90" data-conta={c.id}>{c.total}</span>
 										</span>
 									</label>
 								))}
@@ -154,7 +154,7 @@ const inviteLink = whatsappLink(`Olá! Presto serviço e quero entrar na vitrine
 									<label class="chip">
 										<input type="radio" name="cat" value={c.id} class="sr-only" />
 										<span>
-											{c.name} <span class="opacity-60" data-conta={c.id}>{c.total}</span>
+											{c.name} <span class="opacity-90" data-conta={c.id}>{c.total}</span>
 										</span>
 									</label>
 								))}
@@ -234,7 +234,7 @@ const inviteLink = whatsappLink(`Olá! Presto serviço e quero entrar na vitrine
 					href={inviteLink}
 					target="_blank"
 					rel="noopener"
-					class="aperta inline-flex w-fit items-center rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+					class="aperta inline-flex w-fit items-center rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
 				>
 					Quero aparecer aqui
 				</a>
