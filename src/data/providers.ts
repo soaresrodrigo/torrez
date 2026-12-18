@@ -60,7 +60,7 @@ const data = [
 		name: 'Barreto Pintura',
 		categories: ['pintura'],
 		description: 'Pintura e acabamento em geral, qualquer tipo de textura.',
-		whatsapp: '557191016219',
+		whatsapp: '5571991016219',
 		photo: 'prestadores/barreto-pintura.webp',
 		fullPhoto: 'prestadores/barreto-pintura-original.webp',
 		tags: ['barreto', 'pintor', 'textura', 'grafiato', 'massa corrida', 'acabamento', 'pintura residencial', 'pintura comercial'],

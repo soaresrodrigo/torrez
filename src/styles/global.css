@@ -330,3 +330,27 @@ body > footer {
 	.copiar-link::after,
 	.copiar-link::before { transition: opacity 0.15s ease, transform 0.15s ease; }
 }
+
+/* Skeleton loading for provider photos: gray block with a moving shine until the photo loads.
+   The photo is only hidden when JS is on (without JS it simply shows up when it arrives). */
+.skeleton {
+	background-color: #e2e8f0;
+	background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.7) 50%, transparent 80%);
+	background-size: 200% 100%;
+	background-repeat: no-repeat;
+	animation: skeleton-shine 1.3s ease-in-out infinite;
+}
+@keyframes skeleton-shine {
+	from { background-position: 150% 0; }
+	to { background-position: -50% 0; }
+}
+/* In the popover, the slide keeps a height while the photo is loading (then it takes the photo's size). */
+.popover-slide.skeleton { min-height: min(55vh, 22rem); }
+.js img[data-lazy-photo]:not(.is-loaded) { opacity: 0; }
+/* Photo that failed to load: a still gray block instead of the broken-image icon. */
+.skeleton.is-failed { animation: none; background-image: none; }
+img[data-lazy-photo] { transition: opacity 0.3s ease, transform 0.5s ease; }
+@media (prefers-reduced-motion: reduce) {
+	.skeleton { animation: none; }
+	img[data-lazy-photo] { transition: none; }
+}

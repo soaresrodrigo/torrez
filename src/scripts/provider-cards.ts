@@ -30,6 +30,33 @@ new MutationObserver(() => requestAnimationFrame(markReadMore)).observe(document
 	attributeFilter: ['hidden'],
 });
 // Popover gallery: builds the slides (never shows the previous popover's photo; each one appears when it loads).
+// Photo skeleton (cards and popover): the photo stays invisible over the gray shine until it loads.
+// Listens to "load"/"error" of any image in the capture phase: also covers the "Relacionados" copies and the popover slides.
+function photoLoaded(img: HTMLImageElement) {
+	img.classList.add('is-loaded');
+	const box = img.closest<HTMLElement>('.skeleton');
+	if (box && [...box.querySelectorAll<HTMLImageElement>('img[data-lazy-photo]')].every((i) => i.classList.contains('is-loaded'))) {
+		box.classList.remove('skeleton');
+	}
+}
+for (const eventType of ['load', 'error']) {
+	document.addEventListener(
+		eventType,
+		(e) => {
+			const img = e.target;
+			if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-lazy-photo')) return;
+			// Photo that failed: no broken-image icon, just a still gray block.
+			if (e.type === 'error') img.closest('.skeleton')?.classList.add('is-failed');
+			else photoLoaded(img);
+		},
+		true,
+	);
+}
+// Photos that already loaded before this script ran (cache).
+document.querySelectorAll<HTMLImageElement>('img[data-lazy-photo]').forEach((img) => {
+	if (img.complete && img.naturalWidth) photoLoaded(img);
+});
+
 const popoverGallery = about.querySelector<HTMLElement>('#sobre-galeria')!;
 const popoverRail = popoverGallery.querySelector<HTMLElement>('[data-trilho-balao]')!;
 const popoverDots = popoverGallery.querySelector<HTMLElement>('[data-pontos-balao]')!;
@@ -50,13 +77,18 @@ function buildGallery(photos: string[], name: string) {
 	popoverGallery.hidden = photos.length === 0;
 	popoverRail.replaceChildren(
 		...photos.map((src, i) => {
+			// Each slide starts as a skeleton (minimum height, moving shine) and becomes the photo once it loads.
+			const slide = document.createElement('div');
+			slide.className = 'popover-slide skeleton grid w-full shrink-0 snap-center place-items-center';
 			const img = document.createElement('img');
 			img.alt = photos.length > 1 ? `Foto ${i + 1} de ${photos.length} de ${name}` : `Foto de ${name}`;
 			img.draggable = false;
-			img.className = 'max-h-[55vh] w-full shrink-0 snap-center select-none object-contain opacity-0 transition-opacity duration-200';
-			img.onload = () => (img.style.opacity = '1');
+			img.dataset.lazyPhoto = '';
+			img.className = 'max-h-[55vh] w-full select-none object-contain';
 			img.src = src;
-			return img;
+			slide.append(img);
+			if (img.complete && img.naturalWidth) photoLoaded(img);
+			return slide;
 		}),
 	);
 	popoverRail.scrollLeft = 0;
