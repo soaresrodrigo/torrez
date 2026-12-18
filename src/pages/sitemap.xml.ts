@@ -9,7 +9,7 @@ const pages = import.meta.glob('./**/*.astro');
 export const GET: APIRoute = ({ site }) => {
 	const routes = Object.keys(pages)
 		.filter((p) => !p.split('/').some((part) => part.startsWith('_') || part.includes('[')))
-		.filter((p) => !/\/(404|simulador-reforma)\.astro$/.test(p))
+		.filter((p) => !/\/(404|simulador-reforma|obrigado)\.astro$/.test(p))
 		.map((p) => p.replace(/^\.\//, '').replace(/\.astro$/, '').replace(/(^|\/)index$/, ''))
 		.sort();
 	// Own pages (paid tier) of the guide: one route per provider.

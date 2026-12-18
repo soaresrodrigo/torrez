@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
-import { whatsappLink, SITE_NAME, WHATSAPP_DISPLAY } from '../site.ts';
+import { whatsappLink, SITE_NAME, WHATSAPP_DISPLAY, sitePath } from '../site.ts';
 
 const updatedOn = '17 de dezembro de 2026';
 ---
@@ -19,7 +19,7 @@ const updatedOn = '17 de dezembro de 2026';
 			<section>
 				<h2 class="text-lg font-semibold text-slate-900">Resumo</h2>
 				<p class="mt-2">
-					A {SITE_NAME} não pede cadastro e não coleta dados pessoais pelas ferramentas. A calculadora funciona inteira no
+					A {SITE_NAME} não pede cadastro de quem procura serviço e não coleta dados pessoais pelas ferramentas. A calculadora funciona inteira no
 					seu navegador. Cookies de medição do Google só com o seu aceite.
 				</p>
 			</section>
@@ -84,10 +84,23 @@ const updatedOn = '17 de dezembro de 2026';
 			</section>
 
 			<section>
+				<h2 class="text-lg font-semibold text-slate-900">Cadastro de prestador</h2>
+				<p class="mt-2">
+					O formulário de <a href={sitePath('cadastro')} class="font-medium text-teal-700 underline underline-offset-4">cadastro</a>
+					pede nome do negócio, WhatsApp, serviços, cidades, uma descrição e, se você quiser, uma foto. Ele é feito no Tally (empresa da Bélgica, sujeita
+					à lei europeia de proteção de dados), onde as respostas ficam guardadas, e eu recebo uma cópia por e-mail. Uso
+					esses dados só para conferir o cadastro, falar com você pelo WhatsApp e, com a sua autorização marcada no
+					formulário, divulgar o seu serviço no site e nos canais do {SITE_NAME} (como Instagram e WhatsApp), com as fotos
+					que você mandar. Você pode pedir para remover a qualquer momento. Se o cadastro não for publicado ou você pedir,
+					apago as respostas.
+				</p>
+			</section>
+
+			<section>
 				<h2 class="text-lg font-semibold text-slate-900">Vitrine de prestadores</h2>
 				<p class="mt-2">
 					Nome, telefone, fotos e descrição de cada prestador são publicados com a autorização dele, dada por escrito, e
-					servem só para divulgar o serviço. O prestador pode pedir para corrigir ou remover o cadastro a qualquer momento,
+					servem só para divulgar o serviço, no site e nos canais do {SITE_NAME}. O prestador pode pedir para corrigir ou remover o cadastro a qualquer momento,
 					pelo WhatsApp abaixo. O {SITE_NAME} não verifica prestadores e não intermedia contratações.
 				</p>
 			</section>

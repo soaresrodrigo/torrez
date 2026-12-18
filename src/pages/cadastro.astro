@@ -1,0 +1,111 @@
+---
+// Signup page for providers: the Tally form embedded, plus WhatsApp for those who prefer it.
+// After a confirmed submission (Tally's own event), counts `cadastro/enviado` and goes to /obrigado/.
+// Visible copy is in Portuguese.
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import { SITE_NAME, TALLY_SIGNUP_FORM, sitePath, whatsappLink } from '../site.ts';
+
+const embed = `https://tally.so/embed/${TALLY_SIGNUP_FORM}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`;
+const direct = `https://tally.so/r/${TALLY_SIGNUP_FORM}`;
+---
+
+<Layout
+	title={`Cadastro grátis de prestador | ${SITE_NAME}`}
+	description={`Presta serviço em Salvador ou Lauro de Freitas? Entre de graça no guia de prestadores do ${SITE_NAME}, com contato direto pelo WhatsApp.`}
+	image="og/guia.jpg"
+	imageAlt={`Guia de prestadores do ${SITE_NAME}`}
+>
+	<Menu />
+	<main id="conteudo" class="bg-slate-50">
+		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
+			<div class="mx-auto max-w-3xl px-4 pb-4 pt-8 sm:px-6 md:pt-12">
+				<nav aria-label="Você está em" class="text-sm text-slate-500">
+					<a href={sitePath('')} class="hover:text-teal-800 hover:underline">{SITE_NAME}</a>
+					<span aria-hidden="true"> › </span>
+					<a href={sitePath('guia-prestadores')} class="hover:text-teal-800 hover:underline">Guia de prestadores</a>
+					<span aria-hidden="true"> › </span>
+					<span class="text-slate-700">Cadastro</span>
+				</nav>
+				<h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Quero aparecer no guia</h1>
+				<p class="mt-3 text-slate-600">
+					Cadastro gratuito para quem presta serviço em Salvador e Lauro de Freitas. Seu card mostra o que você faz e leva o
+					cliente direto para o seu WhatsApp.
+				</p>
+				<ul class="mt-4 space-y-1.5 text-sm text-slate-700">
+					<li class="flex gap-2"><span aria-hidden="true" class="text-teal-700">✓</span> Grátis, sem mensalidade.</li>
+					<li class="flex gap-2"><span aria-hidden="true" class="text-teal-700">✓</span> Eu confiro cada cadastro antes de publicar.</li>
+					<li class="flex gap-2"><span aria-hidden="true" class="text-teal-700">✓</span> Aviso pelo WhatsApp quando o seu card estiver no ar.</li>
+				</ul>
+			</div>
+		</section>
+
+		<div class="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
+			<div id="formulario" data-obrigado={sitePath('obrigado')} class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+				<iframe
+					data-tally-src={embed}
+					loading="lazy"
+					width="100%"
+					height="900"
+					title="Formulário de cadastro de prestador"
+					class="block w-full border-0"></iframe>
+				<noscript>
+					<p class="text-sm text-slate-600">
+						Abra o formulário em <a href={direct} class="font-medium text-teal-700 underline underline-offset-4">tally.so</a>.
+					</p>
+				</noscript>
+			</div>
+			<p class="mt-4 text-sm text-slate-500">
+				Prefere falar direto? <a
+					href={whatsappLink(`Olá! Presto serviço e quero entrar na vitrine do ${SITE_NAME}.`)}
+					target="_blank"
+					rel="noopener"
+					class="font-medium text-teal-700 underline underline-offset-4">Chame no WhatsApp</a
+				>. O formulário é do Tally; veja como os dados são usados na <a
+					href={sitePath('privacidade')}
+					class="font-medium text-teal-700 underline underline-offset-4">página de privacidade</a
+				>.
+			</p>
+		</div>
+	</main>
+</Layout>
+
+<script>
+	import { track } from '../lib/metrics.ts';
+
+	// Tally's script loads the frame and resizes it to the form's height (dynamicHeight); it only resizes frames it loads itself.
+	// If the script is blocked, the frame is loaded directly and keeps its 900 px (with its own scrolling).
+	const frame = document.querySelector<HTMLIFrameElement>('#formulario iframe')!;
+	const loadDirectly = () => {
+		if (!frame.src) frame.src = frame.dataset.tallySrc ?? '';
+	};
+	const s = document.createElement('script');
+	s.src = 'https://tally.so/widgets/embed.js';
+	s.async = true;
+	s.onload = () => {
+		const tally = (window as unknown as { Tally?: { loadEmbeds: () => void } }).Tally;
+		if (tally) tally.loadEmbeds();
+		else loadDirectly();
+	};
+	s.onerror = loadDirectly;
+	document.head.appendChild(s);
+	setTimeout(loadDirectly, 5000);
+
+	// Counts only a submission Tally confirmed (its own message from the frame), then opens /obrigado/.
+	const box = document.querySelector<HTMLElement>('#formulario')!;
+	let sent = false;
+	window.addEventListener('message', (e) => {
+		if (e.origin !== 'https://tally.so' || sent) return;
+		let data: { event?: string } | undefined;
+		try {
+			data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+		} catch {
+			return;
+		}
+		if (data?.event !== 'Tally.FormSubmitted') return;
+		sent = true;
+		track('cadastro/enviado', 'Cadastro de prestador enviado');
+		// A short pause so the counters can send before the page changes.
+		setTimeout(() => location.assign(box.dataset.obrigado ?? '/obrigado/'), 600);
+	});
+</script>

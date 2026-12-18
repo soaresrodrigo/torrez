@@ -90,6 +90,8 @@ export function gaEvent(path: string): { event: string; prestador?: string } | n
 			return { event: 'busca_guia' };
 		case 'categoria':
 			return { event: 'filtro_categoria' };
+		case 'cadastro':
+			return { event: 'cadastro_enviado' };
 		default:
 			return null;
 	}

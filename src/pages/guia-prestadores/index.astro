@@ -23,7 +23,6 @@ const mainCategories = usedCategories.slice(0, VISIBLE_COUNT);
 const others = usedCategories.slice(VISIBLE_COUNT);
 // Channel only to request removal of a listing from this showcase (fake profile, scam). Not for dispute handling.
 const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da vitrine do ${SITE_NAME}. Nome do prestador: `);
-const inviteLink = whatsappLink(`Olá! Presto serviço e quero entrar na vitrine do ${SITE_NAME}.`);
 ---
 
 <Layout
@@ -231,9 +230,7 @@ const inviteLink = whatsappLink(`Olá! Presto serviço e quero entrar na vitrine
 				reveal
 			>
 				<a
-					href={inviteLink}
-					target="_blank"
-					rel="noopener"
+					href={sitePath('cadastro')}
 					class="aperta inline-flex w-fit items-center rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
 				>
 					Quero aparecer aqui

@@ -55,11 +55,7 @@ const columns: { title: string; icon: string; links: Link[] }[] = [
 		links: [
 			{ label: 'Falar no WhatsApp', href: whatsappLink(), external: true },
 			{ label: `Instagram @${INSTAGRAM}`, href: INSTAGRAM_URL, external: true },
-			{
-				label: 'Quero entrar na vitrine',
-				href: whatsappLink(`Olá! Presto serviço e quero entrar na vitrine do ${SITE_NAME}.`),
-				external: true,
-			},
+			{ label: 'Quero entrar na vitrine', href: sitePath('cadastro') },
 			{
 				label: 'Pedir remoção de cadastro',
 				href: whatsappLink(`Olá! Quero pedir a remoção de um cadastro da vitrine do ${SITE_NAME}. Nome do prestador: `),

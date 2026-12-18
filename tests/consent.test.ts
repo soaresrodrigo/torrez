@@ -4,6 +4,9 @@ import { describe, it } from 'node:test';
 import { gaEvent } from '../src/lib/consent.ts';
 
 describe('GA4 events', () => {
+	it('maps a sent provider signup', () => {
+		assert.deepEqual(gaEvent('cadastro/enviado'), { event: 'cadastro_enviado' });
+	});
 	it('maps provider clicks', () => {
 		assert.deepEqual(gaEvent('whatsapp/maria-clara'), { event: 'whatsapp_click', prestador: 'maria-clara' });
 		assert.deepEqual(gaEvent('orcamento/batatae'), { event: 'orcamento_click', prestador: 'batatae' });

@@ -21,6 +21,9 @@ export const GOATCOUNTER = 'torrezbr';
 // Google Tag Manager container (GA4 lives inside it). Only loads after "Aceitar" in the cookie banner. Empty turns it off.
 export const GTM = 'GTM-5F6RCRFK';
 
+// Tally form for providers who want to join the guide (answers stay in Tally, with an email for each one).
+export const TALLY_SIGNUP_FORM = '7XDavL';
+
 // Site base path: '/' (own domain torrez.com.br).
 export const BASE = import.meta.env.BASE_URL;
 /**
