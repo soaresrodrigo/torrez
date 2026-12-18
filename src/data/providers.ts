@@ -74,6 +74,7 @@ const data = [
 		slug: 'italo-fonseca-arquitetura',
 		name: 'Ítalo Fonseca · Arquitetura e Interiores',
 		categories: ['arquitetura'],
+		cities: ['salvador', 'lauro-de-freitas'], // confirmed by him on 18/12/2026
 		description: 'Projeto de interiores, decoração, modelagem e render 3D.',
 		whatsapp: '5571992928085',
 		photo: 'prestadores/italo-fonseca-arquitetura.webp',
