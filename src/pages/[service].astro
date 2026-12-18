@@ -4,6 +4,8 @@
 // what to agree on before hiring and reference prices with source and date. Visible copy is in Portuguese.
 import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
+import ProviderCard from '../components/guide/ProviderCard.astro';
+import ProviderDialogs from '../components/guide/ProviderDialogs.astro';
 import { categoryName } from '../data/categories.ts';
 import { visibleProviders } from '../data/providers.ts';
 import { prices } from '../data/prices.ts';
@@ -32,11 +34,8 @@ const monthYear = (s: string) => {
 	return `${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(m) - 1]}/${y}`;
 };
 
-const assetUrl = (f: string) => (/^https?:/.test(f) ? f : sitePath(f));
-// Paid-plan providers have their own page; free cards are anchors on the guide.
+// Paid-plan providers have their own page; free cards are anchors on the guide (used in the structured data).
 const detailsUrl = (slug: string, plan: string) => (plan === 'pagina' ? sitePath(`guia-prestadores/${slug}`) : `${sitePath('guia-prestadores')}#${slug}`);
-const whatsappUrl = (number: string, name: string) =>
-	`https://wa.me/${number}?text=${encodeURIComponent(`Olá, ${name.split(/[ ·]/)[0]}! Vi seu contato no ${SITE_NAME} (${heading.toLowerCase()}) e queria um orçamento.`)}`;
 
 const pageUrl = new URL(sitePath(page.slug), Astro.site).href;
 const jsonLd = {
@@ -75,7 +74,7 @@ const jsonLd = {
 	<Menu />
 	<main id="conteudo" class="bg-slate-50">
 		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
-			<div class="mx-auto max-w-4xl px-4 pb-6 pt-8 sm:px-6 md:pt-12">
+			<div class="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 md:pt-12">
 				<nav aria-label="Você está em" class="text-sm text-slate-500">
 					<a href={sitePath('')} class="hover:text-teal-800 hover:underline">{SITE_NAME}</a>
 					<span aria-hidden="true"> › </span>
@@ -84,54 +83,56 @@ const jsonLd = {
 					<span class="text-slate-700">{heading}</span>
 				</nav>
 				<h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">{heading}</h1>
-				<p class="mt-3 max-w-2xl leading-7 text-slate-600">{intro}</p>
+				<p class="mt-3 text-slate-600">{intro}</p>
+				<!-- Search inside this page's providers; with no match, offers the same search on the whole guide. -->
+				<form id="busca-servico" role="search" action={sitePath('guia-prestadores')} class="mt-6">
+					<label class="relative block">
+						<span class="sr-only">Buscar entre os {copy.plural}</span>
+						<svg class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+							<circle cx="11" cy="11" r="7"></circle>
+							<path d="m20 20-3.5-3.5"></path>
+						</svg>
+						<input
+							type="search"
+							name="q"
+							data-clarity-mask="true"
+							autocomplete="off"
+							placeholder="Buscar"
+							class="campo-busca min-h-12 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-12 text-base shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-200"
+						/>
+						<button type="button" data-limpar hidden aria-label="Limpar busca" class="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+						</button>
+					</label>
+				</form>
 			</div>
 		</section>
 
-		<div class="mx-auto max-w-4xl space-y-10 px-4 pb-14 sm:px-6">
+		<div class="mx-auto max-w-6xl space-y-10 px-4 pb-14 sm:px-6">
 			<section aria-labelledby="t-lista">
-				<h2 id="t-lista" class="text-xl font-semibold text-slate-900">{providers.length} {copy.plural} em {cityName}</h2>
-				<ul class="mt-4 grid gap-4 sm:grid-cols-2">
-					{
-						providers.map((p) => (
-							<li class="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-								<div class="flex gap-4">
-									{p.photo ? (
-										<img src={assetUrl(p.photo)} alt={`Serviço de ${p.name}`} width="96" height="96" loading="lazy" class="size-24 shrink-0 rounded-xl object-cover" />
-									) : (
-										<div class="grid size-24 shrink-0 place-items-center rounded-xl bg-teal-800 text-2xl font-extrabold text-amber-300" aria-hidden="true">
-											{p.name.slice(0, 2).toUpperCase()}
-										</div>
-									)}
-									<div class="min-w-0">
-										<h3 class="font-semibold leading-snug text-slate-900">{p.name}</h3>
-										<p class="mt-1 text-sm leading-6 text-slate-600">{p.description}</p>
-									</div>
-								</div>
-								<div class="mt-4 flex flex-wrap gap-2">
-									<a
-										href={whatsappUrl(p.whatsapp, p.person ?? p.name)}
-										target="_blank"
-										rel="noopener"
-										data-zap={p.slug}
-										class="aperta inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-									>
-										Chamar no WhatsApp
-									</a>
-									<a href={detailsUrl(p.slug, p.tier)} class="aperta inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-teal-500">
-										Ver detalhes
-									</a>
-								</div>
-							</li>
-						))
-					}
+				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+					<h2 id="t-lista" class="text-xl font-semibold text-slate-900">
+						<span id="contagem" aria-live="polite" data-singular={`1 ${copy.trade}`} data-plural={copy.plural}>{providers.length} {copy.plural}</span> em {cityName}
+					</h2>
+				</div>
+				<ul id="cards" class="grid grid-flow-dense gap-6 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+					{providers.map((p) => <ProviderCard p={p} />)}
 				</ul>
-				<p class="mt-4 text-sm text-slate-500">
+				<div id="vazio" hidden class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+					<p class="font-semibold text-slate-900">Nenhum {copy.trade} desta página com essa busca.</p>
+					<p class="mt-1 text-sm text-slate-600">O guia tem outros serviços e cidades.</p>
+					<a id="buscar-no-guia" href={sitePath('guia-prestadores')} class="aperta mt-4 inline-flex min-h-11 items-center rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800">
+						Buscar no guia todo
+					</a>
+				</div>
+				<p class="mt-6 text-sm text-slate-500">
 					O {SITE_NAME} divulga o contato de quem autorizou, mas não verifica prestadores e não intermedia a contratação. Veja os
-					<a href={sitePath('perguntas')} class="font-medium text-teal-700 underline underline-offset-4">cuidados antes de contratar</a>.
+					<button type="button" data-abrir-cuidados class="font-medium text-teal-700 underline underline-offset-4 hover:text-teal-900">cuidados antes de contratar</button>.
 				</p>
 			</section>
 
+			<!-- Side by side on wide screens, so lines stay short enough to read. -->
+			<div class="grid gap-6 lg:grid-cols-2 lg:items-start">
 			<section aria-labelledby="t-combinar" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
 				<h2 id="t-combinar" class="text-xl font-semibold text-slate-900">O que combinar antes de fechar com um {copy.trade}</h2>
 				<ul class="mt-3 list-disc space-y-2 pl-5 leading-7 text-slate-700">
@@ -171,6 +172,8 @@ const jsonLd = {
 				</p>
 			</section>
 
+			</div>
+
 			<section aria-labelledby="t-mais">
 				<h2 id="t-mais" class="text-xl font-semibold text-slate-900">Outros serviços</h2>
 				<ul class="mt-3 flex flex-wrap gap-2">
@@ -194,9 +197,64 @@ const jsonLd = {
 	</main>
 </Layout>
 
-<script>
-	import { track } from '../lib/metrics.ts';
-	for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-zap]')) {
-		a.addEventListener('click', () => track(`whatsapp/${a.dataset.zap}`, `WhatsApp: ${a.dataset.zap}`));
+<ProviderDialogs />
+
+<style>
+	/* We use our own clear button, not the browser's. */
+	.campo-busca::-webkit-search-cancel-button {
+		display: none;
 	}
+</style>
+
+<script>
+	import { matches, normalize } from '../lib/guide/filter.ts';
+	import { track } from '../lib/metrics.ts';
+
+	// Live search over this page's cards (same matching as the guide). Enter with no match goes to the guide.
+	const form = document.querySelector<HTMLFormElement>('#busca-servico')!;
+	const field = form.elements.namedItem('q') as HTMLInputElement;
+	const clear = form.querySelector<HTMLButtonElement>('[data-limpar]')!;
+	const count = document.querySelector<HTMLElement>('#contagem')!;
+	const empty = document.querySelector<HTMLElement>('#vazio')!;
+	const toGuide = document.querySelector<HTMLAnchorElement>('#buscar-no-guia')!;
+	const items = [...document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')].map((el) => ({
+		el,
+		categories: (el.dataset.categorias ?? '').split(' '),
+		index: el.dataset.indice ?? '',
+	}));
+
+	function apply() {
+		const q = field.value;
+		let n = 0;
+		for (const i of items) {
+			i.el.hidden = !matches(i, q, '');
+			if (!i.el.hidden) n++;
+		}
+		clear.hidden = q.length === 0;
+		empty.hidden = n > 0;
+		count.textContent = n === 1 ? (count.dataset.singular ?? '') : `${n} ${count.dataset.plural}`;
+		const url = new URL(toGuide.href);
+		q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
+		toGuide.href = url.href;
+	}
+	field.addEventListener('input', apply);
+	clear.addEventListener('click', () => {
+		field.value = '';
+		field.focus();
+		apply();
+	});
+	// Enter: stays on the page while something matches; otherwise the form goes to the guide with ?q=.
+	form.addEventListener('submit', (e) => {
+		if (items.some((i) => !i.el.hidden)) e.preventDefault();
+	});
+
+	// Metrics: same `busca/<term>` as the guide (normalized term, after 1.5 s idle).
+	let debounce: ReturnType<typeof setTimeout> | undefined;
+	field.addEventListener('input', () => {
+		clearTimeout(debounce);
+		debounce = setTimeout(() => {
+			const term = normalize(field.value).trim().slice(0, 40);
+			if (term.length >= 3) track(`busca/${term}`, `Busca: ${term}`);
+		}, 1500);
+	});
 </script>

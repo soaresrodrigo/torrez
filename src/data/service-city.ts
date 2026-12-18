@@ -18,7 +18,7 @@ export interface ServiceCopy {
 	intro: string;
 	/** What to agree on before hiring. */
 	checklist: string[];
-	/** Ids from src/data/precos.ts with a reference range (ranges only, never a single quote). */
+	/** Ids from src/data/prices.ts with a reference range (ranges only, never a single quote). */
 	prices: string[];
 }
 

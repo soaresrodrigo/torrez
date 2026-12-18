@@ -73,9 +73,9 @@ const columns: { title: string; icon: string; links: Link[] }[] = [
 ---
 
 <footer class="bg-slate-900 text-slate-300">
-	<div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+	<div class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-6 py-14 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
 		<!-- Marca -->
-		<div class="sm:col-span-2 lg:col-span-1">
+		<div class="col-span-2 lg:col-span-1">
 			<a href={sitePath('')} class="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-white">
 				<Logo class="h-9 w-auto" />{SITE_NAME}
 			</a>
@@ -139,9 +139,9 @@ const columns: { title: string; icon: string; links: Link[] }[] = [
 						{col.links.map((l) => (
 							<li>
 								{l.comingSoon ? (
-									<span class="inline-flex items-center gap-2 text-slate-500">
+									<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500">
 										{l.label}
-										<span class="rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">em breve</span>
+										<span class="whitespace-nowrap rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">em breve</span>
 									</span>
 								) : (
 									<a

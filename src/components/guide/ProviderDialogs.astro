@@ -1,0 +1,132 @@
+---
+// "ler mais" popover and safety-tips dialog shared by the guide and the service + city pages.
+// Behaviour in src/scripts/provider-cards.ts.
+import { SITE_NAME, sitePath } from '../../site.ts';
+---
+
+<!-- Safety-tips dialog: shows on the first click on a provider's WhatsApp (and through the notice link) -->
+<!-- "ler mais" popover: the provider's full text, above the page (the card does not grow). On mobile, slides up from the bottom. -->
+<dialog id="sobre" data-guide={sitePath('guia-prestadores')} aria-labelledby="sobre-titulo" class="sobre m-auto overflow-hidden w-[min(34rem,calc(100%-2rem))] rounded-3xl bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60">
+	<!-- Scrolling lives in an inner box: the dialog clips the corners, so the scrollbar is rounded too -->
+	<div data-rolagem class="rolagem max-h-[90vh] overflow-y-auto">
+	<!-- Close button pinned to the corner (stays visible while scrolling the photo and text) -->
+	<div class="sticky top-0 z-10 flex h-0 justify-end gap-2">
+		<button type="button" id="sobre-copiar" data-copiar-link="" aria-label="Copiar link deste prestador" class="copiar-link relative my-3 grid size-10 place-items-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-900/10 hover:text-teal-700">
+			<svg class="icone-link size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
+			<svg class="icone-ok size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+		</button>
+		<button type="button" data-fechar-sobre aria-label="Fechar" class="m-3 grid size-10 place-items-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-900/10 hover:text-slate-950">
+			<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+		</button>
+	</div>
+	<!-- Popover photos: one (free) or several as slides (golden) -->
+	<div id="sobre-galeria" hidden class="relative bg-slate-100">
+		<div data-trilho-balao class="trilho flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"></div>
+		<button type="button" data-balao-anterior aria-label="Foto anterior" class="seta-balao left-3">
+			<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+		</button>
+		<button type="button" data-balao-proxima aria-label="Próxima foto" class="seta-balao right-3">
+			<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+		</button>
+		<div data-pontos-balao class="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-slate-900/50 px-2 py-1"></div>
+	</div>
+	<div class="p-6 sm:p-7">
+		<div class="flex items-start justify-between gap-4">
+			<h2 id="sobre-titulo" class="pr-12 text-xl font-bold leading-snug text-slate-900"></h2>
+		</div>
+		<div id="sobre-categorias" class="mt-3"></div>
+		<p id="sobre-texto" class="mt-4 whitespace-pre-line text-[15px] leading-7 text-slate-600"></p>
+		<!-- Buttons stuck to the popover bottom: on mobile they show without scrolling to the end of the text -->
+		<div class="sticky bottom-0 -mx-6 -mb-6 mt-6 flex flex-col gap-2 border-t border-slate-100 bg-white px-6 pb-5 pt-3 sm:-mx-7 sm:-mb-7 sm:flex-row sm:px-7">
+			<!-- Golden card only: goes to the provider's own page -->
+			<a id="sobre-ver-mais" hidden href="#" class="aperta flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-700">
+				Ver mais <span aria-hidden="true">→</span>
+			</a>
+			<a id="sobre-whatsapp" href="#" target="_blank" rel="noopener" class="aperta flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-semibold text-white hover:bg-emerald-600">
+			<svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" /></svg>
+			Chamar no WhatsApp
+		</a>
+		</div>
+	</div>
+	</div>
+</dialog>
+
+<dialog id="cuidados" aria-labelledby="cuidados-titulo" class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-3xl bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60">
+	<div class="p-6 sm:p-7">
+		<div class="flex items-center gap-3 text-amber-700">
+			<span class="grid size-11 place-items-center rounded-full bg-amber-100"><svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg></span>
+			<h2 id="cuidados-titulo" class="text-xl font-bold text-slate-900">Antes de chamar, alguns cuidados</h2>
+		</div>
+		<p class="mt-4 text-sm leading-6 text-slate-600">
+			O {SITE_NAME} só divulga o contato que o próprio prestador informou. <strong class="text-slate-900">Ninguém aqui é verificado</strong>
+			e a contratação é direto entre você e ele.
+		</p>
+		<ul class="mt-4 space-y-2.5 text-sm leading-6">
+			<li class="flex gap-2"><span aria-hidden="true">💸</span><span><strong>Não pague adiantado</strong> a quem você não conhece. Se precisar de sinal, que seja pequeno e com recibo.</span></li>
+			<li class="flex gap-2"><span aria-hidden="true">📸</span><span>Peça <strong>fotos de trabalhos e contato de clientes</strong> anteriores, de preferência vizinhos.</span></li>
+			<li class="flex gap-2"><span aria-hidden="true">📝</span><span>Combine <strong>preço, prazo e material por escrito</strong> no WhatsApp antes de começar.</span></li>
+			<li class="flex gap-2"><span aria-hidden="true">🔑</span><span>Visita em casa: <strong>avise a portaria</strong> e, se puder, tenha alguém junto.</span></li>
+			<li class="flex gap-2"><span aria-hidden="true">🚩</span><span>Desconfie de preço muito abaixo do normal, pressa para fechar ou pedido de dados bancários e senhas.</span></li>
+		</ul>
+		<p class="mt-4 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+			O {SITE_NAME} não resolve problemas entre você e o prestador. Golpe: boletim de ocorrência. Problema com serviço: Procon
+			ou consumidor.gov.br.
+		</p>
+		<div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+			<button type="button" data-fechar-cuidados class="aperta min-h-11 rounded-xl border border-slate-300 px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Voltar</button>
+			<a id="cuidados-seguir" href="#" target="_blank" rel="noopener" class="aperta inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white hover:bg-emerald-700">Entendi, abrir o WhatsApp</a>
+		</div>
+	</div>
+</dialog>
+
+<style>
+	/* With a modal open (popover or care tips), the page behind does not scroll. Reserving the scrollbar gutter keeps the page from "jumping". */
+	:global(html) {
+		scrollbar-gutter: stable;
+	}
+	:global(html:has(dialog[open])) {
+		overflow: hidden;
+	}
+	:global(dialog) {
+		overscroll-behavior: contain;
+	}
+
+	/* Popover slide arrows (same amber as the golden card carousel) */
+	.seta-balao {
+		position: absolute;
+		top: 50%;
+		translate: 0 -50%;
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 9999px;
+		background: var(--color-amber-400);
+		color: var(--color-slate-900);
+		box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+	}
+	.seta-balao:hover {
+		background: var(--color-amber-300);
+	}
+	.seta-balao[hidden] {
+		display: none;
+	}
+
+	/* The "ler mais" popover becomes a drawer on mobile */
+	@media (max-width: 639px) {
+		:global(dialog.sobre) {
+			margin: auto 0 0;
+			width: 100%;
+			max-width: 100%;
+			max-height: 85vh;
+		}
+		:global(dialog.sobre .rolagem) {
+			max-height: 85vh;
+			border-radius: 1.5rem 1.5rem 0 0;
+		}
+	}
+</style>
+
+<script>
+	import '../../scripts/provider-cards.ts';
+</script>
