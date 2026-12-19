@@ -303,9 +303,12 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 	const openButton = bar.querySelector<HTMLButtonElement>('#orcar-abrir')!;
 	const service = dialog.querySelector<HTMLTextAreaElement>('#orcar-texto')!;
 	const list = dialog.querySelector<HTMLUListElement>('#orcar-lista')!;
+	const closeButton = dialog.querySelector<HTMLButtonElement>('[data-fechar-orcar]')!;
 	const rowTemplate = dialog.querySelector<HTMLTemplateElement>('#orcar-item')!;
 	const cookieBanner = document.querySelector<HTMLElement>('#aviso-cookies');
 	const sent = new Set<string>();
+	// On touch screens a focused text field opens the keyboard, which covers the send buttons.
+	const isTouch = () => matchMedia('(pointer: coarse)').matches;
 	let selected: string[] = [];
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -389,7 +392,7 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 					select(slug, false);
 					row.remove();
 					if (selected.length === 0) closeToCard(slug);
-					else service.focus();
+					else (isTouch() ? closeButton : service).focus();
 				});
 				return row;
 			}),
@@ -406,10 +409,12 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 
 	openButton.addEventListener('click', () => {
 		fillList();
+		// Without autofocus the dialog focuses its first button (close).
+		service.autofocus = !isTouch();
 		dialog.showModal();
 		track('orcamento-multiplo', `Orçamento múltiplo (${selected.length} ${selected.length === 1 ? 'prestador' : 'prestadores'})`);
 	});
-	dialog.querySelector('[data-fechar-orcar]')!.addEventListener('click', () => dialog.close());
+	closeButton.addEventListener('click', () => dialog.close());
 	dialog.addEventListener('click', (e) => {
 		if (e.target === dialog) dialog.close();
 	});
