@@ -1,5 +1,5 @@
 // Open Graph preview images for the main pages, in the same design as the site-wide preview.
-// Usage: node scripts/generate-og-pages.mjs  →  public/og/guia.jpg and public/og/calculadora.jpg (1200×630)
+// Usage: node scripts/generate-og-pages.mjs  →  one JPG per page in public/og/ (1200×630)
 // The text on the images is in Portuguese (it is what people see when the link is shared).
 import sharp from 'sharp';
 
@@ -28,6 +28,13 @@ const pages = [
 		size: 54,
 		rows: ['Quanto material comprar e', 'quanto custa a mão de obra'],
 		footer: 'Grátis, sem cadastro · resultado em link para compartilhar',
+	},
+	{
+		file: 'public/og/checklist-vistoria.jpg',
+		title: 'Checklist de vistoria',
+		size: 54,
+		rows: ['O que conferir antes de', 'receber as chaves'],
+		footer: 'Entrega de apartamento · PDF grátis para baixar',
 	},
 ];
 

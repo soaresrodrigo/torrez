@@ -10,6 +10,7 @@ import { CITIES, DEFAULT_CITY } from '../../data/cities.ts';
 import { visibleProviders } from '../../data/providers.ts';
 import { SITE_NAME, sitePath, whatsappLink } from '../../site.ts';
 import { serviceCityPages } from '../../data/service-city.ts';
+import { CHECKLIST_PAGE } from '../../lib/seo.ts';
 
 const items = visibleProviders(import.meta.env.DEV);
 // Shortcuts to the service + city pages (/pintor-em-salvador/).
@@ -39,6 +40,9 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores <span class="block text-xl font-semibold text-teal-700 md:text-2xl">em Salvador e Lauro de Freitas</span></h1>
 				<p class="anima-entrar mt-3 text-slate-600" style="--atraso: 80ms">
 					Prestadores de serviço de todo tipo: reforma, festas, comida, veterinária, informática e mais. Veja o que cada um faz e fale direto pelo WhatsApp.
+				</p>
+				<p class="anima-entrar mt-2 text-sm text-slate-500" style="--atraso: 100ms">
+					Vai receber as chaves? <a href={sitePath(CHECKLIST_PAGE.slug)} class="font-medium text-teal-700 underline underline-offset-4 hover:text-teal-900">Baixe o checklist de vistoria</a>
 				</p>
 
 				{
