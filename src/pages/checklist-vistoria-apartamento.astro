@@ -44,7 +44,7 @@ const printedUrl = new URL(sitePath(CHECKLIST_PAGE.slug), Astro.site).href;
 
 			{
 				CHECKLIST.map((theme) => (
-					<section aria-labelledby={`tema-${theme.id}`} class="mt-6 rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6 print:mt-4 print:p-0 print:ring-0">
+					<section aria-labelledby={`tema-${theme.id}`} class="mt-6 break-inside-avoid rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6 print:mt-4 print:p-0 print:ring-0">
 						<h2 id={`tema-${theme.id}`} class="break-after-avoid text-xl font-bold text-slate-900 print:text-base">{theme.title}</h2>
 						<ul class="mt-2">
 							{theme.items.map((item) => (
