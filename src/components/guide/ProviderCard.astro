@@ -9,12 +9,15 @@
 import { CATEGORIES, categoryName } from '../../data/categories.ts';
 import type { Provider } from '../../data/providers.ts';
 import { normalize } from '../../lib/guide/filter.ts';
+import { greeting, greetingName, whatsappUrl } from '../../lib/guide/multi-quote.ts';
 import { SITE_NAME, sitePath } from '../../site.ts';
 
 interface Props {
 	p: Provider;
+	/** Shows the "Pedir orçamento" checkbox (guide page only). */
+	selectable?: boolean;
 }
-const { p } = Astro.props;
+const { p, selectable = false } = Astro.props;
 
 const paid = p.tier === 'pagina';
 const draft = p.status === 'pendente';
@@ -22,12 +25,8 @@ const url = (f: string) => (/^https?:/.test(f) ? f : sitePath(f));
 // A full page with several photos gets a carousel; everything else shows a single photo.
 const gallery = (paid && p.photos?.length ? p.photos : p.photo ? [p.photo] : []).map(url);
 const slider = gallery.length > 1;
-// Greeting: name of whoever answers (`person` field) or, without it, the first name on the card.
-// WhatsApp greeting: always the business name (what comes before the "·"), Rodrigo's decision on 14/12/2026.
-// A very long name becomes just "Olá!". The `person` field is kept, but does not go into the greeting.
-const company = p.name.split('·')[0].trim().replace(/[!.,;:]+$/, ''); // "Batataê!" does not become "Batataê!!"
-const greetingName = company.length <= 30 ? company : '';
-const firstName = greetingName || p.name;
+// WhatsApp greeting: always the business name, see greetingName() in lib/guide/multi-quote.ts.
+const firstName = greetingName(p.name) || p.name;
 const initials = p.name
 	.split(/[\s·]+/)
 	.filter((s) => /^\p{L}/u.test(s) && s.length > 2) // skips "de", "e", "da"...
@@ -38,7 +37,7 @@ const initials = p.name
 const synonyms = CATEGORIES.filter((c) => p.categories.includes(c.id)).flatMap((c) => [c.name, ...c.synonyms]);
 // The full text (longDescription) is also searchable, even though it only shows in the "ler mais" popover.
 const index = normalize([p.name, p.description, (p.longDescription ?? '').replaceAll('*', ''), p.neighborhood ?? '', ...synonyms, ...p.tags].join(' '));
-const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(greetingName ? `Olá, ${greetingName}! Vi o seu serviço no ${SITE_NAME}.` : `Olá! Vi o seu serviço no ${SITE_NAME}.`)}`;
+const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 ---
 
 <li
@@ -249,6 +248,24 @@ const whats = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(greetingNam
 			)
 		}
 	</div>
+	{
+		selectable && (
+			<div class="mt-auto pt-3">
+				<label class="marcar flex min-h-11 items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-700 transition hover:border-teal-500 has-checked:border-teal-700 has-checked:bg-teal-50 has-checked:text-teal-900">
+					<input
+						type="checkbox"
+						autocomplete="off"
+						data-orcar={p.slug}
+						data-orcar-nome={p.name}
+						data-orcar-numero={p.whatsapp}
+						aria-label={`Pedir orçamento a ${p.name}`}
+						class="size-5 shrink-0 accent-teal-700"
+					/>
+					Pedir orçamento
+				</label>
+			</div>
+		)
+	}
 	</div>
 </li>
 

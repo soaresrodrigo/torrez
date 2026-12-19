@@ -2,8 +2,10 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
+import { MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
 import { tagLink } from '../lib/traffic-source.ts';
+import { SITE_NAME } from '../site.ts';
 
 // "ler mais" popover: shows the button only where the text was cut or there is a full text.
 const about = document.querySelector<HTMLDialogElement>('#sobre')!;
@@ -191,11 +193,22 @@ const alreadySeen = () => {
 		return false;
 	}
 };
-function openCareDialog(href?: string) {
+// Set when what follows the tips is not a plain link (multiple quote: the URL has the typed text,
+// so it must not sit in an href, where analytics would read it as an outbound click).
+let afterCare: (() => void) | undefined;
+function openCareDialog(href?: string, action?: () => void) {
 	if (!href) proceed.dataset.slug = '';
-	proceed.hidden = !href;
-	if (href) proceed.href = href;
+	afterCare = action;
+	proceed.hidden = !href && !action;
+	proceed.href = href ?? '#';
 	careDialog.showModal();
+}
+function rememberCare() {
+	try {
+		localStorage.setItem(STORAGE_KEY, '1');
+	} catch {
+		/* no storage: the dialog shows up again next time */
+	}
 }
 document.addEventListener('click', (e) => {
 	const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-whatsapp]');
@@ -209,13 +222,15 @@ document.addEventListener('click', (e) => {
 	proceed.dataset.slug = link.dataset.whatsapp ?? '';
 	openCareDialog(link.href);
 });
-proceed.addEventListener('click', () => {
-	if (proceed.dataset.slug) track(`whatsapp/${proceed.dataset.slug}`, `WhatsApp: ${proceed.dataset.slug}`);
-	try {
-		localStorage.setItem(STORAGE_KEY, '1');
-	} catch {
-		/* no storage: the dialog shows up again next time */
+proceed.addEventListener('click', (e) => {
+	rememberCare();
+	if (afterCare) {
+		e.preventDefault();
+		careDialog.close();
+		afterCare();
+		return;
 	}
+	if (proceed.dataset.slug) track(`whatsapp/${proceed.dataset.slug}`, `WhatsApp: ${proceed.dataset.slug}`);
 	careDialog.close();
 });
 document.querySelector('[data-fechar-cuidados]')!.addEventListener('click', () => careDialog.close());
@@ -278,3 +293,121 @@ document.addEventListener('click', (e) => {
 	track(`categoria/${id}`, `Categoria: ${id}`);
 	location.href = `${about.dataset.guide}?cat=${encodeURIComponent(id)}`;
 });
+
+// Quote from up to 3 providers (guide page only; markup in components/guide/MultiQuote.astro).
+// Nothing is stored: the selection, the "Enviado" marks and the typed text live only while the page is open.
+function initMultiQuote(dialog: HTMLDialogElement) {
+	const bar = document.querySelector<HTMLElement>('#orcar-barra')!;
+	const barCount = bar.querySelector<HTMLElement>('#orcar-contagem')!;
+	const barNotice = bar.querySelector<HTMLElement>('#orcar-aviso')!;
+	const openButton = bar.querySelector<HTMLButtonElement>('#orcar-abrir')!;
+	const service = dialog.querySelector<HTMLTextAreaElement>('#orcar-texto')!;
+	const list = dialog.querySelector<HTMLUListElement>('#orcar-lista')!;
+	const rowTemplate = dialog.querySelector<HTMLTemplateElement>('#orcar-item')!;
+	const cookieBanner = document.querySelector<HTMLElement>('#aviso-cookies');
+	const sent = new Set<string>();
+	let selected: string[] = [];
+	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+	// The card (not its "Relacionados" copy) is the source of name and number, even when a search hides it.
+	const box = (slug: string) => document.querySelector<HTMLInputElement>(`#cards input[data-orcar="${CSS.escape(slug)}"]`)!;
+	const boxes = () => document.querySelectorAll<HTMLInputElement>('input[data-orcar]');
+
+	// Keeps the bar above the cookie banner and leaves room at the end of the page so it never covers the footer.
+	function placeBar() {
+		const banner = cookieBanner && !cookieBanner.hidden ? cookieBanner : null;
+		bar.style.bottom = banner ? `${innerHeight - banner.getBoundingClientRect().top + 8}px` : '';
+		document.body.style.paddingBottom = bar.hidden ? '' : `${bar.offsetHeight + 24}px`;
+	}
+	function hideNotice() {
+		clearTimeout(noticeTimer);
+		barNotice.textContent = '';
+	}
+	function render() {
+		for (const b of boxes()) b.checked = selected.includes(b.dataset.orcar!);
+		bar.hidden = selected.length === 0;
+		barCount.textContent = `${selected.length} de ${MAX_SELECTED} ${selected.length === 1 ? 'selecionado' : 'selecionados'}`;
+		if (selected.length < MAX_SELECTED) hideNotice();
+		placeBar();
+	}
+	function select(slug: string, checked: boolean) {
+		const result = toggleSelection(selected, slug, checked);
+		selected = result.selected;
+		if (!checked) sent.delete(slug);
+		render();
+		if (result.full) {
+			hideNotice();
+			// Cleared first and written a moment later, so screen readers announce it every time.
+			noticeTimer = setTimeout(() => {
+				barNotice.textContent = `Dá para pedir a até ${MAX_SELECTED} prestadores por vez.`;
+				placeBar();
+				noticeTimer = setTimeout(() => {
+					hideNotice();
+					placeBar();
+				}, 4000);
+			}, 50);
+		}
+	}
+
+	function markSent(button: HTMLButtonElement, name: string) {
+		button.textContent = 'Enviado ✓';
+		button.setAttribute('aria-label', `Enviado para ${name}. Enviar de novo no WhatsApp`);
+		button.dataset.enviado = '';
+	}
+	function send(slug: string, button: HTMLButtonElement) {
+		const { orcarNome: name = '', orcarNumero: phone = '' } = box(slug).dataset;
+		window.open(whatsappUrl(phone, quoteMessage(name, SITE_NAME, service.value)), '_blank', 'noopener');
+		track(`orcamento-multiplo/${slug}`, `Orçamento múltiplo: ${slug}`);
+		sent.add(slug);
+		markSent(button, name);
+	}
+	function fillList() {
+		list.replaceChildren(
+			...selected.map((slug) => {
+				const row = rowTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+				const name = box(slug).dataset.orcarNome ?? '';
+				row.querySelector('[data-nome]')!.textContent = name;
+				const sendButton = row.querySelector<HTMLButtonElement>('[data-enviar]')!;
+				sendButton.setAttribute('aria-label', `Enviar no WhatsApp para ${name}`);
+				if (sent.has(slug)) markSent(sendButton, name);
+				sendButton.addEventListener('click', () => {
+					if (alreadySeen()) send(slug, sendButton);
+					else openCareDialog(undefined, () => send(slug, sendButton));
+				});
+				const removeButton = row.querySelector<HTMLButtonElement>('[data-remover]')!;
+				removeButton.setAttribute('aria-label', `Remover ${name} da lista`);
+				removeButton.addEventListener('click', () => {
+					select(slug, false);
+					row.remove();
+					if (selected.length === 0) dialog.close();
+					else service.focus();
+				});
+				return row;
+			}),
+		);
+	}
+
+	document.addEventListener('change', (e) => {
+		const input = e.target as HTMLInputElement;
+		if (input.dataset?.orcar) select(input.dataset.orcar, input.checked);
+	});
+	// "Relacionados" copies are rebuilt on every search: they need the current marks.
+	const related = document.querySelector('#cards-relacionados');
+	if (related) new MutationObserver(render).observe(related, { childList: true });
+
+	openButton.addEventListener('click', () => {
+		fillList();
+		dialog.showModal();
+		track('orcamento-multiplo', `Orçamento múltiplo (${selected.length} ${selected.length === 1 ? 'prestador' : 'prestadores'})`);
+	});
+	dialog.querySelector('[data-fechar-orcar]')!.addEventListener('click', () => dialog.close());
+	dialog.addEventListener('click', (e) => {
+		if (e.target === dialog) dialog.close();
+	});
+
+	if (cookieBanner) new MutationObserver(placeBar).observe(cookieBanner, { attributes: true, attributeFilter: ['hidden'] });
+	addEventListener('resize', placeBar);
+	render();
+}
+const quoteDialog = document.querySelector<HTMLDialogElement>('#orcamento-multiplo');
+if (quoteDialog) initMultiQuote(quoteDialog);
