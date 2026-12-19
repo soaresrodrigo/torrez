@@ -2,7 +2,7 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
-import { focusTarget, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
+import { barBottom, focusTarget, footerRoom, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
 import { tagLink } from '../lib/traffic-source.ts';
 import { SITE_NAME } from '../site.ts';
@@ -306,6 +306,7 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 	const closeButton = dialog.querySelector<HTMLButtonElement>('[data-fechar-orcar]')!;
 	const rowTemplate = dialog.querySelector<HTMLTemplateElement>('#orcar-item')!;
 	const cookieBanner = document.querySelector<HTMLElement>('#aviso-cookies');
+	const footer = document.querySelector<HTMLElement>('body > footer');
 	const sent = new Set<string>();
 	// On touch screens a focused text field opens the keyboard, which covers the send buttons.
 	const isTouch = () => matchMedia('(pointer: coarse)').matches;
@@ -328,8 +329,8 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 	// Keeps the bar above the cookie banner and leaves room at the end of the page so it never covers the footer.
 	function placeBar() {
 		const banner = cookieBanner && !cookieBanner.hidden ? cookieBanner : null;
-		bar.style.bottom = banner ? `${innerHeight - banner.getBoundingClientRect().top + 8}px` : '';
-		document.body.style.paddingBottom = bar.hidden ? '' : `${bar.offsetHeight + 24}px`;
+		bar.style.bottom = barBottom(banner && { height: banner.offsetHeight, offset: parseFloat(getComputedStyle(banner).bottom) || 0 });
+		if (footer) footer.style.paddingBottom = footerRoom(bar.offsetHeight); // a hidden bar measures 0
 	}
 	function hideNotice() {
 		clearTimeout(noticeTimer);
