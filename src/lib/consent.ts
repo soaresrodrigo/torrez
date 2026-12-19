@@ -92,6 +92,8 @@ export function gaEvent(path: string): { event: string; prestador?: string } | n
 			return { event: 'filtro_categoria' };
 		case 'cadastro':
 			return { event: 'cadastro_enviado' };
+		case 'checklist':
+			return { event: 'checklist_download' };
 		default:
 			return null;
 	}

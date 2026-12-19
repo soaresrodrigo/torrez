@@ -13,6 +13,10 @@ describe('GA4 events', () => {
 		assert.deepEqual(gaEvent('link/batatae'), { event: 'link_copiado', prestador: 'batatae' });
 	});
 
+	it('maps the checklist download', () => {
+		assert.deepEqual(gaEvent('checklist/vistoria'), { event: 'checklist_download' });
+	});
+
 	it('never sends the search text', () => {
 		assert.deepEqual(gaEvent('busca/joao 71 99999-0000'), { event: 'busca_guia' });
 	});

@@ -1,0 +1,99 @@
+---
+// Move-in inspection checklist (issue #11). Nothing is asked, stored or sent: the boxes are only visual
+// (buttons with role="checkbox", not form fields). Content in src/data/checklist-vistoria.ts.
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import { CHECKLIST, CHECKLIST_TIPS, CHECKLIST_WARNING } from '../data/checklist-vistoria.ts';
+import { CHECKLIST_PAGE } from '../lib/seo.ts';
+import { SITE_NAME, sitePath } from '../site.ts';
+
+const guide = sitePath('guia-prestadores');
+const printedUrl = new URL(sitePath(CHECKLIST_PAGE.slug), Astro.site).href;
+---
+
+<Layout
+	title={CHECKLIST_PAGE.title}
+	description={CHECKLIST_PAGE.description}
+	image={CHECKLIST_PAGE.image}
+	imageAlt={`Checklist de vistoria de apartamento novo, do ${SITE_NAME}`}
+>
+	<Menu />
+	<main id="conteudo" class="bg-slate-50 print:bg-white">
+		<div class="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 md:pt-14 print:max-w-none print:p-0">
+			<h1 class="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl print:text-2xl">Checklist de vistoria de apartamento</h1>
+			<p class="mt-3 text-slate-600">Confira cômodo por cômodo antes de receber as chaves. Grátis e sem cadastro.</p>
+			<p class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950">{CHECKLIST_WARNING}</p>
+
+			<div class="mt-5 flex flex-col gap-2 sm:flex-row print:hidden">
+				<a
+					href={sitePath(CHECKLIST_PAGE.pdf)}
+					download
+					data-baixar-checklist
+					class="aperta inline-flex min-h-12 items-center justify-center rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
+				>
+					Baixar PDF
+				</a>
+				<button type="button" data-imprimir class="aperta inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 hover:border-teal-500">
+					Imprimir / salvar
+				</button>
+			</div>
+
+			<ul class="mt-6 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-600">
+				{CHECKLIST_TIPS.map((tip) => <li>{tip}</li>)}
+			</ul>
+
+			{
+				CHECKLIST.map((theme) => (
+					<section aria-labelledby={`tema-${theme.id}`} class="mt-6 rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6 print:mt-4 print:p-0 print:ring-0">
+						<h2 id={`tema-${theme.id}`} class="break-after-avoid text-xl font-bold text-slate-900 print:text-base">{theme.title}</h2>
+						<ul class="mt-2">
+							{theme.items.map((item) => (
+								<li class="break-inside-avoid">
+									<button type="button" role="checkbox" aria-checked="false" data-item class="group flex min-h-11 w-full items-start gap-3 py-2 text-left text-[15px] leading-6 text-slate-700 print:min-h-0 print:py-0.5 print:text-xs">
+										<span aria-hidden="true" class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 border-slate-400 text-sm leading-none text-transparent group-aria-checked:border-teal-700 group-aria-checked:bg-teal-700 group-aria-checked:text-white print:size-3.5 print:rounded-sm print:border">✓</span>
+										<span>{item}</span>
+									</button>
+								</li>
+							))}
+						</ul>
+						<a href={`${guide}?cat=${theme.category}`} class="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-900 print:hidden">
+							{theme.linkLabel}
+						</a>
+					</section>
+				))
+			}
+
+			<p class="mt-8 text-sm text-slate-600 print:hidden">
+				Achou algo para consertar? <a href={guide} class="font-semibold text-teal-700 underline underline-offset-4">Veja o guia de prestadores</a>.
+			</p>
+			<p class="mt-4 hidden text-xs text-slate-600 print:block">{printedUrl} | Guia de prestadores: {new URL(guide, Astro.site).href}</p>
+		</div>
+	</main>
+</Layout>
+
+<style is:global>
+	/* Clean print: only the checklist (no menu, footer, cookie banner or skip link). */
+	@media print {
+		body:has([data-imprimir]) > header,
+		body:has([data-imprimir]) > footer,
+		body:has([data-imprimir]) > #aviso-cookies,
+		body:has([data-imprimir]) > a[href='#conteudo'] {
+			display: none !important;
+		}
+		body:has([data-imprimir]) [aria-checked] > span:first-child {
+			print-color-adjust: exact;
+			-webkit-print-color-adjust: exact;
+		}
+	}
+</style>
+
+<script>
+	import { track } from '../lib/metrics.ts';
+
+	// Marks only last while the page is open: nothing is saved.
+	for (const item of document.querySelectorAll<HTMLButtonElement>('[data-item]')) {
+		item.addEventListener('click', () => item.setAttribute('aria-checked', String(item.getAttribute('aria-checked') !== 'true')));
+	}
+	document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+	document.querySelector('[data-baixar-checklist]')?.addEventListener('click', () => track('checklist/vistoria', 'Checklist de vistoria: PDF'));
+</script>

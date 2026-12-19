@@ -51,4 +51,6 @@ export const CHECKLIST_PAGE = {
 	title: 'Checklist de vistoria de apartamento novo (PDF) | Torre Z',
 	description: 'Checklist de vistoria de entrega de apartamento, cômodo por cômodo, com PDF grátis para baixar. Confira antes de receber as chaves.',
 	image: 'og/checklist-vistoria.jpg',
+	/** Built from the checklist data by src/pages/checklist-vistoria-apartamento.pdf.ts. */
+	pdf: 'checklist-vistoria-apartamento.pdf',
 };
