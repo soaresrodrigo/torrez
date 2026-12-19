@@ -565,7 +565,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		});
 	}
 
-	function apply(persist = true) {
+	function apply(persist = true, typing = false) {
 		const q = field.value;
 		const cat = currentCategory();
 		const city = citySelect.value;
@@ -593,13 +593,25 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		previousCount = text;
 		countEl.textContent = text;
 		if (persist) {
-			const url = new URL(location.href);
-			setSearchParam(url, q);
-			cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
-			// City: only goes in the link when it is not the preselected one ("todas" when all cities were chosen).
-			city === INITIAL_CITY ? url.searchParams.delete('cidade') : url.searchParams.set('cidade', city || 'todas');
-			history.replaceState(null, '', url);
+			clearTimeout(urlTimer);
+			// While typing, the address waits for a pause: written key by key, the start of a phone or e-mail
+			// ("fulano", before the "@") would be there for a moment, where the counters can read it.
+			if (typing) urlTimer = setTimeout(saveAddress, 1000);
+			else saveAddress();
 		}
+	}
+
+	let urlTimer: ReturnType<typeof setTimeout> | undefined;
+	function saveAddress() {
+		clearTimeout(urlTimer);
+		const cat = currentCategory();
+		const city = citySelect.value;
+		const url = new URL(location.href);
+		setSearchParam(url, field.value);
+		cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
+		// City: only goes in the link when it is not the preselected one ("todas" when all cities were chosen).
+		city === INITIAL_CITY ? url.searchParams.delete('cidade') : url.searchParams.set('cidade', city || 'todas');
+		history.replaceState(null, '', url);
 	}
 
 	// State coming from the link (e.g. ?cat=pintura&q=textura).
@@ -640,6 +652,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		field.focus();
 		apply();
 	});
+	// Leaving the field (or Enter) writes the address right away, so a link tapped next keeps the search.
+	field.addEventListener('change', saveAddress);
 	// Search and category do not mix: typing goes back to "Todas"; choosing a category clears the text.
 	form.addEventListener('input', (e) => {
 		if (e.target === field) {
@@ -651,7 +665,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			// The city combines with everything; only the category clears the text.
 			field.value = '';
 		}
-		apply();
+		apply(true, e.target === field);
 	});
 	form.addEventListener('change', () => apply());
 
