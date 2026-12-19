@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Menu from '../../components/Menu.astro';
 import ProviderCard from '../../components/guide/ProviderCard.astro';
 import ProviderDialogs from '../../components/guide/ProviderDialogs.astro';
+import MultiQuote from '../../components/guide/MultiQuote.astro';
 import PhotoBanner from '../../components/PhotoBanner.astro';
 import { CATEGORIES } from '../../data/categories.ts';
 import { CITIES, DEFAULT_CITY } from '../../data/cities.ts';
@@ -185,7 +186,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 				<p id="contagem" class="text-slate-500" aria-live="polite">{items.length} prestadores</p>
 			</div>
 			<ul id="cards" class="grid grid-flow-dense gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
-				{items.map((p) => <ProviderCard p={p} />)}
+				{items.map((p) => <ProviderCard p={p} selectable />)}
 			</ul>
 
 			<!-- Related: providers in a category linked to the search (e.g. drywall → Gesso), apart and with a note -->
@@ -267,6 +268,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		</section>
 	</main>
 
+	<MultiQuote />
 	<ProviderDialogs />
 </Layout>
 
