@@ -395,7 +395,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	import { relatedCategories, matches, normalize } from '../../lib/guide/filter.ts';
 	import { CATEGORIES } from '../../data/categories.ts';
 	import { track } from '../../lib/metrics.ts';
-	import { isSensitiveSearch, searchMetricTerm, setSearchParam } from '../../lib/guide/search-metric.ts';
+	import { searchMetricTerm, setSearchParam } from '../../lib/guide/search-metric.ts';
 
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
 	const field = form.elements.namedItem('q') as HTMLInputElement;
@@ -616,9 +616,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 
 	// State coming from the link (e.g. ?cat=pintura&q=textura).
 	const params = new URLSearchParams(location.search);
-	field.value = params.get('q') ?? '';
-	// A link that arrives with a phone or e-mail: still searches, but cleans the address before it is counted.
-	if (isSensitiveSearch(field.value)) history.replaceState(null, '', setSearchParam(new URL(location.href), ''));
+	// A phone or e-mail that arrived in the link is already out of the address (Layout.astro), but is still searched.
+	field.value = window.buscaRetirada ?? params.get('q') ?? '';
 	const cat = params.get('cat');
 	const radio = cat && form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(cat)}"]`);
 	if (radio) radio.checked = true;

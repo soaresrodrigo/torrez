@@ -25,3 +25,26 @@ export function setSearchParam(url: URL, text: string): URL {
 	else url.searchParams.delete('q');
 	return url;
 }
+
+declare global {
+	interface Window {
+		/** Sensitive text that cleanArrival took out of the address: the guide still searches it. */
+		buscaRetirada?: string;
+	}
+}
+
+/**
+ * Arrival from the home search or an old link: takes a sensitive ?q= out of the address before any counter or tag
+ * loads. Runs inline in the <head> as source text (see arrivalScript): use only the arguments and browser globals.
+ */
+export function cleanArrival(isSensitive: (text: string) => boolean, win: Pick<Window, 'location' | 'history' | 'buscaRetirada'>): void {
+	const url = new URL(win.location.href);
+	const text = url.searchParams.getAll('q').find(isSensitive);
+	if (text === undefined) return;
+	url.searchParams.delete('q');
+	win.history.replaceState(win.history.state, '', url);
+	win.buscaRetirada = text;
+}
+
+/** Source of the <head> script in Layout.astro, built from the functions above so there is one rule only. */
+export const arrivalScript = () => `(${cleanArrival})(${isSensitiveSearch}, window);`;
