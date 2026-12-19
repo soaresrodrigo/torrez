@@ -115,7 +115,7 @@ const jsonLd = {
 						<span id="contagem" aria-live="polite" data-singular={`1 ${copy.trade}`} data-plural={copy.plural}>{providers.length} {copy.plural}</span> em {cityName}
 					</h2>
 				</div>
-				<ul id="cards" class="grid grid-flow-dense gap-6 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+				<ul id="cards" class="grid grid-flow-dense grid-cols-1 gap-6 pt-6 sm:grid-cols-2 lg:grid-cols-3">
 					{providers.map((p) => <ProviderCard p={p} />)}
 				</ul>
 				<div id="vazio" hidden class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">

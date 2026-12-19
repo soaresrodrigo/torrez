@@ -189,7 +189,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			<div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
 				<p id="contagem" class="text-slate-500" aria-live="polite">{items.length} prestadores</p>
 			</div>
-			<ul id="cards" class="grid grid-flow-dense gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+			<ul id="cards" class="grid grid-flow-dense grid-cols-1 gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((p) => <ProviderCard p={p} selectable />)}
 			</ul>
 
@@ -197,7 +197,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			<section id="relacionados" hidden aria-labelledby="relacionados-titulo" class="mt-10">
 				<h2 id="relacionados-titulo" class="text-lg font-bold text-slate-900"></h2>
 				<p class="mt-1 text-sm text-slate-500">Podem fazer esse serviço também, mas não está no cadastro deles. Confirme com o profissional.</p>
-				<ul id="cards-relacionados" class="grid gap-6 pt-6 sm:grid-cols-2 lg:grid-cols-3"></ul>
+				<ul id="cards-relacionados" class="grid grid-cols-1 gap-6 pt-6 sm:grid-cols-2 lg:grid-cols-3"></ul>
 			</section>
 
 			<div id="vazio" hidden class="anima-entrar rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">

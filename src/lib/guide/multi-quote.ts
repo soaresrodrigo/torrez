@@ -42,3 +42,17 @@ export function toggleSelection(selected: readonly string[], slug: string, check
 export function focusTarget<T>(candidates: T[], isVisible: (el: T) => boolean, fallback: T | null): T | null {
 	return candidates.find(isVisible) ?? fallback;
 }
+
+/**
+ * CSS `bottom` of the quote bar. With the cookie banner on screen the bar sits right above it, measured from the banner's
+ * own height and offset: the window height changes on phones (address bar, zoom) and cannot be trusted for this.
+ * '' keeps the stylesheet value.
+ */
+export function barBottom(banner: { height: number; offset: number } | null): string {
+	return banner ? `${banner.height + banner.offset + 8}px` : '';
+}
+
+/** Room added inside the footer (same dark background, no white strip) so the bar never covers its last lines. */
+export function footerRoom(barHeight: number): string {
+	return barHeight ? `${barHeight + 24}px` : '';
+}

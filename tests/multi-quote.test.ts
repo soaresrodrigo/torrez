@@ -7,7 +7,9 @@ import {
 	quoteMessage,
 	toggleSelection,
 	whatsappUrl,
+	barBottom,
 	focusTarget,
+	footerRoom,
 } from '../src/lib/guide/multi-quote.ts';
 
 describe('multiple quote: selection', () => {
@@ -74,5 +76,20 @@ describe('focus after the last provider is removed', () => {
 
 	it('goes to the search field when the card is hidden', () => {
 		assert.equal(focusTarget([hidden], isVisible, search), search);
+	});
+});
+
+describe('quote bar on phones', () => {
+	it('keeps the stylesheet position without the cookie banner', () => {
+		assert.equal(barBottom(null), '');
+	});
+
+	it('sits right above the cookie banner, whatever the window height', () => {
+		assert.equal(barBottom({ height: 198, offset: 12 }), '218px');
+	});
+
+	it('adds room to the footer only while the bar is on screen', () => {
+		assert.equal(footerRoom(0), '');
+		assert.equal(footerRoom(64), '88px');
 	});
 });
