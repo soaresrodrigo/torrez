@@ -395,6 +395,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	import { relatedCategories, matches, normalize } from '../../lib/guide/filter.ts';
 	import { CATEGORIES } from '../../data/categories.ts';
 	import { track } from '../../lib/metrics.ts';
+	import { isSensitiveSearch, searchMetricTerm, setSearchParam } from '../../lib/guide/search-metric.ts';
 
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
 	const field = form.elements.namedItem('q') as HTMLInputElement;
@@ -593,7 +594,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		countEl.textContent = text;
 		if (persist) {
 			const url = new URL(location.href);
-			q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
+			setSearchParam(url, q);
 			cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
 			// City: only goes in the link when it is not the preselected one ("todas" when all cities were chosen).
 			city === INITIAL_CITY ? url.searchParams.delete('cidade') : url.searchParams.set('cidade', city || 'todas');
@@ -604,6 +605,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	// State coming from the link (e.g. ?cat=pintura&q=textura).
 	const params = new URLSearchParams(location.search);
 	field.value = params.get('q') ?? '';
+	// A link that arrives with a phone or e-mail: still searches, but cleans the address before it is counted.
+	if (isSensitiveSearch(field.value)) history.replaceState(null, '', setSearchParam(new URL(location.href), ''));
 	const cat = params.get('cat');
 	const radio = cat && form.querySelector<HTMLInputElement>(`input[name="cat"][value="${CSS.escape(cat)}"]`);
 	if (radio) radio.checked = true;
@@ -657,8 +660,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	field.addEventListener('input', () => {
 		clearTimeout(debounce);
 		debounce = setTimeout(() => {
-			const term = normalize(field.value).trim().slice(0, 40);
-			if (term.length >= 3) track(`busca/${term}`, `Busca: ${term}`);
+			const term = searchMetricTerm(field.value);
+			if (term) track(`busca/${term}`, `Busca: ${term}`);
 		}, 1500);
 	});
 	form.addEventListener('change', (e) => {

@@ -207,7 +207,8 @@ const jsonLd = {
 </style>
 
 <script>
-	import { matches, normalize } from '../lib/guide/filter.ts';
+	import { matches } from '../lib/guide/filter.ts';
+	import { searchMetricTerm, setSearchParam } from '../lib/guide/search-metric.ts';
 	import { track } from '../lib/metrics.ts';
 
 	// Live search over this page's cards (same matching as the guide). Enter with no match goes to the guide.
@@ -233,9 +234,7 @@ const jsonLd = {
 		clear.hidden = q.length === 0;
 		empty.hidden = n > 0;
 		count.textContent = n === 1 ? (count.dataset.singular ?? '') : `${n} ${count.dataset.plural}`;
-		const url = new URL(toGuide.href);
-		q.trim() ? url.searchParams.set('q', q.trim()) : url.searchParams.delete('q');
-		toGuide.href = url.href;
+		toGuide.href = setSearchParam(new URL(toGuide.href), q).href;
 	}
 	field.addEventListener('input', apply);
 	clear.addEventListener('click', () => {
@@ -244,8 +243,10 @@ const jsonLd = {
 		apply();
 	});
 	// Enter: stays on the page while something matches; otherwise the form goes to the guide with ?q=.
+	// The guide link carries the text only when it is not a phone or e-mail.
 	form.addEventListener('submit', (e) => {
-		if (items.some((i) => !i.el.hidden)) e.preventDefault();
+		e.preventDefault();
+		if (!items.some((i) => !i.el.hidden)) location.href = toGuide.href;
 	});
 
 	// Metrics: same `busca/<term>` as the guide (normalized term, after 1.5 s idle).
@@ -253,8 +254,8 @@ const jsonLd = {
 	field.addEventListener('input', () => {
 		clearTimeout(debounce);
 		debounce = setTimeout(() => {
-			const term = normalize(field.value).trim().slice(0, 40);
-			if (term.length >= 3) track(`busca/${term}`, `Busca: ${term}`);
+			const term = searchMetricTerm(field.value);
+			if (term) track(`busca/${term}`, `Busca: ${term}`);
 		}, 1500);
 	});
 </script>
