@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
+import { arrivalScript } from '../lib/guide/search-metric.ts';
 import { GOATCOUNTER, SITE_NAME, sitePath, INSTAGRAM_URL } from '../site.ts';
 
 // Counts visits only on the production site (no cookies; see /privacidade).
@@ -98,6 +99,8 @@ const jsonLd = {
 		{isHome && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 		<!-- Marks that JS is running: only then do [data-revelar] elements start hidden. -->
 		<script is:inline>document.documentElement.classList.add('js');</script>
+		<!-- Must stay above GoatCounter and runs before GTM (GA4 and Clarity): a phone or e-mail leaves ?q= first. -->
+		<script is:inline set:html={arrivalScript()}></script>
 		<slot name="head" />
 		{metricsEnabled && <script is:inline async data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>}
 	</head>
