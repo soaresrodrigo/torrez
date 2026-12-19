@@ -41,3 +41,14 @@ export function withTrailingSlash(path: string): string {
 	if (!base || base.endsWith('/') || /\.[a-z0-9]+$/i.test(base)) return path;
 	return `${base}/${rest}`;
 }
+
+/**
+ * Move-in inspection checklist page (issue #11): URL, title, description and preview image in one place.
+ * Use in the page: <Layout title={CHECKLIST_PAGE.title} description={CHECKLIST_PAGE.description} image={CHECKLIST_PAGE.image}>.
+ */
+export const CHECKLIST_PAGE = {
+	slug: 'checklist-vistoria-apartamento',
+	title: 'Checklist de vistoria de apartamento novo (PDF) | Torre Z',
+	description: 'Checklist de vistoria de entrega de apartamento, cômodo por cômodo, com PDF grátis para baixar. Confira antes de receber as chaves.',
+	image: 'og/checklist-vistoria.jpg',
+};

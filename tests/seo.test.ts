@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { joinNames, providerTitle, trimText, withTrailingSlash } from '../src/lib/seo.ts';
+import { CHECKLIST_PAGE, joinNames, providerTitle, trimText, withTrailingSlash } from '../src/lib/seo.ts';
 
 describe('trailing slash on internal links', () => {
 	it('adds the slash to pages and keeps query and hash', () => {
@@ -36,5 +37,16 @@ describe('SEO text', () => {
 		const long = providerTitle('Revestimento e Acabamento de Banheiros', 'Piso', ['Salvador', 'Lauro de Freitas'], 'Torre Z');
 		assert.ok(long.length <= 65, long);
 		assert.ok(long.startsWith('Revestimento e Acabamento de Banheiros'));
+	});
+});
+
+describe('inspection checklist page', () => {
+	it('has a short URL without accents and texts within the limits', () => {
+		assert.match(CHECKLIST_PAGE.slug, /^[a-z0-9-]+$/);
+		assert.ok(CHECKLIST_PAGE.title.length >= 30 && CHECKLIST_PAGE.title.length <= 65, CHECKLIST_PAGE.title);
+		assert.ok(CHECKLIST_PAGE.description.length <= 160, CHECKLIST_PAGE.description);
+	});
+	it('has its preview image', () => {
+		assert.ok(existsSync(new URL(`../public/${CHECKLIST_PAGE.image}`, import.meta.url)));
 	});
 });
