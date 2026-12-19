@@ -84,6 +84,9 @@ export function gaEvent(path: string): { event: string; prestador?: string } | n
 			return { event: 'whatsapp_click', prestador: value };
 		case 'orcamento':
 			return { event: 'orcamento_click', prestador: value };
+		// Quote asked to up to 3 providers. Without a slug: the list was opened. Never carries the typed text.
+		case 'orcamento-multiplo':
+			return { event: 'orcamento_multiplo', prestador: value };
 		case 'link':
 			return { event: 'link_copiado', prestador: value };
 		case 'busca':

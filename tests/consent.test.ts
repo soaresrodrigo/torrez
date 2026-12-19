@@ -13,6 +13,11 @@ describe('GA4 events', () => {
 		assert.deepEqual(gaEvent('link/batatae'), { event: 'link_copiado', prestador: 'batatae' });
 	});
 
+	it('maps the multiple quote', () => {
+		assert.deepEqual(gaEvent('orcamento-multiplo/x'), { event: 'orcamento_multiplo', prestador: 'x' });
+		assert.deepEqual(gaEvent('orcamento-multiplo'), { event: 'orcamento_multiplo', prestador: undefined });
+	});
+
 	it('never sends the search text', () => {
 		assert.deepEqual(gaEvent('busca/joao 71 99999-0000'), { event: 'busca_guia' });
 	});
