@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
 import { whatsappLink, SITE_NAME, WHATSAPP_DISPLAY, sitePath } from '../site.ts';
 
-const updatedOn = '17 de dezembro de 2026';
+const updatedOn = '19 de dezembro de 2026';
 ---
 
 <Layout
@@ -46,7 +46,10 @@ const updatedOn = '17 de dezembro de 2026';
 					Para saber se o site está sendo útil, uso o <a href="https://www.goatcounter.com" class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">GoatCounter</a>,
 					um contador de visitas que não usa cookies e não identifica quem visita. Ele registra só números gerais: quais
 					páginas foram abertas, de que site a pessoa veio, tipo de aparelho e país, quais termos foram buscados na vitrine de
-					prestadores, quais categorias foram escolhidas e quantas vezes o WhatsApp de cada prestador foi aberto. Não guardo
+					prestadores, quais categorias e cidades foram escolhidas, quantas vezes cada prestador recebeu um clique no WhatsApp,
+					no pedido de orçamento (também no pedido para até 3 prestadores de uma vez) e no "copiar link", quantas vezes o
+					checklist de vistoria em PDF foi baixado e quantos cadastros de prestador foram enviados. O texto que você escreve no
+					pedido de orçamento não é registrado: ele vai só na mensagem do WhatsApp. Não guardo
 					endereço IP nem consigo saber quem você é a partir desses números. O serviço de hospedagem também pode registrar
 					dados técnicos de acesso (como endereço IP e navegador) por segurança e funcionamento, como qualquer site.
 				</p>
@@ -59,15 +62,21 @@ const updatedOn = '17 de dezembro de 2026';
 					Aceitar o site carrega o Google Tag Manager, o Google Analytics e o Microsoft Clarity. O Google Analytics guarda
 					cookies (<code>_ga</code> e <code>_ga_…</code>, por até 2 anos) para contar visitas e reconhecer o mesmo navegador
 					entre uma visita e outra.
-					Com eles eu vejo páginas visitadas, origem da visita, aparelho, cidade aproximada e os cliques no WhatsApp, no
-					pedido de orçamento e no "copiar link" de cada prestador. Não envio nome, telefone nem o texto que você digita
-					na busca.
+					Com eles eu vejo páginas visitadas, origem da visita, aparelho, cidade aproximada, o uso da busca no guia de
+					prestadores (o aviso de que houve uma busca vai sem o texto), o uso do filtro de categoria, os cliques no
+					WhatsApp, no pedido de orçamento (também no pedido para até 3 prestadores) e no "copiar link" de cada prestador,
+					o envio de cadastro de prestador e quando o checklist de vistoria em PDF é baixado. Não envio ao Google nem à
+					Microsoft o seu nome, telefone ou o texto do pedido de orçamento. O que você digita na busca da vitrine fica no
+					endereço da página, para o resultado poder ser compartilhado por link, e por isso pode chegar ao Google
+					Analytics e ao Clarity junto com o endereço. Se o texto parecer um telefone ou e-mail, o site tira ele do
+					endereço antes. Evite digitar dados pessoais na busca.
 				</p>
 				<p class="mt-2">
-					O Microsoft Clarity grava de forma anônima como a página é usada (rolagem, toques, cliques e onde a pessoa para) e
-					monta mapas de calor, para eu ver onde o site confunde e melhorar. O que você digita, inclusive a busca, fica
-					mascarado e não é enviado. Ele usa os cookies <code>_clck</code> (até 1 ano) e <code>_clsk</code> (do dia), e os dados
-					não são usados para anúncios.
+					O Microsoft Clarity grava de forma anônima como a página é usada (rolagem, toques, cliques e onde a pessoa para)
+					e monta mapas de calor, para eu ver onde o site confunde e melhorar. O que você digita nos campos fica mascarado
+					na gravação. Já o texto da busca da vitrine pode chegar ao Clarity junto com o endereço da página, como
+					explicado acima. Ele usa os cookies <code>_clck</code> (até 1 ano) e <code>_clsk</code> (do dia), e os dados não
+					são usados para anúncios.
 				</p>
 				<p class="mt-2">
 					Esses dados são tratados pelo Google e pela Microsoft, conforme a
