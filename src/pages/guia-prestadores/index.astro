@@ -650,7 +650,11 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		}
 		apply();
 	});
-	form.addEventListener('change', () => apply());
+	// Not for the search field ('input' already applied it): its 'change' fires when it loses focus, on the first tap
+	// elsewhere, and rebuilding "Relacionados" at that moment swallowed the tap.
+	form.addEventListener('change', (e) => {
+		if (e.target !== field) apply();
+	});
 
 	// Metrics: what people search for (normalized term, after 1.5 s idle) and which categories they click.
 	let debounce: ReturnType<typeof setTimeout> | undefined;
