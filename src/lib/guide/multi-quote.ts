@@ -37,3 +37,8 @@ export function toggleSelection(selected: readonly string[], slug: string, check
 	if (selected.length >= MAX_SELECTED) return { selected: [...selected], full: true };
 	return { selected: [...selected, slug], full: false };
 }
+
+/** Where focus goes when the control that had it disappears: the first visible candidate, else the fallback. */
+export function focusTarget<T>(candidates: T[], isVisible: (el: T) => boolean, fallback: T | null): T | null {
+	return candidates.find(isVisible) ?? fallback;
+}

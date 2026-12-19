@@ -2,7 +2,7 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
-import { MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
+import { focusTarget, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
 import { tagLink } from '../lib/traffic-source.ts';
 import { SITE_NAME } from '../site.ts';
@@ -309,6 +309,15 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 	let selected: string[] = [];
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
+	// After the last provider is removed: closing hands focus back to the bar button, which is now hidden, so it goes
+	// to the checkbox the person came from, or to the search field when a search hides that card.
+	function closeToCard(slug: string) {
+		dialog.close();
+		const cardBoxes = [...document.querySelectorAll<HTMLInputElement>(`input[data-orcar="${CSS.escape(slug)}"]`)];
+		const search = document.querySelector<HTMLInputElement>('#busca input[name="q"]');
+		focusTarget(cardBoxes, (b) => b.getClientRects().length > 0, search)?.focus();
+	}
+
 	// The card (not its "Relacionados" copy) is the source of name and number, even when a search hides it.
 	const box = (slug: string) => document.querySelector<HTMLInputElement>(`#cards input[data-orcar="${CSS.escape(slug)}"]`)!;
 	const boxes = () => document.querySelectorAll<HTMLInputElement>('input[data-orcar]');
@@ -379,7 +388,7 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 				removeButton.addEventListener('click', () => {
 					select(slug, false);
 					row.remove();
-					if (selected.length === 0) dialog.close();
+					if (selected.length === 0) closeToCard(slug);
 					else service.focus();
 				});
 				return row;

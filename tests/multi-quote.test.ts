@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MAX_SELECTED, greeting, quoteMessage, toggleSelection, whatsappUrl } from '../src/lib/guide/multi-quote.ts';
+import {
+	MAX_SELECTED,
+	greeting,
+	quoteMessage,
+	toggleSelection,
+	whatsappUrl,
+	focusTarget,
+} from '../src/lib/guide/multi-quote.ts';
 
 describe('multiple quote: selection', () => {
 	const three = ['a', 'b', 'c'];
@@ -50,5 +57,22 @@ describe('multiple quote: message and link', () => {
 		assert.equal(url, `https://wa.me/5500000000000?text=${encodeURIComponent(message)}`);
 		assert.ok(url.includes('%26') && url.includes('%0A') && url.includes('%23') && url.includes('El%C3%A9trica'));
 		assert.equal(new URL(url).searchParams.get('text'), message);
+	});
+});
+
+describe('focus after the last provider is removed', () => {
+	const card = { visible: true };
+	const copy = { visible: true };
+	const hidden = { visible: false };
+	const search = { visible: true };
+	const isVisible = (el: { visible: boolean }) => el.visible;
+
+	it('goes back to the card, or to its visible copy', () => {
+		assert.equal(focusTarget([card, copy], isVisible, search), card);
+		assert.equal(focusTarget([hidden, copy], isVisible, search), copy);
+	});
+
+	it('goes to the search field when the card is hidden', () => {
+		assert.equal(focusTarget([hidden], isVisible, search), search);
 	});
 });
