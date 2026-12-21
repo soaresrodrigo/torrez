@@ -8,7 +8,9 @@
 // This is NOT a highlight. Highlights will be a temporary ad, for any card (future phase).
 import { CATEGORIES, categoryName } from '../../data/categories.ts';
 import type { Provider } from '../../data/providers.ts';
+import { existsSync } from 'node:fs';
 import { normalize } from '../../lib/guide/filter.ts';
+import { CARD_SIZES, photoSet } from '../../lib/guide/photo-set.ts';
 import { greeting, greetingName, whatsappUrl } from '../../lib/guide/multi-quote.ts';
 import { SITE_NAME, sitePath } from '../../site.ts';
 
@@ -16,8 +18,10 @@ interface Props {
 	p: Provider;
 	/** Shows the "Pedir orçamento" checkbox (guide page only). */
 	selectable?: boolean;
+	/** First card of the page: its first photo is the LCP, so it loads right away with high priority and shows without waiting for the script. */
+	priority?: boolean;
 }
-const { p, selectable = false } = Astro.props;
+const { p, selectable = false, priority = false } = Astro.props;
 
 const paid = p.tier === 'pagina';
 const draft = p.status === 'pendente';
@@ -25,6 +29,13 @@ const url = (f: string) => (/^https?:/.test(f) ? f : sitePath(f));
 // A full page with several photos gets a carousel; everything else shows a single photo.
 const gallery = (paid && p.photos?.length ? p.photos : p.photo ? [p.photo] : []).map(url);
 const slider = gallery.length > 1;
+const rawGallery = (paid && p.photos?.length ? p.photos : p.photo ? [p.photo] : []);
+const exists = (path: string) => existsSync(`public/${path}`);
+// Width options of each photo (the balão keeps using the full photo, see data-fotos-balao).
+const sets = rawGallery.map((f) => {
+	const set = photoSet(f, exists);
+	return { src: url(set.src), srcset: set.srcset ? set.srcset.split(', ').map((e) => { const [u, w] = e.split(' '); return `${url(u)} ${w}`; }).join(', ') : undefined };
+});
 // WhatsApp greeting: always the business name, see greetingName() in lib/guide/multi-quote.ts.
 const firstName = greetingName(p.name) || p.name;
 const initials = p.name
@@ -43,6 +54,7 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 <li
 	id={p.slug}
 	data-prestador
+	data-prioridade={priority ? '' : undefined}
 	data-categorias={p.categories.join(' ')}
 	data-cidades={p.cities.join(' ')}
 	data-indice={index}
@@ -78,27 +90,33 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 					</div>
 				) : !slider ? (
 					<img
-						src={gallery[0]}
+						src={sets[0].src}
+						srcset={sets[0].srcset}
+						sizes={sets[0].srcset ? CARD_SIZES : undefined}
 						alt={`Serviço de ${p.name}`}
 						width="600"
 						height="600"
-						loading="lazy"
+						loading={priority ? 'eager' : 'lazy'}
+						fetchpriority={priority ? 'high' : undefined}
 						draggable="false"
-						data-lazy-photo
+						data-lazy-photo={priority ? undefined : ''}
 						class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
 					/>
 				) : (
 					<div data-slider class="size-full" role="region" aria-roledescription="carrossel" aria-label={`Fotos de ${p.name}`}>
 						<div data-trilho class="trilho flex size-full snap-x snap-mandatory overflow-x-auto">
-							{gallery.map((src, i) => (
+							{gallery.map((_, i) => (
 								<img
-									src={src}
+									src={sets[i].src}
+									srcset={sets[i].srcset}
+									sizes={sets[i].srcset ? CARD_SIZES : undefined}
 									alt={`Serviço de ${p.name}, foto ${i + 1} de ${gallery.length}`}
 									width="600"
 									height="600"
-									loading="lazy"
-						draggable="false"
-									data-lazy-photo
+									loading={priority && i === 0 ? 'eager' : 'lazy'}
+									fetchpriority={priority && i === 0 ? 'high' : undefined}
+									draggable="false"
+									data-lazy-photo={priority && i === 0 ? undefined : ''}
 									class="size-full shrink-0 snap-center object-cover"
 								/>
 							))}

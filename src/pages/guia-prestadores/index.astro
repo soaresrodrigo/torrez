@@ -190,7 +190,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 				<p id="contagem" class="text-slate-500" aria-live="polite">{items.length} prestadores</p>
 			</div>
 			<ul id="cards" class="grid grid-flow-dense grid-cols-1 gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
-				{items.map((p) => <ProviderCard p={p} selectable />)}
+				{items.map((p, i) => <ProviderCard p={p} selectable priority={i === 0} />)}
 			</ul>
 
 			<!-- Related: providers in a category linked to the search (e.g. drywall → Gesso), apart and with a note -->
@@ -305,7 +305,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	}
 	/* ---- Showcase animations (removed with "reduced motion", see global.css) ---- */
 	/* Cards come in from below, one after another; the script sets .entra and --atraso. */
-	:global(.js) #cards > :global([data-prestador]) {
+	/* The first card (LCP) does not wait for the script: it is already visible. */
+	:global(.js) #cards > :global([data-prestador]:not([data-prioridade])) {
 		opacity: 0;
 	}
 	#cards-relacionados > :global([data-prestador-relacionado]) {
@@ -513,6 +514,10 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			for (const e of observedEntries) {
 				if (!e.isIntersecting) continue;
 				const el = e.target as HTMLElement;
+				if (el.hasAttribute('data-prioridade')) {
+					seen.unobserve(el);
+					continue;
+				}
 				el.style.setProperty('--atraso', `${Math.min(n++, 8) * 70}ms`);
 				el.classList.add('entra');
 				seen.unobserve(el);
