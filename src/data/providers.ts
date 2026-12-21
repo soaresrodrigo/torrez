@@ -672,6 +672,27 @@ const data = [
 		consentedAt: '2026-12-10',
 		tier: 'gratis',
 	},
+	{
+		// Signed up through the Tally form on 20/12/2026, ticking "Sim, autorizo". Services and cities from the form.
+		slug: 'marival-pedreiro',
+		name: 'Marival · Pedreiro',
+		categories: ['piso', 'pedreiro'],
+		cities: ['salvador', 'lauro-de-freitas'],
+		description: 'Assentamento de piso, porcelanato e serviço de pedreiro em geral.',
+		whatsapp: '5571986111305',
+		photo: 'prestadores/marival-pedreiro.webp',
+		longDescription: [
+			'*Assentamento de piso e porcelanato*',
+			'',
+			'Serviço de pedreiro em geral para o seu apartamento ou casa.',
+			'',
+			'Faça já seu orçamento!',
+		].join('\n'),
+		tags: ['marival', 'pedreiro', 'assentamento de piso', 'porcelanato', 'piso', 'pedreiro em geral', 'obra', 'reforma'],
+		status: 'ativo',
+		consentedAt: '2026-12-20',
+		tier: 'gratis',
+	},
 ];
 
 const service = z.object({ title: z.string().min(1), text: z.string().min(1), photo: z.string().optional() });
