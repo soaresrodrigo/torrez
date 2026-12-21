@@ -2,6 +2,7 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
+import { opensDetails } from '../lib/guide/card-tap.ts';
 import { barBottom, focusTarget, footerRoom, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
 import { tagLink } from '../lib/traffic-source.ts';
@@ -134,16 +135,9 @@ about.addEventListener('keydown', (e) => {
 	if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') playPopover();
 });
 
-// Tapping a photo in the golden card carousel also opens the popover (arrows and dots keep working).
-document.addEventListener('click', (e) => {
-	const img = (e.target as Element).closest('.perfil-completo [data-trilho] img');
-	if (img) img.closest('[data-prestador], [data-prestador-relacionado]')?.querySelector<HTMLButtonElement>('[data-ler-mais]')?.click();
-});
-
-document.addEventListener('click', (e) => {
-	const button = (e.target as Element).closest('[data-ler-mais], [data-ampliar]');
-	if (!button) return;
-	const card = button.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!;
+// Opens the details popover of a card. `origin` only goes to the counter (no provider, no text).
+function openDetails(card: HTMLElement, origin: 'ler-mais' | 'foto' | 'card-toque') {
+	track(`detalhes/${origin}`, `Detalhes: ${origin}`);
 	buildGallery(JSON.parse(card.dataset.fotosBalao ?? '[]') as string[], card.querySelector('h3')?.textContent ?? '');
 	about.querySelector('#sobre-titulo')!.textContent = card.querySelector('h3')?.textContent ?? '';
 	// Provider text, WhatsApp style: *snippet* becomes bold. Built with text nodes (no HTML coming from the data).
@@ -175,7 +169,28 @@ document.addEventListener('click', (e) => {
 		aboutWhats.dataset.whatsapp = w.dataset.whatsapp;
 	}
 	about.showModal();
+}
+document.addEventListener('click', (e) => {
+	const button = (e.target as Element).closest('[data-ler-mais], [data-ampliar]');
+	if (!button) return;
+	openDetails(button.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!, button.hasAttribute('data-ampliar') ? 'foto' : 'ler-mais');
 });
+
+// Tap on the photo or on any empty area of the card: same popover. Controls (WhatsApp, copy link, quote checkbox,
+// carousel arrows and dots, category chip, "ler mais") keep their own action. No selected text, no drag.
+let pressed: { x: number; y: number } | undefined;
+document.addEventListener('pointerdown', (e) => (pressed = { x: e.clientX, y: e.clientY }), true);
+// The listener sits on each card (not on document): iOS Safari only sends taps on plain text to elements with their own click listener.
+function onCardClick(e: Event) {
+	const target = e.target as Element;
+	const moved = pressed ? Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) : 0;
+	pressed = undefined;
+	if (!opensDetails(target, { selectedText: getSelection()?.toString(), moved })) return;
+	openDetails(target.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!, 'card-toque');
+}
+document
+	.querySelectorAll('[data-prestador], [data-prestador-relacionado]')
+	.forEach((card) => card.addEventListener('click', onCardClick));
 about.querySelectorAll('[data-fechar-sobre]').forEach((b) => b.addEventListener('click', () => about.close()));
 about.addEventListener('click', (e) => {
 	if (e.target === about) about.close();
