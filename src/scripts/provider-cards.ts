@@ -2,6 +2,7 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
+import { applyEntries, toMeasure } from '../lib/guide/near-viewport.ts';
 import { bindCardTaps, opensDetails } from '../lib/guide/card-tap.ts';
 import { barBottom, focusTarget, footerRoom, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
@@ -11,23 +12,32 @@ import { SITE_NAME } from '../site.ts';
 // "ler mais" popover: shows the button only where the text was cut or there is a full text.
 const about = document.querySelector<HTMLDialogElement>('#sobre')!;
 const aboutWhats = document.querySelector<HTMLAnchorElement>('#sobre-whatsapp')!;
-function markReadMore() {
-	for (const card of document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')) {
+// Reads every height first and writes after. Only cards near the screen are measured (IntersectionObserver); the others
+// are measured when they come close, so the first layout work at load stays small.
+const near = new Set<HTMLElement>();
+function markReadMore(only?: HTMLElement[]) {
+	const list = only ?? toMeasure(document.querySelectorAll<HTMLElement>('#cards > [data-prestador]'), near);
+	const todo: { button: HTMLButtonElement; desc: HTMLElement | null; card: HTMLElement }[] = [];
+	for (const card of list) {
 		const button = card.querySelector<HTMLButtonElement>('[data-ler-mais]');
 		const desc = card.querySelector<HTMLElement>('.desc');
 		if (!button || !desc || card.hidden) continue;
 		// A wide full profile already has "Ver mais" and shows the whole description.
-		if (card.classList.contains('perfil-completo') && !card.classList.contains('compacto')) {
-			button.hidden = true;
-			continue;
-		}
-		const clipped = desc.scrollHeight > desc.clientHeight + 1;
-		button.hidden = !(clipped || card.hasAttribute('data-tem-longo'));
+		const wide = card.classList.contains('perfil-completo') && !card.classList.contains('compacto');
+		todo.push({ button, desc: wide ? null : desc, card });
 	}
+	const clipped = todo.map((t) => (t.desc ? t.desc.scrollHeight > t.desc.clientHeight + 1 : false)); // reads
+	todo.forEach((t, i) => {
+		t.button.hidden = t.desc ? !(clipped[i] || t.card.hasAttribute('data-tem-longo')) : true; // writes
+	});
 }
+const nearObserver = new IntersectionObserver((entries) => markReadMore(applyEntries(entries as { target: HTMLElement; isIntersecting: boolean }[], near)), {
+	rootMargin: '600px 0px',
+});
+for (const card of document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')) nearObserver.observe(card);
 new ResizeObserver(() => markReadMore()).observe(document.querySelector('#cards')!);
 // Cards shown or hidden by a search: checks the buttons again.
-new MutationObserver(() => requestAnimationFrame(markReadMore)).observe(document.querySelector('#cards')!, {
+new MutationObserver(() => requestAnimationFrame(() => markReadMore())).observe(document.querySelector('#cards')!, {
 	subtree: true,
 	attributes: true,
 	attributeFilter: ['hidden'],
@@ -350,6 +360,11 @@ function initMultiQuote(dialog: HTMLDialogElement) {
 
 	// Keeps the bar above the cookie banner and leaves room at the end of the page so it never covers the footer.
 	function placeBar() {
+		// Hidden bar (always the case at load): nothing to place, and no layout read that would block the first paint.
+		if (bar.hidden) {
+			if (footer) footer.style.paddingBottom = footerRoom(0);
+			return;
+		}
 		const banner = cookieBanner && !cookieBanner.hidden ? cookieBanner : null;
 		bar.style.bottom = barBottom(banner && { height: banner.offsetHeight, offset: parseFloat(getComputedStyle(banner).bottom) || 0 });
 		if (footer) footer.style.paddingBottom = footerRoom(bar.offsetHeight); // a hidden bar measures 0
