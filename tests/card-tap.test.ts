@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DRAG_PX, INTERACTIVE, opensDetails } from '../src/lib/guide/card-tap.ts';
+import { bindCardTaps, DRAG_PX, INTERACTIVE, opensDetails } from '../src/lib/guide/card-tap.ts';
 
 // Fake element: `closest` answers like the DOM for a small tree: [clicked element, ...ancestors up to the card].
 const CARD = '[data-prestador], [data-prestador-relacionado]';
@@ -38,5 +38,41 @@ describe('tap on a card', () => {
 
 	it('the interactive selector covers every control of the card', () => {
 		for (const part of ['a', 'button', 'input', 'label', '[data-filtrar-cat]']) assert.ok(INTERACTIVE.split(', ').includes(part), part);
+	});
+});
+
+describe('listeners of the cards', () => {
+	function fakeRoot() {
+		const bound: string[] = [];
+		const node = (name: string) => ({ addEventListener: (type: string) => bound.push(`${name}:${type}`) });
+		const root = {
+			querySelectorAll: (sel: string) => (sel === '[data-prestador]' ? [node('card1'), node('card2')] : []),
+			querySelector: (sel: string) => (sel === '#cards-relacionados' ? node('relacionados') : null),
+		};
+		return { root, bound };
+	}
+
+	it('the cards and the list of "Relacionados" get a click listener', () => {
+		const { root, bound } = fakeRoot();
+		bindCardTaps(root, () => {});
+		assert.deepEqual(bound, ['card1:click', 'card2:click', 'relacionados:click']);
+	});
+
+	it('copies of "Relacionados" are not bound one by one (the list covers them, no double open)', () => {
+		const { root, bound } = fakeRoot();
+		bindCardTaps(root, () => {});
+		assert.equal(bound.filter((b) => b.startsWith('relacionados')).length, 1);
+	});
+
+	it('works on pages without the "Relacionados" list', () => {
+		const bound: string[] = [];
+		const root = { querySelectorAll: () => [{ addEventListener: () => bound.push('card') }], querySelector: () => null };
+		bindCardTaps(root, () => {});
+		assert.deepEqual(bound, ['card']);
+	});
+
+	it('a copy of "Relacionados" still opens by title and text', () => {
+		const copy = { closest: (sel: string) => (sel === CARD ? {} : null) };
+		assert.equal(opensDetails(copy), true);
 	});
 });

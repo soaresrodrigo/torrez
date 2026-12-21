@@ -21,3 +21,21 @@ export function opensDetails(target: Target, opts: { selectedText?: string; move
 	if ((opts.moved ?? 0) > DRAG_PX) return false;
 	return true;
 }
+
+interface Listenable {
+	addEventListener(type: 'click', handler: (e: Event) => void): void;
+}
+interface Root {
+	querySelectorAll(selector: string): Iterable<Listenable>;
+	querySelector(selector: string): Listenable | null;
+}
+
+/**
+ * Binds the card tap. Cards on the page get their own listener (iOS Safari only sends taps on plain text to elements with a
+ * listener). The "Relacionados" copies are created later by cloneNode, which does not copy listeners: they are covered by one
+ * listener on their list.
+ */
+export function bindCardTaps(root: Root, handler: (e: Event) => void): void {
+	for (const card of root.querySelectorAll('[data-prestador]')) card.addEventListener('click', handler);
+	root.querySelector('#cards-relacionados')?.addEventListener('click', handler);
+}

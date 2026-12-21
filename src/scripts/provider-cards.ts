@@ -2,7 +2,7 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
-import { opensDetails } from '../lib/guide/card-tap.ts';
+import { bindCardTaps, opensDetails } from '../lib/guide/card-tap.ts';
 import { barBottom, focusTarget, footerRoom, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
 import { tagLink } from '../lib/traffic-source.ts';
@@ -185,12 +185,19 @@ function onCardClick(e: Event) {
 	const target = e.target as Element;
 	const moved = pressed ? Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) : 0;
 	pressed = undefined;
+	// A disabled button (first or last carousel arrow) sends its click to the card: ignore a click that lands on one.
+	const x = (e as MouseEvent).clientX;
+	const y = (e as MouseEvent).clientY;
+	const onDisabled = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button:disabled')].some((b) => {
+		const r = b.getBoundingClientRect();
+		return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+	});
+	if (onDisabled) return;
 	if (!opensDetails(target, { selectedText: getSelection()?.toString(), moved })) return;
 	openDetails(target.closest<HTMLElement>('[data-prestador], [data-prestador-relacionado]')!, 'card-toque');
 }
-document
-	.querySelectorAll('[data-prestador], [data-prestador-relacionado]')
-	.forEach((card) => card.addEventListener('click', onCardClick));
+// "Relacionados" copies are created on every search and cloneNode does not copy listeners: see bindCardTaps.
+bindCardTaps(document, onCardClick);
 about.querySelectorAll('[data-fechar-sobre]').forEach((b) => b.addEventListener('click', () => about.close()));
 about.addEventListener('click', (e) => {
 	if (e.target === about) about.close();
