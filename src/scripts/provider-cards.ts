@@ -2,7 +2,7 @@
 // safety-tips dialog before the first WhatsApp, copy-link button and the WhatsApp metric.
 // The markup lives in src/components/guide/ProviderDialogs.astro; the cards must sit in a list with id="cards".
 // Search and filters stay in each page.
-import { applyEntries, toMeasure } from '../lib/guide/near-viewport.ts';
+import { applyEntries, idleBatches, toMeasure } from '../lib/guide/near-viewport.ts';
 import { bindCardTaps, opensDetails } from '../lib/guide/card-tap.ts';
 import { barBottom, focusTarget, footerRoom, MAX_SELECTED, quoteMessage, toggleSelection, whatsappUrl } from '../lib/guide/multi-quote.ts';
 import { track } from '../lib/metrics.ts';
@@ -15,6 +15,7 @@ const aboutWhats = document.querySelector<HTMLAnchorElement>('#sobre-whatsapp')!
 // Reads every height first and writes after. Only cards near the screen are measured (IntersectionObserver); the others
 // are measured when they come close, so the first layout work at load stays small.
 const near = new Set<HTMLElement>();
+const measuredOnce = new Set<HTMLElement>();
 function markReadMore(only?: HTMLElement[]) {
 	const list = only ?? toMeasure(document.querySelectorAll<HTMLElement>('#cards > [data-prestador]'), near);
 	const todo: { button: HTMLButtonElement; desc: HTMLElement | null; card: HTMLElement }[] = [];
@@ -31,13 +32,24 @@ function markReadMore(only?: HTMLElement[]) {
 		t.button.hidden = t.desc ? !(clipped[i] || t.card.hasAttribute('data-tem-longo')) : true; // writes
 	});
 }
-const nearObserver = new IntersectionObserver((entries) => markReadMore(applyEntries(entries as { target: HTMLElement; isIntersecting: boolean }[], near)), {
+const nearObserver = new IntersectionObserver((entries) => markReadMore(applyEntries(entries as { target: HTMLElement; isIntersecting: boolean }[], near).map((c) => (measuredOnce.add(c), c))), {
 	rootMargin: '600px 0px',
 });
 for (const card of document.querySelectorAll<HTMLElement>('#cards > [data-prestador]')) nearObserver.observe(card);
+// Everything else is measured right after load, in small batches while the browser is idle: every "ler mais" becomes
+// focusable (Tab) and visible to screen readers soon after load, without a long task.
+const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+function measureRest() {
+	const [batch] = idleBatches(document.querySelectorAll<HTMLElement>('#cards > [data-prestador]'), measuredOnce);
+	if (!batch) return;
+	for (const c of batch) measuredOnce.add(c);
+	markReadMore(batch);
+	idle(measureRest);
+}
+idle(measureRest);
 new ResizeObserver(() => markReadMore()).observe(document.querySelector('#cards')!);
 // Cards shown or hidden by a search: checks the buttons again.
-new MutationObserver(() => requestAnimationFrame(() => markReadMore())).observe(document.querySelector('#cards')!, {
+new MutationObserver(() => requestAnimationFrame(() => (markReadMore(), idle(measureRest)))).observe(document.querySelector('#cards')!, {
 	subtree: true,
 	attributes: true,
 	attributeFilter: ['hidden'],

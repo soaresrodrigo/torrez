@@ -18,3 +18,11 @@ export function applyEntries<T>(entries: Iterable<{ target: T; isIntersecting: b
 	}
 	return added;
 }
+
+/** Splits the cards that were not measured yet into small batches (one per idle slot), so no long task is made. */
+export function idleBatches<T extends { hidden: boolean }>(cards: Iterable<T>, measured: ReadonlySet<T>, size = 40): T[][] {
+	const rest = [...cards].filter((c) => !c.hidden && !measured.has(c));
+	const out: T[][] = [];
+	for (let i = 0; i < rest.length; i += size) out.push(rest.slice(i, i + size));
+	return out;
+}
