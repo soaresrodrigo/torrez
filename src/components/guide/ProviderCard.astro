@@ -49,7 +49,7 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 	data-texto-completo={p.longDescription ?? p.description}
 	data-tem-longo={p.longDescription ? '' : undefined}
 	data-fotos-balao={JSON.stringify(paid && p.photos?.length ? gallery : (p.fullPhoto ?? p.photo) ? [url((p.fullPhoto ?? p.photo)!)] : [])}
-	class:list={['card group', paid && 'perfil-completo compacto']}
+	class:list={['card group cursor-pointer', paid && 'perfil-completo compacto']}
 >
 	<div
 		class:list={[
