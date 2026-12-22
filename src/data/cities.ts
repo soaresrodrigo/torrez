@@ -3,6 +3,7 @@
 export const CITIES = [
 	{ id: 'salvador', name: 'Salvador', uf: 'BA' },
 	{ id: 'lauro-de-freitas', name: 'Lauro de Freitas', uf: 'BA' },
+	{ id: 'simoes-filho', name: 'Simões Filho', uf: 'BA' },
 ] as const;
 
 export type City = (typeof CITIES)[number]['id'];

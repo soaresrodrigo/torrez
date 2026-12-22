@@ -693,6 +693,30 @@ const data = [
 		consentedAt: '2026-12-20',
 		tier: 'gratis',
 	},
+	{
+		// Signed up through the Tally form on 22/12/2026, ticking "Sim, autorizo". Services and cities from the latest submission.
+		// Engineering: check the CREA registration before offering a full profile or badge.
+		slug: 'graziele-souza-engenharia',
+		name: 'Graziele Souza · Engenharia',
+		person: 'Graziele',
+		categories: ['vistoria', 'engenharia'],
+		cities: ['salvador', 'lauro-de-freitas', 'simoes-filho'],
+		description: 'Engenharia: vistoria de imóveis novos, reforma e construção de casas e apartamentos e regularização de imóveis.',
+		whatsapp: '5571982621320',
+		photo: 'prestadores/graziele-souza-engenharia.webp',
+		fullPhoto: 'prestadores/graziele-souza-engenharia-original.webp',
+		photoContain: true,
+		longDescription: [
+			'*Engenharia*',
+			'• Vistoria de imóveis novos',
+			'• Reforma e construção de casa e apartamento',
+			'• Regularização de imóveis',
+		].join('\n'),
+		tags: ['graziele', 'engenheira', 'vistoria de imovel novo', 'reforma', 'construcao', 'casa', 'apartamento', 'regularizacao de imoveis'],
+		status: 'ativo',
+		consentedAt: '2026-12-22',
+		tier: 'gratis',
+	},
 ];
 
 const service = z.object({ title: z.string().min(1), text: z.string().min(1), photo: z.string().optional() });
@@ -718,6 +742,8 @@ const providerSchema = z
 		photo: z.string().optional(),
 		// Full photo, without the card's square crop: shows when tapping the photo (popover). Without it, `photo` is used.
 		fullPhoto: z.string().optional(),
+		// Flyer or portrait art: the card shows the whole image, with side margins, instead of cropping it.
+		photoContain: z.boolean().default(false),
 		tags: z.array(z.string()).default([]),
 		// 'pendente' = draft (no authorization yet): only shows in `astro dev`, never on the production site.
 		status: z.enum(['pendente', 'ativo']),
