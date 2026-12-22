@@ -76,7 +76,7 @@ export function revokeTracking(): void {
  * Never sends what was typed in the search box: it may contain a name or phone number.
  * The `prestador` key is the GA4 event parameter (custom dimension "Prestador"), so it stays as is.
  */
-export function gaEvent(path: string): { event: string; prestador?: string } | null {
+export function gaEvent(path: string): { event: string; prestador?: string; origem?: string } | null {
 	const [kind, ...rest] = path.split('/');
 	const value = rest.join('/').slice(0, 80) || undefined;
 	switch (kind) {
@@ -89,6 +89,12 @@ export function gaEvent(path: string): { event: string; prestador?: string } | n
 			return { event: 'orcamento_multiplo', prestador: value };
 		case 'link':
 			return { event: 'link_copiado', prestador: value };
+		// Provider details opened: 'detalhes/<origem>/<slug>'. Only the public slug, never text typed by the visitor.
+		case 'detalhes': {
+			const [origem, ...slug] = rest;
+			const prestador = slug.join('/').slice(0, 80);
+			return { event: 'detalhes_aberto', ...(prestador ? { prestador } : {}), origem };
+		}
 		case 'busca':
 			return { event: 'busca_guia' };
 		case 'categoria':
