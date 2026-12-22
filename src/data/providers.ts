@@ -705,7 +705,7 @@ const data = [
 		whatsapp: '5571982621320',
 		photo: 'prestadores/graziele-souza-engenharia.webp',
 		fullPhoto: 'prestadores/graziele-souza-engenharia-original.webp',
-		photoContain: true,
+		photoPosition: 'top',
 		longDescription: [
 			'*Engenharia*',
 			'• Vistoria de imóveis novos',
@@ -742,8 +742,8 @@ const providerSchema = z
 		photo: z.string().optional(),
 		// Full photo, without the card's square crop: shows when tapping the photo (popover). Without it, `photo` is used.
 		fullPhoto: z.string().optional(),
-		// Flyer or portrait art: the card shows the whole image, with side margins, instead of cropping it.
-		photoContain: z.boolean().default(false),
+		// Portrait art (flyer): the card photo fills the frame and is aligned to the top, so the title stays visible. Without it, the default crop.
+		photoPosition: z.enum(['top']).optional(),
 		tags: z.array(z.string()).default([]),
 		// 'pendente' = draft (no authorization yet): only shows in `astro dev`, never on the production site.
 		status: z.enum(['pendente', 'ativo']),
