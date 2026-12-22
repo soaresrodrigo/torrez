@@ -65,3 +65,14 @@ describe('related search', () => {
 	assert.ok(relatedCategories('Infiltração no teto').includes('pedreiro'));
 	});
 });
+
+describe('photoPosition', () => {
+	it('is optional: only the provider who sets it has it, the others keep the default crop', () => {
+		const withOption = providers.filter((p) => p.photoPosition);
+		assert.deepEqual(withOption.map((p) => p.slug), ['graziele-souza-engenharia']);
+		assert.ok(providers.filter((p) => !p.photoPosition).length > 0);
+	});
+	it('photoContain no longer exists', () => {
+		assert.ok(providers.every((p) => !('photoContain' in p)));
+	});
+});

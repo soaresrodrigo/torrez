@@ -102,9 +102,9 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 						draggable="false"
 						data-lazy-photo={priority ? undefined : ''}
 						class:list={[
-							'size-full',
-							// Side padding keeps the whole art clear of the WhatsApp cutout and the copy button.
-							p.photoContain ? 'bg-slate-100 object-contain px-[4.75rem]' : 'object-cover transition-transform duration-500 motion-safe:group-hover:scale-105',
+							'size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105',
+							// Only for the provider who sets `photoPosition`: the portrait art is aligned to the top (title visible).
+							p.photoPosition === 'top' && 'object-top',
 						]}
 					/>
 				) : (
