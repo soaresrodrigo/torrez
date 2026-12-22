@@ -101,7 +101,11 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 						fetchpriority={priority ? 'high' : undefined}
 						draggable="false"
 						data-lazy-photo={priority ? undefined : ''}
-						class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+						class:list={[
+							'size-full',
+							// Side padding keeps the whole art clear of the WhatsApp cutout and the copy button.
+							p.photoContain ? 'bg-slate-100 object-contain px-[4.75rem]' : 'object-cover transition-transform duration-500 motion-safe:group-hover:scale-105',
+						]}
 					/>
 				) : (
 					<div data-slider class="size-full" role="region" aria-roledescription="carrossel" aria-label={`Fotos de ${p.name}`}>
