@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Menu from '../components/Menu.astro';
 import { whatsappLink, SITE_NAME, WHATSAPP_DISPLAY, sitePath } from '../site.ts';
 
-const updatedOn = '21 de dezembro de 2026';
+const updatedOn = '22 de dezembro de 2026';
 ---
 
 <Layout
@@ -49,7 +49,7 @@ const updatedOn = '21 de dezembro de 2026';
 					prestadores, quais categorias e cidades foram escolhidas, quais fotos de serviço da página inicial receberam um toque,
 					quantas vezes cada prestador recebeu um clique no WhatsApp,
 					no pedido de orçamento (também no pedido para até 3 prestadores de uma vez) e no "copiar link", quantas vezes os
-					detalhes de um prestador foram abertos (sem dizer qual), quantas vezes o
+					detalhes de cada prestador foram abertos (por ler mais, foto ou toque no card), quantas vezes o
 					checklist de vistoria em PDF foi baixado e quantos cadastros de prestador foram enviados. O texto que você escreve no
 					pedido de orçamento não é registrado: ele vai só na mensagem do WhatsApp. Não guardo
 					endereço IP nem consigo saber quem você é a partir desses números. O serviço de hospedagem também pode registrar
@@ -66,8 +66,8 @@ const updatedOn = '21 de dezembro de 2026';
 					entre uma visita e outra.
 					Com eles eu vejo páginas visitadas, origem da visita, aparelho, cidade aproximada, o uso da busca no guia de
 					prestadores (o aviso de que houve uma busca vai sem o texto), o uso do filtro de categoria, os cliques no
-					WhatsApp, no pedido de orçamento (também no pedido para até 3 prestadores) e no "copiar link" de cada prestador,
-					o envio de cadastro de prestador e quando o checklist de vistoria em PDF é baixado. Não envio ao Google nem à
+					WhatsApp, no pedido de orçamento (também no pedido para até 3 prestadores) e no "copiar link" de cada prestador, a abertura dos
+					detalhes de cada prestador, o envio de cadastro de prestador e quando o checklist de vistoria em PDF é baixado. Não envio ao Google nem à
 					Microsoft o seu nome, telefone ou o texto do pedido de orçamento. O que você digita na busca da vitrine fica no
 					endereço da página, para o resultado poder ser compartilhado por link, e por isso pode chegar ao Google
 					Analytics e ao Clarity junto com o endereço. Se o texto parecer um telefone ou e-mail, o site tira ele do
@@ -113,6 +113,7 @@ const updatedOn = '21 de dezembro de 2026';
 					Nome, telefone, fotos e descrição de cada prestador são publicados com a autorização dele, dada por escrito, e
 					servem só para divulgar o serviço, no site e nos canais do {SITE_NAME}. O prestador pode pedir para corrigir ou remover o cadastro a qualquer momento,
 					pelo WhatsApp abaixo. O {SITE_NAME} não verifica prestadores e não intermedia contratações.
+					Conto, sem saber quem visita, quantas vezes os detalhes, o WhatsApp, o pedido de orçamento e o link de cada prestador são abertos ou usados, para medir a divulgação.
 				</p>
 			</section>
 

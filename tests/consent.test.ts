@@ -21,6 +21,21 @@ describe('GA4 events', () => {
 		assert.deepEqual(gaEvent('orcamento-multiplo'), { event: 'orcamento_multiplo', prestador: undefined });
 	});
 
+	it('maps the provider details with origin and slug', () => {
+		assert.deepEqual(gaEvent('detalhes/ler-mais/maria-clara'), { event: 'detalhes_aberto', prestador: 'maria-clara', origem: 'ler-mais' });
+		assert.deepEqual(gaEvent('detalhes/foto/x'), { event: 'detalhes_aberto', prestador: 'x', origem: 'foto' });
+		assert.deepEqual(gaEvent('detalhes/card-toque/x'), { event: 'detalhes_aberto', prestador: 'x', origem: 'card-toque' });
+	});
+
+	it('details without slug carry no provider', () => {
+		assert.deepEqual(gaEvent('detalhes/foto'), { event: 'detalhes_aberto', origem: 'foto' });
+	});
+
+	it('cuts a slug longer than 80 characters', () => {
+		const ev = gaEvent(`detalhes/foto/${'a'.repeat(120)}`);
+		assert.equal(ev?.prestador?.length, 80);
+	});
+
 	it('never sends the search text', () => {
 		assert.deepEqual(gaEvent('busca/joao 71 99999-0000'), { event: 'busca_guia' });
 	});

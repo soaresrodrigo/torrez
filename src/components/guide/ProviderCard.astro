@@ -54,6 +54,7 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 <li
 	id={p.slug}
 	data-prestador
+	data-slug={p.slug}
 	data-prioridade={priority ? '' : undefined}
 	data-categorias={p.categories.join(' ')}
 	data-cidades={p.cities.join(' ')}

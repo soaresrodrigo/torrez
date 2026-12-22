@@ -135,9 +135,11 @@ about.addEventListener('keydown', (e) => {
 	if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') playPopover();
 });
 
-// Opens the details popover of a card. `origin` only goes to the counter (no provider, no text).
+// Opens the details popover of a card. The counter gets the origin and the public slug of the provider (no text, no personal data).
+// The "Relacionados" copies keep data-slug (cloneNode). A card without slug sends only the origin.
 function openDetails(card: HTMLElement, origin: 'ler-mais' | 'foto' | 'card-toque') {
-	track(`detalhes/${origin}`, `Detalhes: ${origin}`);
+	const slug = card.dataset.slug;
+	track(slug ? `detalhes/${origin}/${slug}` : `detalhes/${origin}`, slug ? `Detalhes (${origin}): ${slug}` : `Detalhes: ${origin}`);
 	buildGallery(JSON.parse(card.dataset.fotosBalao ?? '[]') as string[], card.querySelector('h3')?.textContent ?? '');
 	about.querySelector('#sobre-titulo')!.textContent = card.querySelector('h3')?.textContent ?? '';
 	// Provider text, WhatsApp style: *snippet* becomes bold. Built with text nodes (no HTML coming from the data).
