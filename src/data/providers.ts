@@ -693,6 +693,29 @@ const data = [
 		consentedAt: '2026-12-20',
 		tier: 'gratis',
 	},
+	{
+		// Signed up through the Tally form on 22/12/2026, ticking "Sim, autorizo". Services and cities from the latest submission.
+		// Engineering: check the CREA registration before offering a full profile or badge.
+		slug: 'graziele-souza-engenharia',
+		name: 'Graziele Souza · Engenharia',
+		person: 'Graziele',
+		categories: ['vistoria', 'engenharia'],
+		cities: ['salvador', 'lauro-de-freitas', 'simoes-filho'],
+		description: 'Engenharia: vistoria de imóveis novos, reforma e construção de casas e apartamentos e regularização de imóveis.',
+		whatsapp: '5571982621320',
+		photo: 'prestadores/graziele-souza-engenharia.webp',
+		fullPhoto: 'prestadores/graziele-souza-engenharia-original.webp',
+		longDescription: [
+			'*Engenharia*',
+			'• Vistoria de imóveis novos',
+			'• Reforma e construção de casa e apartamento',
+			'• Regularização de imóveis',
+		].join('\n'),
+		tags: ['graziele', 'engenheira', 'vistoria de imovel novo', 'reforma', 'construcao', 'casa', 'apartamento', 'regularizacao de imoveis'],
+		status: 'ativo',
+		consentedAt: '2026-12-22',
+		tier: 'gratis',
+	},
 ];
 
 const service = z.object({ title: z.string().min(1), text: z.string().min(1), photo: z.string().optional() });
