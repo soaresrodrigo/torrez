@@ -54,3 +54,10 @@ export const CHECKLIST_PAGE = {
 	/** Built from the checklist data by src/pages/checklist-vistoria-apartamento.pdf.ts. */
 	pdf: 'checklist-vistoria-apartamento.pdf',
 };
+
+/** "Sobre" page (issue #48): URL, title and description in one place (texts from the SEO agent). */
+export const ABOUT_PAGE = {
+	slug: 'sobre',
+	title: 'Sobre o Torre Z: quem criou e como funciona | Torre Z',
+	description: 'Conheça o Torre Z e Rodrigo Soares, seu criador: como funciona o guia de prestadores em Salvador e Lauro de Freitas e como entrar na vitrine.',
+};

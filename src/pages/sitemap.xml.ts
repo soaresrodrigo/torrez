@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ site }) => {
 	routes.push(...ownPages);
 	// Service + city pages (/pintor-em-salvador/), only those with enough providers.
 	routes.push(...serviceCityPages(visibleProviders(false)).map((p) => p.slug));
-	const priority = (r: string) => (r === '' ? '1.0' : r === 'guia-prestadores' ? '0.9' : r === 'privacidade' ? '0.3' : r.startsWith('guia-prestadores/') ? '0.7' : '0.8');
+	const priority = (r: string) => (r === '' ? '1.0' : r === 'guia-prestadores' ? '0.9' : r === 'privacidade' ? '0.3' : r === 'sobre' ? '0.5' : r.startsWith('guia-prestadores/') ? '0.7' : '0.8');
 	const urls = routes
 		.map((r) => {
 			// With a trailing slash: that is the URL GitHub Pages serves and the pages' canonical.

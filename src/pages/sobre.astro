@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import { aboutJsonLd, ABOUT_PERSON } from '../lib/about.ts';
+import { ABOUT_PAGE } from '../lib/seo.ts';
+import { whatsappLink, SITE_NAME, INSTAGRAM, INSTAGRAM_URL, sitePath } from '../site.ts';
+
+// "Sobre" page: who is behind the site. Text based on the site's own pages (/perguntas/, /privacidade/).
+// Name and photo were authorized by the owner. No profession, no e-mail, no phone, no builder, building or provider names.
+const jsonLd = aboutJsonLd({
+	site: new URL(sitePath(''), Astro.site).href,
+	pagina: new URL(sitePath('sobre/'), Astro.site).href,
+	foto: new URL(sitePath('sobre-rodrigo.webp'), Astro.site).href,
+});
+const link = 'font-medium text-teal-700 underline underline-offset-4';
+---
+
+<Layout title={ABOUT_PAGE.title} description={ABOUT_PAGE.description}>
+	<script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+	<Menu />
+	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-12">
+		<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900">Sobre o {SITE_NAME}</h1>
+
+		<div class="anima-entrar mt-8 flex flex-col gap-8 sm:flex-row sm:items-start" style="--atraso: 80ms">
+			<figure class="shrink-0 sm:w-56">
+				<img
+					src={sitePath('sobre-rodrigo.webp')}
+					srcset={`${sitePath('sobre-rodrigo-400.webp')} 400w, ${sitePath('sobre-rodrigo.webp')} 800w`}
+					sizes="224px"
+					width="800"
+					height="1067"
+					alt={`${ABOUT_PERSON}, criador do ${SITE_NAME}, sorrindo e de braços cruzados`}
+					loading="eager"
+					fetchpriority="high"
+					class="w-56 rounded-2xl bg-slate-100 object-cover shadow-sm"
+				/>
+				<figcaption class="mt-3 text-sm text-slate-600"><strong class="font-semibold text-slate-900">{ABOUT_PERSON}</strong>, criador do {SITE_NAME}</figcaption>
+			</figure>
+
+			<div class="space-y-6 leading-7 text-slate-700">
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">Quem faz o site</h2>
+					<p class="mt-2">
+						Eu sou o {ABOUT_PERSON}, criador do {SITE_NAME}. Mantenho o site sozinho. Ele não é ligado a nenhuma construtora, banco,
+						administradora ou condomínio.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">O que é o {SITE_NAME}</h2>
+					<p class="mt-2">
+						Um site gratuito para quem mora em Salvador e Lauro de Freitas, em casa ou apartamento: um
+						<a href={sitePath('guia-prestadores/')} class={link}>guia com contatos de prestadores de serviço</a>, de pedreiro e
+						eletricista a comida e festas, e uma <a href={sitePath('calculadora-de-reforma')} class={link}>calculadora de reforma</a>
+						para saber quanto material comprar. Não é uma empresa e não vende serviço: só reúne os contatos.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">Por que ele existe</h2>
+					<p class="mt-2">
+						Quem recebe um apartamento ou vai reformar a casa costuma ter duas dúvidas: quanto material comprar e quem chamar para
+						fazer o serviço. O {SITE_NAME} junta as duas respostas num lugar só, de graça e sem cadastro.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">Como funciona o guia de prestadores</h2>
+					<ul class="mt-2 list-disc space-y-1.5 pl-5 marker:text-teal-600">
+						<li>Cada card mostra o contato de um prestador que autorizou aparecer, por escrito (vale mensagem).</li>
+						<li>As fotos de serviço são do próprio prestador, com autorização dele.</li>
+						<li>Você chama direto pelo WhatsApp e combina tudo com ele. Não tem avaliações nem depoimentos.</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">O que o {SITE_NAME} não faz</h2>
+					<p class="mt-2">
+						O {SITE_NAME} <strong class="font-semibold text-slate-900">não recebe pagamento pelo serviço e não garante o serviço</strong>.
+						Não indico nem avalio prestadores e não participo da contratação, que é direta entre você e o prestador. O card
+						no guia é gratuito; o prestador pode contratar uma página própria mais completa, e isso é divulgação paga por ele,
+						não recomendação do site.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">Presta serviço? Entre na vitrine</h2>
+					<p class="mt-2">
+						<a href={sitePath('cadastro')} class={link}>Preencha o cadastro</a>. Só publico o seu contato com a sua autorização,
+						e você pode pedir para corrigir ou sair a qualquer momento.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-lg font-semibold text-slate-900">Fale comigo</h2>
+					<p class="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+						<a href={whatsappLink()} class={link} target="_blank" rel="noopener">Falar no WhatsApp</a>
+						<a href={INSTAGRAM_URL} class={link} target="_blank" rel="noopener">Instagram @{INSTAGRAM}</a>
+					</p>
+				</section>
+			</div>
+		</div>
+	</main>
+</Layout>
