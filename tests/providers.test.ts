@@ -66,6 +66,12 @@ describe('related search', () => {
 	});
 });
 
+describe('squareZoom', () => {
+	it('is set only on one card', () => {
+		assert.deepEqual(providers.filter((p) => p.squareZoom).map((p) => p.slug), ['rodrigo-soares']);
+	});
+});
+
 describe('photoPosition', () => {
 	it('is optional: the only value is top, and providers without it keep the default crop', () => {
 		assert.ok(providers.every((p) => p.photoPosition === undefined || p.photoPosition === 'top'));

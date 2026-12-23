@@ -525,6 +525,7 @@ const data = [
 		// Same file as the /sobre/ page. Top alignment keeps the face visible in the 4:3 frames.
 		photo: 'sobre-rodrigo.webp',
 		photoPosition: 'top',
+		squareZoom: true,
 		tags: ['fez este site', 'site', 'landing page', 'sistema', 'loja virtual', 'desenvolvedor', 'programador'],
 		status: 'ativo',
 		consentedAt: '2026-12-09',
@@ -690,6 +691,8 @@ const providerSchema = z
 		fullPhoto: z.string().optional(),
 		// Portrait photo or art (flyer): the card photo fills the frame and is aligned to the top, so the face or title stays visible. Without it, the default crop.
 		photoPosition: z.enum(['top']).optional(),
+		// Carousel cards: zooms `photo` from the top center in the square frame (sm and up), leaving its bottom edge out.
+		squareZoom: z.boolean().optional(),
 		tags: z.array(z.string()).default([]),
 		// 'pendente' = draft (no authorization yet): only shows in `astro dev`, never on the production site.
 		status: z.enum(['pendente', 'ativo']),
