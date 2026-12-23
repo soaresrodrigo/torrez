@@ -103,7 +103,7 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 						data-lazy-photo={priority ? undefined : ''}
 						class:list={[
 							'size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105',
-							// Only for the provider who sets `photoPosition`: the portrait art is aligned to the top (title visible).
+							// Only for providers who set `photoPosition`: the portrait image is aligned to the top.
 							p.photoPosition === 'top' && 'object-top',
 						]}
 					/>
@@ -122,7 +122,7 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 									fetchpriority={priority && i === 0 ? 'high' : undefined}
 									draggable="false"
 									data-lazy-photo={priority && i === 0 ? undefined : ''}
-									class="size-full shrink-0 snap-center object-cover"
+									class:list={['size-full shrink-0 snap-center object-cover', p.photoPosition === 'top' && rawGallery[i] === p.photo && 'object-top']}
 								/>
 							))}
 						</div>
