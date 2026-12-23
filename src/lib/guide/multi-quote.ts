@@ -4,8 +4,8 @@
 export const MAX_SELECTED = 3;
 
 /**
- * Name used in the WhatsApp greeting: always the business name (what comes before the "·"), Rodrigo's decision
- * on 14/12/2026. A very long name returns '' (the greeting becomes just "Olá!").
+ * Name used in the WhatsApp greeting: always the business name (what comes before the "·").
+ * A very long name returns '' (the greeting becomes just "Olá!").
  */
 export function greetingName(name: string): string {
 	const company = name.split('·')[0].trim().replace(/[!.,;:]+$/, ''); // "Batataê!" does not become "Batataê!!"
