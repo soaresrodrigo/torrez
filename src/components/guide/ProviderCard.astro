@@ -103,14 +103,16 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 						data-lazy-photo={priority ? undefined : ''}
 						class:list={[
 							'size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105',
-							// Only for the provider who sets `photoPosition`: the portrait art is aligned to the top (title visible).
+							// Only for providers who set `photoPosition`: the portrait image is aligned to the top.
 							p.photoPosition === 'top' && 'object-top',
 						]}
 					/>
 				) : (
 					<div data-slider class="size-full" role="region" aria-roledescription="carrossel" aria-label={`Fotos de ${p.name}`}>
 						<div data-trilho class="trilho flex size-full snap-x snap-mandatory overflow-x-auto">
-							{gallery.map((_, i) => (
+							{gallery.map((_, i) => {
+								const zoom = p.squareZoom && rawGallery[i] === p.photo;
+								const slide = (
 								<img
 									src={sets[i].src}
 									srcset={sets[i].srcset}
@@ -122,9 +124,12 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 									fetchpriority={priority && i === 0 ? 'high' : undefined}
 									draggable="false"
 									data-lazy-photo={priority && i === 0 ? undefined : ''}
-									class="size-full shrink-0 snap-center object-cover"
+									class:list={['size-full shrink-0 snap-center object-cover', p.photoPosition === 'top' && rawGallery[i] === p.photo && 'object-top', zoom && 'sm:origin-top sm:scale-[1.17]']}
 								/>
-							))}
+								);
+								// The zoomed photo gets its own frame, so it never spills onto the next slide.
+								return zoom ? <div class="size-full shrink-0 snap-center overflow-hidden">{slide}</div> : slide;
+							})}
 						</div>
 						<button type="button" data-anterior aria-label="Foto anterior" class="seta left-3">
 							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>

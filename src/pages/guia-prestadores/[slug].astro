@@ -141,7 +141,7 @@ const secondaryButton =
 											height="675"
 											loading={i === 0 ? 'eager' : 'lazy'}
 											draggable="false"
-											class="size-full shrink-0 snap-center object-cover"
+											class:list={['size-full shrink-0 snap-center object-cover', p.photoPosition === 'top' && i === 0 && 'object-top']}
 										/>
 									))}
 								</div>

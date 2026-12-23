@@ -522,15 +522,18 @@ const data = [
 		cities: ['salvador', 'lauro-de-freitas'],
 		description: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
 		whatsapp: '5571987784959',
-		photo: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&h=900&q=75',
+		// Same file as the /sobre/ page. Top alignment keeps the face visible in the 4:3 frames.
+		photo: 'sobre-rodrigo.webp',
+		photoPosition: 'top',
+		squareZoom: true,
 		tags: ['fez este site', 'site', 'landing page', 'sistema', 'loja virtual', 'desenvolvedor', 'programador'],
 		status: 'ativo',
 		consentedAt: '2026-12-09',
 		tier: 'pagina',
 		instagram: '@rodrigosoares.dev',
-		// Top carousel (Unsplash photos, Unsplash License; replace with own photos when available).
+		// Carousel: his photo first, then Unsplash photos (Unsplash License; replace with own photos when available).
 		photos: [
-			'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&h=675&q=75',
+			'sobre-rodrigo.webp',
 			'https://images.unsplash.com/photo-1522542550221-31fd19575a2d?auto=format&fit=crop&w=900&h=675&q=75',
 			'https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=900&h=675&q=75',
 		],
@@ -686,8 +689,10 @@ const providerSchema = z
 		photo: z.string().optional(),
 		// Full photo, without the card's square crop: shows when tapping the photo (popover). Without it, `photo` is used.
 		fullPhoto: z.string().optional(),
-		// Portrait art (flyer): the card photo fills the frame and is aligned to the top, so the title stays visible. Without it, the default crop.
+		// Portrait photo or art (flyer): the card photo fills the frame and is aligned to the top, so the face or title stays visible. Without it, the default crop.
 		photoPosition: z.enum(['top']).optional(),
+		// Carousel cards: zooms `photo` from the top center in the square frame (sm and up), leaving its bottom edge out.
+		squareZoom: z.boolean().optional(),
 		tags: z.array(z.string()).default([]),
 		// 'pendente' = draft (no authorization yet): only shows in `astro dev`, never on the production site.
 		status: z.enum(['pendente', 'ativo']),
