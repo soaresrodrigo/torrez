@@ -2,17 +2,12 @@ import { z } from 'astro/zod';
 import { CATEGORY_IDS } from './categories.ts';
 import { CITIES_WHEN_UNKNOWN, CITY_IDS } from './cities.ts';
 
-// Provider showcase. Only providers who AUTHORIZED in writing get on the site (WhatsApp counts):
-// keep the screenshot and put the date in `consentedAt`. Without a date the card cannot be 'ativo'
-// and the build breaks. 'pendente' cards only show in `astro dev`, marked as drafts.
-// Photos in public/prestadores/<slug>/ (webp ~800 px), sent by the provider.
-// Never write here where the contact came from.
+// Provider showcase. `consentedAt` is the date (YYYY-MM-DD) of the provider's written authorization.
+// Without a date the card cannot be 'ativo' and the build breaks. 'pendente' cards only show in `astro dev`,
+// marked as drafts. Photos in public/prestadores/ (webp ~800 px).
 
 const data = [
 	{
-		// Signed up through the Tally form on 18/12/2026, 15:23, ticking the authorization ("Sim, autorizo").
-		// Form name: "Comunicação visual Ltda"; the flyers show the brand "Ideia Comunicação Visual" (used on the card; confirm).
-		// WhatsApp: the flyers' 71 99699-7645 (Rodrigo: the 71 98631-1698 in the form was a mistake). Services: form + flyers.
 		slug: 'ideia-comunicacao-visual',
 		name: 'Ideia Comunicação Visual',
 		categories: ['comunicacao-visual'],
@@ -47,8 +42,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Sent the title, text and WhatsApp on 15/12/2026; authorized in writing on WhatsApp on 18/12/2026, 15:22
-		// ("Sim", Torre Z channels including the site). Photo: vinyl floor and baseboards he installed. No. 26 on the note 15b list.
 		slug: 'pisos-bahia',
 		name: 'Pisos Bahia',
 		categories: ['piso'],
@@ -69,12 +62,10 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 16/12/2026, 15:04 ("Autorizo sim", site and Instagram). Chat number 71 8887-4418;
-		// contact WhatsApp he gave: 71 99292-8085. Photo: his studio's flyer (if studio architecture). Architecture: check the CAU before a full profile.
 		slug: 'italo-fonseca-arquitetura',
 		name: 'Ítalo Fonseca · Arquitetura e Interiores',
 		categories: ['arquitetura'],
-		cities: ['salvador', 'lauro-de-freitas'], // confirmed by him on 18/12/2026
+		cities: ['salvador', 'lauro-de-freitas'],
 		description: 'Projeto de interiores, decoração, modelagem e render 3D.',
 		whatsapp: '5571992928085',
 		photo: 'prestadores/italo-fonseca-arquitetura.webp',
@@ -94,8 +85,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Signed up through the Tally form on 18/12/2026, 13:55, ticking the authorization ("Sim, autorizo").
-		// Name, services, cities, text and photo from the form. Architect (CAU) and engineer (CREA): check the registrations before a full profile.
 		slug: 'eunice-lopes-arquitetura',
 		name: 'Eunice Lopes Arquitetura & Engenharia',
 		person: 'Eunice',
@@ -118,7 +107,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 15/12/2026, 22:42 ("Sim", site and Instagram). His text + business card.
 		slug: 'geovane-carga-entulho',
 		name: 'Geovane · Carga, Descarga e Entulho',
 		categories: ['frete'],
@@ -136,8 +124,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 15/12/2026, 17:41 ("Sim", site and Instagram). Sent no name: title and text
-		// taken from the flyer. Flyer WhatsApp (74 99924-3444); the chat shows 74 9924-3444. Area code 74: confirm they work in Salvador.
 		slug: 'revestimento-banheiros',
 		name: 'Revestimento e Acabamento de Banheiros',
 		categories: ['piso', 'pedreiro'],
@@ -163,7 +149,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 15/12/2026 ("Ok chefe", publish on the site and Instagram). His name and text.
 		slug: 'barreto-pintura',
 		name: 'Barreto Pintura',
 		categories: ['pintura'],
@@ -177,8 +162,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Store. Authorized in writing on WhatsApp on 15/12/2026 ("Sim", publish on the site and Instagram). His text.
-		// Photo: storefront cropped without the car parked in front (he asked to remove the car).
 		slug: 'dichao-materiais',
 		name: 'Dichão Materiais de Construção',
 		person: 'Rafael',
@@ -200,7 +183,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 15/12/2026 (as reported by Rodrigo; keep the screenshot). Text taken from the flyer.
 		slug: 'asa-servicos-construcoes',
 		name: 'ASA Serviços e Construções',
 		person: 'Anderson',
@@ -232,7 +214,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 14/12/2026, 19:00 ("Sim, autorizo"). Her text + services from the flyer.
 		slug: 'anne-caroline-contabil',
 		name: 'Anne Caroline Teles · Serviços Contábeis',
 		categories: ['contabilidade'],
@@ -271,7 +252,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 14/12/2026, 08:32 ("sim"). Text taken from her flyer.
 		slug: 'cl-vidros',
 		name: 'CL Vidros',
 		categories: ['vidracaria'],
@@ -298,7 +278,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 14/12/2026, 07:53 ("Sim"). Confirmed the WhatsApp is the chat number (area code 75).
 		slug: 'dg-decorr',
 		name: 'DG Decorr',
 		categories: ['pintura'],
@@ -312,7 +291,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Adenilton authorized in writing on WhatsApp on 13/12/2026, 19:20 ("Sim"). Instagram on the flyer: image only.
 		slug: 'adenilton-montador',
 		name: 'Adenilton Cerqueira · Montador de Móveis',
 		person: 'Adenilton',
@@ -327,8 +305,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized on 14/12/2026 (as reported by Rodrigo). Title, text and both WhatsApp numbers sent by him.
-		// The card has a single button: the first number; the second one is written in the full text.
 		slug: 'sena-faz-tudo',
 		name: 'Sena Faz Tudo · Reparos e Instalações',
 		categories: ['reparos', 'hidraulica', 'eletrica'],
@@ -353,11 +329,8 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Charles (Rodrigo's church brother) authorized on 14/12/2026, according to Rodrigo. Ask for the "autorizo" in writing on WhatsApp.
-		// Text written by Rodrigo/Claude from his flyer (he did not prepare one).
 		slug: 'marido-de-aluguel',
 		name: 'Marido de Aluguel · Pequenos Serviços',
-		// His name only in the WhatsApp greeting (not shown on the card, at Rodrigo's request).
 		person: 'Charles',
 		categories: ['reparos', 'hidraulica', 'eletrica'],
 		description: 'Marido de aluguel: troca de chuveiro, desentupimento, vazamentos, elétrica, fechaduras, varal e cortinas e outros pequenos reparos.',
@@ -386,7 +359,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp ("Sim", at 16:06). The chat does not show the day: recorded 14/12/2026, when it arrived.
 		slug: 'dias-planejados',
 		name: 'Dias Planejados',
 		categories: ['marcenaria'],
@@ -399,9 +371,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Maria Clara (cousin of Rodrigo's wife) authorized in writing on 09/12/2026, 14:35 ("Sim, autorizo.").
-		// Data taken from the business Instagram (@lucydecoracoesdefestas), at her request. WhatsApp: the one in the bio.
-		// Photo: 1st-birthday decoration; the child's name on the stand was blurred.
 		slug: 'lucy-decoracoes-de-festas',
 		name: 'Lucy Decorações de Festas',
 		categories: ['festas'],
@@ -424,14 +393,11 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Mr. Mário authorized in writing on WhatsApp on 10/12/2026, 19:48 ("Pode colocar"). No. 11 on the note 15 list (8x).
-		// Photo sent by him (with 2 colleagues): cropped to him only, without the others' faces. Instagram mentioned only as text in the popover.
 		slug: 'j-mario-construcao',
 		name: 'J Mário Construção',
 		person: 'Mário',
 		categories: ['pedreiro', 'pintura'],
 		description: 'Serviços de pedreiro, pintura e drywall.',
-		// Text from his Instagram (bio), with the @ only as text, no link.
 		longDescription: [
 			'*Mario Carvalho · J Mario Construção*',
 			'Salvador, Bahia',
@@ -453,7 +419,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Wesley authorized in writing on WhatsApp on 10/12/2026, 19:22 ("Sim"). No. 4 on the note 15 list (14x in the group).
 		slug: 'ws-eletrica',
 		name: 'WS Elétrica',
 		person: 'Wesley',
@@ -467,8 +432,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Maicon authorized in writing on WhatsApp on 10/12/2026. No. 7 on the note 15 list (10x in the group).
-		// Instagram: do not add (Rodrigo's request). Phone from the note 15 list: confirm.
 		slug: 'maicon-matos-gesso',
 		name: 'Maicon Matos Gesso',
 		person: 'Maicon Matos',
@@ -482,8 +445,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Tribo Gelada: mesma empresa, dois cards a pedido dela (contatos e faturamento separados).
-		// Authorized in writing on WhatsApp on 10/12/2026 ("Sim, autorizo!"). Instagram @tribogelada: full profile only.
 		slug: 'tribo-gelada-delivery',
 		name: 'Tribo Gelada · Açaí e tapioca',
 		categories: ['comida'],
@@ -497,7 +458,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Tribo Gelada, events card (contact: Fernanda). Same authorization of 10/12/2026.
 		slug: 'tribo-gelada-eventos',
 		name: 'Tribo Gelada · Açaí para eventos',
 		person: 'Fernanda',
@@ -514,8 +474,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Thamirez authorized in writing on WhatsApp on 10/12/2026. Text and photo sent by her.
-		// Veterinary: check the CRMV advertising rules (registration number in the ad?) before activating.
 		slug: 'thamirez-amorim',
 		name: 'Thamirez Amorim · Veterinária a domicílio',
 		person: 'Thamirez Amorim',
@@ -540,8 +498,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Wesley replied "MANDA BALA" to the authorization request on WhatsApp on 10/12/2026.
-		// Text and photo sent by him on 10/12/2026 (AI-generated photo, chosen by him).
 		slug: 'ibw-tecnologia',
 		name: 'IBW Tecnologia',
 		person: 'Wesley',
@@ -559,8 +515,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Own page (model B, services), the paid-tier demo. Service, stage and question copy:
-		// Rodrigo's draft, adjust whenever he wants (price and timing only in the quote, nothing promised here).
 		slug: 'rodrigo-soares',
 		name: 'Rodrigo Soares · Desenvolvedor',
 		person: 'Rodrigo Soares',
@@ -615,14 +569,11 @@ const data = [
 		],
 	},
 	{
-		// Viviane authorized in writing on 10/12/2026, 08:42 ("Autorizo sim"), from number 71 99301-2737.
-		// Contact started with her fiancé (71 98875-3159). Card WhatsApp: hers, for sales (confirmed on 10/12). Title and text sent by her.
 		slug: 'batatae', // card address: torrez.com.br/guia-prestadores/#batatae
 		name: 'Batataê!',
 		person: 'Viviane Santos',
 		categories: ['comida'],
 		description: 'Batatas recheadas cremosas e caprichadas, sobremesas variadas e brigadeiros gourmet. Faça sua encomenda!',
-		// As she wrote it on WhatsApp: *bold* becomes bold in the popover, and line breaks are kept.
 		longDescription: [
 			'🥔 *Sabor, cremosidade e muito recheio!* ❤️',
 			'',
@@ -640,7 +591,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp on 09/12/2026, 22:01 ("Eu Martim dias autorizo..."). Cover photo sent by him.
 		slug: 'martim-dias',
 		name: 'Martim Dias · Gesso Designer',
 		person: 'Martim Dias',
@@ -655,13 +605,10 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Authorized in writing on WhatsApp ("Autorizado 100%"). Cover photo sent by her (10/12), cropped square.
-		// Engineering: check the CREA-BA registration before offering a full profile or badge.
 		slug: 'vistoria-imovel-novo',
 		name: 'Vistoria de Imóvel Novo e Acompanhamento de Reformas',
 		categories: ['vistoria', 'engenharia'],
 		description: 'Engenharia civil: vistoria antes de receber as chaves, com fotos e relatório técnico, e acompanhamento de pequenas reformas.',
-		// Full text sent by the provider (shows in the "ler mais" popover).
 		longDescription:
 			'Atuação em Engenharia Civil com foco em vistorias técnicas de imóveis novos e acompanhamento de pequenas reformas residenciais. As vistorias contemplam a inspeção detalhada dos ambientes visando identificar falhas construtivas, vícios aparentes e inconformidades antes do recebimento das chaves. O serviço inclui registro fotográfico das ocorrências e elaboração de relatório técnico. Também realizo acompanhamento de pequenas reformas, com orientação técnica, fiscalização da execução e verificação da qualidade dos serviços.',
 		whatsapp: '5571988472724',
@@ -673,7 +620,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Signed up through the Tally form on 20/12/2026, ticking "Sim, autorizo". Services and cities from the form.
 		slug: 'marival-pedreiro',
 		name: 'Marival · Pedreiro',
 		categories: ['piso', 'pedreiro'],
@@ -694,8 +640,6 @@ const data = [
 		tier: 'gratis',
 	},
 	{
-		// Signed up through the Tally form on 22/12/2026, ticking "Sim, autorizo". Services and cities from the latest submission.
-		// Engineering: check the CREA registration before offering a full profile or badge.
 		slug: 'graziele-souza-engenharia',
 		name: 'Graziele Souza · Engenharia',
 		person: 'Graziele',
@@ -753,6 +697,7 @@ const providerSchema = z
 		instagram: z.string().optional(),
 		linkedin: z.url().optional(),
 		site: z.url().optional(),
+		// In the popover, *snippet* becomes bold and line breaks are kept.
 		longDescription: z.string().optional(),
 		services: z.array(service).optional(),
 		links: z.array(link).optional(),
@@ -781,7 +726,6 @@ export const providers: Provider[] = items;
 
 /**
  * Order: full profiles (golden, 'pagina' tier) first; within each group, alphabetical order.
- * Rodrigo's decision on 10/12/2026 (before, the full page did not move up the list).
  */
 const sortProviders = (l: Provider[]) =>
 	[...l].sort((a, b) => Number(b.tier === 'pagina') - Number(a.tier === 'pagina') || a.name.localeCompare(b.name, 'pt-BR'));
@@ -789,7 +733,6 @@ const sortProviders = (l: Provider[]) =>
 /**
  * Production site: active cards only (with authorization).
  * `astro dev`: drafts (pending) too, marked on the card, to check before publishing.
- * (The fictional sample cards were removed on 11/12/2026: the showcase already has real providers.)
  */
 export const visibleProviders = (dev: boolean): Provider[] =>
 	sortProviders(items.filter((p) => p.status === 'ativo' || (dev && p.status === 'pendente')));
