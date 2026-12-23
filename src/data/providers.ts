@@ -568,8 +568,8 @@ const data = [
 		cities: ['salvador', 'lauro-de-freitas'],
 		description: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
 		whatsapp: '5571987784959',
-		// Same file as the /sobre/ page (approved by him). Portrait: aligned to the top so the face stays visible.
-		photo: 'sobre-rodrigo.webp',
+		// Same file as the /sobre/ page: square crop approved by him. Top alignment keeps the face visible in the 4:3 frames.
+		photo: 'sobre-rodrigo-quadrada.webp',
 		photoPosition: 'top',
 		tags: ['fez este site', 'site', 'landing page', 'sistema', 'loja virtual', 'desenvolvedor', 'programador'],
 		status: 'ativo',
@@ -578,7 +578,7 @@ const data = [
 		instagram: '@rodrigosoares.dev',
 		// Carousel: his photo first, then Unsplash photos (Unsplash License; replace with own photos when available).
 		photos: [
-			'sobre-rodrigo.webp',
+			'sobre-rodrigo-quadrada.webp',
 			'https://images.unsplash.com/photo-1522542550221-31fd19575a2d?auto=format&fit=crop&w=900&h=675&q=75',
 			'https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=900&h=675&q=75',
 		],
