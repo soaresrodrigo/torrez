@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
+import BackToTop from '../components/BackToTop.astro';
 import { arrivalScript } from '../lib/guide/search-metric.ts';
 import { GOATCOUNTER, SITE_NAME, sitePath, INSTAGRAM_URL } from '../site.ts';
 
@@ -108,6 +109,7 @@ const jsonLd = {
 		<slot />
 		<Footer />
 		<CookieBanner />
+		<BackToTop />
 		<script>
 			// Reveals [data-revelar] when it enters the screen. Children of [data-revelar-filhos]
 			// come in one after another.

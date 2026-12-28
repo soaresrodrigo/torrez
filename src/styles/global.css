@@ -24,6 +24,49 @@
     cursor: not-allowed;
   }
 }
+/* Top fade of every page: the same colors and stops as the home hero (teal-50, then white), then plain white.
+   The home sets --topo-fim: 50% (half of its hero, as always). The other pages have no such hero, so they
+   reach white at the height measured on the home for each screen range, counted from just below the menu:
+   522px at 360, 537px at 390, 350px at 768 and 331px at 1280. */
+.topo-degrade {
+  --topo-altura: 522px;
+  background-image: linear-gradient(to bottom, var(--color-teal-50), white var(--topo-fim, var(--topo-altura)));
+}
+@media (min-width: 375px) {
+  .topo-degrade {
+    --topo-altura: 537px;
+  }
+}
+@media (min-width: 640px) {
+  .topo-degrade {
+    --topo-altura: 488px;
+  }
+}
+@media (min-width: 768px) {
+  .topo-degrade {
+    --topo-altura: 350px;
+  }
+}
+@media (min-width: 820px) {
+  .topo-degrade {
+    --topo-altura: 336px;
+  }
+}
+@media (min-width: 1024px) {
+  .topo-degrade {
+    --topo-altura: 301px;
+  }
+}
+@media (min-width: 1152px) {
+  .topo-degrade {
+    --topo-altura: 331px;
+  }
+}
+@media print {
+  .topo-degrade {
+    background-image: none;
+  }
+}
 /* Floor plan drawing (planSvg), used in the calculator and on the home page. */
 .planta-svg .comodo {
   fill: #f8fafc;

@@ -28,6 +28,7 @@ parameters) stays in Portuguese.
 | `node scripts/convert-webp.mjs` | converts new provider photos in `public/prestadores/` to WebP |
 | `node scripts/generate-og.mjs` | site-wide share image (`public/og/torre-z.png`) |
 | `node scripts/generate-og-pages.mjs` | share images for the guide and the calculator |
+| `node scripts/generate-og-providers.mjs` | link preview of each provider page, with the whole photo (`public/og/prestadores/`); name a draft's slug to include it |
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: tests, build and deploy to GitHub Pages.
 

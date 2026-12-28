@@ -29,15 +29,14 @@ const step =
 	image="og/calculadora.jpg"
 	imageAlt={`Calculadora de reforma do ${SITE_NAME}: material e faixa de preço da mão de obra`}
 	description="Estime a mão de obra da reforma em Salvador: marque cômodos e serviços e veja a faixa de preço de referência e quanto material comprar."
-	bodyClass="bg-slate-50 text-slate-800 antialiased"
 >
 	<Menu />
-	<!-- Same background as the provider guide: light green at the top, slate-50 for the rest. -->
-	<div class="bg-gradient-to-b from-teal-50 to-slate-50 bg-[length:100%_22rem] bg-no-repeat">
+	<!-- Same top fade as every page. The sticky header repeats it, so there is no seam behind it. -->
+	<div class="topo-degrade">
 	<main id="conteudo" class="mx-auto flex max-w-6xl flex-col px-4 pb-10 sm:px-6">
 		<!-- Title + total preview. Sticks to the top on mobile. -->
 		<header
-			class="sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-6 lg:pt-14 lg:backdrop-blur-none"
+			class="topo-degrade sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:px-0 lg:pb-6 lg:pt-14"
 		>
 			<div class="anima-entrar min-w-0">
 				<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">Calculadora de reforma</h1>

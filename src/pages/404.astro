@@ -6,6 +6,7 @@ import { SITE_NAME, sitePath } from '../site.ts';
 
 <Layout title={`Página não encontrada | ${SITE_NAME}`} description="Esta página não existe ou mudou de endereço." noIndex>
 	<Menu />
+	<div class="topo-degrade">
 	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-20 text-center">
 		<p class="text-sm font-semibold text-teal-700">Erro 404</p>
 		<h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Página não encontrada</h1>
@@ -16,4 +17,5 @@ import { SITE_NAME, sitePath } from '../site.ts';
 			<a href={sitePath('')} class="rounded-full px-5 py-2.5 font-semibold text-teal-700 hover:underline">Início</a>
 		</div>
 	</main>
+	</div>
 </Layout>

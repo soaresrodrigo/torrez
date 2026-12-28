@@ -118,6 +118,7 @@ const jsonLd = {
 >
 	<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	<Menu />
+	<div class="topo-degrade">
 	<main id="conteudo" class="mx-auto max-w-3xl px-6 py-12">
 		<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900">Perguntas frequentes</h1>
 		<p class="anima-entrar mt-2 text-sm text-slate-500" style="--atraso: 60ms">Atualizadas em {updatedOn}.</p>
@@ -148,4 +149,5 @@ const jsonLd = {
 			<a href={whatsappLink('Olá! Tenho uma dúvida sobre o site.')} class="font-medium text-teal-700 underline underline-offset-4" target="_blank" rel="noopener">Fale comigo no WhatsApp</a>.
 		</p>
 	</main>
+	</div>
 </Layout>

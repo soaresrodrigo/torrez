@@ -159,13 +159,11 @@ const columns: { title: string; icon: string; links: Link[] }[] = [
 	</div>
 
 	<div class="border-t border-slate-800">
-		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+		<!-- Below 1280px the floating "back to top" button (BackToTop.astro) sits over this end of the page: the extra room keeps it off the text and links. -->
+		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between xl:pb-5">
 			<p>© {year} {SITE_NAME} · Salvador, BA</p>
 			<p class="sm:text-center">Preços de referência e cadastros são informativos: confira antes de contratar.</p>
-			<div class="flex gap-4">
-				<a href="#" data-abrir-cookies class="transition hover:text-white">Preferências de cookies</a>
-				<a href="#" class="inline-flex items-center gap-1 transition hover:text-white">Voltar ao topo ↑</a>
-			</div>
+			<a href="#" data-abrir-cookies class="transition hover:text-white">Preferências de cookies</a>
 		</div>
 	</div>
 </footer>

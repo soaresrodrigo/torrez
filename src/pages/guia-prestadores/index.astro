@@ -8,11 +8,14 @@ import PhotoBanner from '../../components/PhotoBanner.astro';
 import { CATEGORIES } from '../../data/categories.ts';
 import { CITIES, DEFAULT_CITY } from '../../data/cities.ts';
 import { visibleProviders } from '../../data/providers.ts';
+import { pageCount, prePageCss } from '../../lib/guide/pagination.ts';
 import { SITE_NAME, sitePath, whatsappLink } from '../../site.ts';
 import { serviceCityPages } from '../../data/service-city.ts';
 import { CHECKLIST_PAGE } from '../../lib/seo.ts';
 
 const items = visibleProviders(import.meta.env.DEV);
+// Page buttons for the whole list; a search shows only the ones it needs.
+const pageNumbers = Array.from({ length: pageCount(items.length) }, (_, i) => i + 1);
 // Shortcuts to the service + city pages (/pintor-em-salvador/).
 const byService = serviceCityPages(items);
 // Categories with cards, fullest first (ties: list order, renovation first).
@@ -34,8 +37,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	imageAlt={`Guia de prestadores do ${SITE_NAME} em Salvador e Lauro de Freitas`}
 >
 	<Menu />
-	<main id="conteudo" class="bg-slate-50">
-		<section class="bg-gradient-to-b from-teal-50 to-slate-50">
+	<main id="conteudo" class="topo-degrade">
+		<section>
 			<div class="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6 md:pt-14">
 				<h1 class="anima-entrar text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Guia de prestadores <span class="block text-xl font-semibold text-teal-700 md:text-2xl">em Salvador e Lauro de Freitas</span></h1>
 				<p class="anima-entrar mt-3 text-slate-600" style="--atraso: 80ms">
@@ -187,11 +190,30 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 
 		<section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
 			<div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-				<p id="contagem" class="text-slate-500" aria-live="polite">{items.length} prestadores</p>
+				<p id="contagem" tabindex="-1" class="scroll-mt-4 rounded text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600" aria-live="polite">{items.length} prestadores</p>
 			</div>
 			<ul id="cards" class="grid grid-flow-dense grid-cols-1 gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((p, i) => <ProviderCard p={p} selectable priority={i === 0} />)}
 			</ul>
+			<!-- Until the script picks the page: room for one page only, and a link to another page does not flash the first card. -->
+			<style is:inline set:html={prePageCss()}></style>
+			<script is:inline>
+				if (/[?&]pagina=/.test(location.search)) document.getElementById('cards').dataset.espera = '';
+			</script>
+
+			<!-- Pages of the list (PAGE_SIZE). All cards are in the HTML: without JavaScript they all show and this stays hidden. -->
+			<nav id="paginas" hidden aria-label="Páginas do guia" class="mt-8 flex flex-wrap items-center justify-center gap-2">
+				<button type="button" data-anterior-pagina class="botao-pagina order-2 sm:order-1">Anterior</button>
+				<ol class="order-1 flex w-full flex-wrap justify-center gap-2 sm:order-2 sm:w-auto">
+					{pageNumbers.map((n) => (
+						<li>
+							<button type="button" data-pagina={n} aria-label={`Página ${n}`} class="botao-pagina">{n}</button>
+						</li>
+					))}
+				</ol>
+				<button type="button" data-proxima-pagina class="botao-pagina order-3">Próxima</button>
+			</nav>
+			<p id="aviso-pagina" class="sr-only" aria-live="polite"></p>
 
 			<!-- Related: providers in a category linked to the search (e.g. drywall → Gesso), apart and with a note -->
 			<section id="relacionados" hidden aria-labelledby="relacionados-titulo" class="mt-10">
@@ -355,6 +377,56 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			box-shadow: 0 0 0 10px color-mix(in oklab, var(--color-emerald-400) 35%, transparent);
 		}
 	}
+	/* Full profile opened from a direct link: no green. It keeps its thin gold border (one line only), with a soft
+	   gold glow that pulses at the start. These beat the green rules above. */
+	#cards > :global(.destacado.perfil-completo) :global(.caixa) {
+		box-shadow: 0 0 0 1px var(--color-amber-500);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		#cards > :global(.destacado.perfil-completo) :global(.caixa) {
+			animation-name: destaque-ouro;
+		}
+	}
+	@keyframes destaque-ouro {
+		50% {
+			box-shadow:
+				0 0 0 1px var(--color-amber-500),
+				0 0 1.5rem 0.25rem color-mix(in oklab, var(--color-amber-400) 55%, transparent);
+		}
+	}
+	/* ---- Pages ---- */
+	.botao-pagina {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		padding: 0 1rem;
+		border-radius: 0.75rem;
+		border: 1px solid var(--color-slate-300);
+		background: white;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--color-slate-700);
+		cursor: pointer;
+	}
+	.botao-pagina:hover:not(:disabled) {
+		border-color: var(--color-teal-500);
+	}
+	.botao-pagina[aria-current='page'] {
+		border-color: var(--color-teal-700);
+		background: var(--color-teal-700);
+		color: white;
+	}
+	.botao-pagina:disabled {
+		cursor: default;
+		opacity: 0.4;
+	}
+	.botao-pagina:focus-visible {
+		outline: 2px solid var(--color-teal-600);
+		outline-offset: 2px;
+	}
+
 	/* We use our own clear button, not the browser's. */
 	.campo-busca::-webkit-search-cancel-button {
 		display: none;
@@ -403,6 +475,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	import { CATEGORIES } from '../../data/categories.ts';
 	import { track } from '../../lib/metrics.ts';
 	import { searchMetricTerm, setSearchParam } from '../../lib/guide/search-metric.ts';
+	import { clampPage, pageCount, pageItems, pageOfIndex, setPageParam } from '../../lib/guide/pagination.ts';
 
 	const form = document.querySelector<HTMLFormElement>('#busca')!;
 	const field = form.elements.namedItem('q') as HTMLInputElement;
@@ -481,6 +554,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		categories: (el.dataset.categorias ?? '').split(' '),
 		index: el.dataset.indice ?? '',
 		cities: (el.dataset.cidades ?? '').split(' ').filter(Boolean),
+		// Passes the search and filters. `el.hidden` also covers "is on another page".
+		match: true,
 	}));
 
 	for (const c of counters) {
@@ -540,6 +615,46 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	}
 	let previousCount = '';
 
+	// Pages: PAGE_SIZE matching providers at a time. Search and filters look at all of them.
+	const pagesNav = document.querySelector<HTMLElement>('#paginas')!;
+	const previousPage = pagesNav.querySelector<HTMLButtonElement>('[data-anterior-pagina]')!;
+	const nextPage = pagesNav.querySelector<HTMLButtonElement>('[data-proxima-pagina]')!;
+	const pageButtons = [...pagesNav.querySelectorAll<HTMLButtonElement>('[data-pagina]')];
+	const pageNotice = document.querySelector<HTMLElement>('#aviso-pagina')!;
+	let page = 1;
+	const found = () => itemList.filter((i) => i.match);
+	function showPage(wanted: number | string | null) {
+		const matching = found();
+		const total = pageCount(matching.length);
+		page = clampPage(wanted, matching.length);
+		const onPage = new Set(pageItems(matching, page));
+		for (const i of itemList) i.el.hidden = !onPage.has(i);
+		grid.dataset.paginado = '';
+		pagesNav.hidden = total < 2;
+		previousPage.disabled = page === 1;
+		nextPage.disabled = page === total;
+		for (const b of pageButtons) {
+			const n = Number(b.dataset.pagina);
+			b.parentElement!.hidden = n > total;
+			if (n === page) b.setAttribute('aria-current', 'page');
+			else b.removeAttribute('aria-current');
+		}
+		animateCards();
+	}
+	// A page chosen on the buttons: not a new visit (no metric). The "#card" leaves the address, or a reload would go back to it.
+	function goToPage(wanted: number) {
+		if (clampPage(wanted, found().length) === page) return;
+		showPage(wanted);
+		saveAddress(false);
+		document.querySelectorAll('#cards > .destacado').forEach((c) => c.classList.remove('destacado'));
+		countEl.focus({ preventScroll: true });
+		countEl.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+		pageNotice.textContent = `Página ${page} de ${pageCount(found().length)}`;
+	}
+	previousPage.addEventListener('click', () => goToPage(page - 1));
+	nextPage.addEventListener('click', () => goToPage(page + 1));
+	for (const b of pageButtons) b.addEventListener('click', () => goToPage(Number(b.dataset.pagina)));
+
 	// "Relacionados" block: copies of the cards from the categories linked to the search, without repeating those already shown.
 	const relatedEl = document.querySelector<HTMLElement>('#relacionados')!;
 	const relatedCards = document.querySelector<HTMLElement>('#cards-relacionados')!;
@@ -547,7 +662,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	function showRelated(q: string) {
 		const cats = q.trim() && !currentCategory() ? relatedCategories(q) : [];
 		const city = citySelect.value;
-		const extras = itemList.filter((i) => i.el.hidden && (!city || i.cities.includes(city)) && i.categories.some((c) => cats.includes(c)));
+		const extras = itemList.filter((i) => !i.match && (!city || i.cities.includes(city)) && i.categories.some((c) => cats.includes(c)));
 		relatedEl.hidden = extras.length === 0;
 		if (extras.length === 0) {
 			relatedCards.replaceChildren();
@@ -576,20 +691,20 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		});
 	}
 
-	function apply(persist = true, typing = false) {
+	// A new search or filter goes back to page 1.
+	function apply(persist = true, typing = false, wanted: number | string | null = 1) {
 		const q = field.value;
 		const cat = currentCategory();
 		const city = citySelect.value;
 		updateCityUi();
 		let n = 0;
 		for (const i of itemList) {
-			const ok = matches(i, q, cat, city);
-			i.el.hidden = !ok;
-			if (ok) n++;
+			i.match = matches(i, q, cat, city);
+			if (i.match) n++;
 		}
 		emptyEl.hidden = n > 0;
+		showPage(wanted);
 		showRelated(q);
-		animateCards();
 		clearButton.hidden = q.length === 0;
 		// Each category's number shows how many providers it has for the current search (without a search, the total).
 		for (const c of liveCounters) {
@@ -607,14 +722,16 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			clearTimeout(urlTimer);
 			// While typing, the address waits for a pause: written key by key, the start of a phone or e-mail
 			// ("fulano", before the "@") would be there for a moment, where the counters can read it.
-			if (typing) urlTimer = setTimeout(saveAddress, 1000);
+			if (typing) urlTimer = setTimeout(() => saveAddress(), 1000);
 			else saveAddress();
 		}
 	}
 
 	let urlTimer: ReturnType<typeof setTimeout> | undefined;
-	function saveAddress() {
+	// The address as the screen is (q, cat, cidade, pagina); other parameters (utm_ included) stay.
+	function saveAddress(keepHash = true) {
 		clearTimeout(urlTimer);
+		urlTimer = undefined;
 		const cat = currentCategory();
 		const city = citySelect.value;
 		const url = new URL(location.href);
@@ -622,6 +739,8 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
 		// City: only goes in the link when it is not the preselected one ("todas" when all cities were chosen).
 		city === INITIAL_CITY ? url.searchParams.delete('cidade') : url.searchParams.set('cidade', city || 'todas');
+		setPageParam(url, page);
+		if (!keepHash) url.hash = '';
 		history.replaceState(null, '', url);
 	}
 
@@ -648,7 +767,9 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 	moreButton?.addEventListener('click', () => openMore(more?.hidden ?? false));
 	// Hidden category chosen through the link: opens the list right away.
 	if (radio && more?.contains(radio)) openMore(true);
-	apply(false);
+	apply(false, false, params.get('pagina'));
+	// Invalid or past the end (?pagina=99): the address shows the page that is really on screen.
+	if (params.has('pagina') && (page === 1 || params.get('pagina') !== String(page))) saveAddress();
 
 	clearButton.addEventListener('click', () => {
 		field.value = '';
@@ -663,7 +784,7 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		apply();
 	});
 	// Leaving the field (or Enter) writes the address right away, so a link tapped next keeps the search.
-	field.addEventListener('change', saveAddress);
+	field.addEventListener('change', () => saveAddress());
 	// Search and category do not mix: typing goes back to "Todas"; choosing a category clears the text.
 	form.addEventListener('input', (e) => {
 		if (e.target === field) {
@@ -727,7 +848,9 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 		const targetCard =
 			allCards.find((c) => c.id === target) ?? allCards.find((c) => inName(c) === target) ?? allCards.find((c) => inName(c).startsWith(target));
 		if (!targetCard) return;
-		if (targetCard.hidden) {
+		const item = itemList.find((i) => i.el === targetCard)!;
+		const moved = targetCard.hidden;
+		if (!item.match) {
 			// The card was hidden by a search or by the city: clears the search and, if needed, switches the city.
 			const targetCities = (targetCard.dataset.cidades ?? '').split(' ').filter(Boolean);
 			if (citySelect.value && targetCities.length && !targetCities.includes(citySelect.value)) citySelect.value = targetCities[0];
@@ -736,6 +859,9 @@ const reportLink = whatsappLink(`Olá! Quero pedir a remoção de um cadastro da
 			if (all) all.checked = true;
 			apply(false);
 		}
+		// On another page: opens that page, keeping search and city. Then the address says what is on screen.
+		if (targetCard.hidden) showPage(pageOfIndex(found().indexOf(item)));
+		if (moved) saveAddress();
 		document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
 		document.querySelectorAll('#cards > .destacado').forEach((c) => c.classList.remove('destacado'));
 		setTimeout(() => {

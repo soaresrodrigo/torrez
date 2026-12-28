@@ -542,11 +542,11 @@ const data = [
 		longDescription:
 			'Sou desenvolvedor em Salvador. Criei o Torre Z, este guia de prestadores com a calculadora de reforma, e faço o mesmo para o seu negócio: um lugar na internet onde o cliente entende o que você faz e chama direto no WhatsApp.\n\nPrefiro conversar antes de propor qualquer coisa. Cada negócio é diferente, então o orçamento sai depois de saber o que você precisa.',
 		services: [
-			{ photo: 'prestadores/servico-pagina-torre-z.webp', title: 'Página no Torre Z', text: 'Uma página só sua dentro do guia, com seus serviços, fotos, Instagram e botão de WhatsApp. É o jeito mais rápido de começar.' },
-			{ photo: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=900&h=675&q=75', title: 'Landing page', text: 'Uma página única e objetiva para divulgar um serviço, um produto ou uma promoção, pensada para o cliente chamar no WhatsApp.' },
-			{ photo: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&h=675&q=75', title: 'Site completo com domínio próprio', text: 'Site com várias páginas, o seu endereço na internet (.com.br) e boa aparência no celular, para o Google encontrar o seu negócio.' },
-			{ photo: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&h=675&q=75', title: 'Sistema sob medida', text: 'Cardápio com carrinho que manda o pedido pelo WhatsApp, formulários, cálculos, painéis e outras ferramentas feitas para a sua rotina.' },
-			{ photo: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&h=675&q=75', title: 'Manutenção e atualizações', text: 'Troca de preços, fotos e textos, e ajustes depois que o site está no ar, para você não depender de ninguém para mudar uma informação.' },
+			{ photo: 'prestadores/servico-pagina-torre-z.svg', photoAlt: 'Desenho de um celular com foto de perfil, fotos e botão verde de conversa', title: 'Página no Torre Z', text: 'Uma página só sua dentro do guia, com seus serviços, fotos, Instagram e botão de WhatsApp. É o jeito mais rápido de começar.' },
+			{ photo: 'prestadores/servico-landing-page.svg', photoAlt: 'Desenho de uma página única com um botão grande', title: 'Landing page', text: 'Uma página única e objetiva para divulgar um serviço, um produto ou uma promoção, pensada para o cliente chamar no WhatsApp.' },
+			{ photo: 'prestadores/servico-site-completo.svg', photoAlt: 'Desenho de um site no computador e no celular, com menu e barra de endereço', title: 'Site completo com domínio próprio', text: 'Site com várias páginas, o seu endereço na internet (.com.br) e boa aparência no celular, para o Google encontrar o seu negócio.' },
+			{ photo: 'prestadores/servico-sistema-sob-medida.svg', photoAlt: 'Desenho de um painel com carrinho, formulário e gráfico', title: 'Sistema sob medida', text: 'Cardápio com carrinho que manda o pedido pelo WhatsApp, formulários, cálculos, painéis e outras ferramentas feitas para a sua rotina.' },
+			{ photo: 'prestadores/servico-manutencao.svg', photoAlt: 'Desenho de uma tela com lápis e setas de atualização', title: 'Manutenção e atualizações', text: 'Troca de preços, fotos e textos, e ajustes depois que o site está no ar, para você não depender de ninguém para mudar uma informação.' },
 		],
 		stages: [
 			{ title: 'Conversa', text: 'Você me conta o que faz, para quem e o que quer que o cliente faça ao chegar na página.' },
@@ -666,7 +666,8 @@ const data = [
 	},
 ];
 
-const service = z.object({ title: z.string().min(1), text: z.string().min(1), photo: z.string().optional() });
+// `photoAlt` describes the photo to screen readers (without it, the photo is treated as decoration).
+const service = z.object({ title: z.string().min(1), text: z.string().min(1), photo: z.string().optional(), photoAlt: z.string().min(1).optional() });
 // Extra links at the top of the own page (GitHub, LinkedIn, site, YouTube...). The icon comes from the address.
 const link = z.object({ label: z.string().min(1), url: z.url() });
 // Model B (services): service stages, portfolio projects and FAQ of the own page.

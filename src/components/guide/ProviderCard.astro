@@ -1,8 +1,9 @@
 ---
 // Showcase card: square photo with a notch in the corner (where the WhatsApp button sits),
-// an offset outline behind it and text below.
+// an offset outline behind it (free) and text below.
 // Free: photo, name, categories, 1 line and WhatsApp.
-// Full profile ('pagina' tier, paid): same size as the others, amber background, carousel, social links and "Ver mais".
+// Full profile ('pagina' tier, paid): same size as the others, thin gold border (always, hover included), amber background,
+// carousel, social links and "Ver mais".
 // If it would leave a hole next to it in the grid, the page adds the `compacto` class: 1 column, free-card layout,
 // keeping the paid colors and buttons (see the script in guia-prestadores/index.astro).
 // This is NOT a highlight. Highlights will be a temporary ad, for any card (future phase).
@@ -68,20 +69,13 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 		class:list={[
 			'caixa h-full rounded-[2.25rem] p-4 ring-1 transition',
 			paid
-				? 'grid gap-6 bg-amber-50 ring-amber-200 hover:shadow-lg hover:shadow-amber-900/10 hover:ring-amber-300 sm:grid-cols-[3fr_2fr] sm:items-center sm:gap-6 sm:p-5'
+				? 'grid gap-6 bg-amber-50 ring-amber-500 hover:shadow-lg hover:shadow-amber-900/10 sm:grid-cols-[3fr_2fr] sm:items-center sm:gap-6 sm:p-5'
 				: 'flex flex-col bg-white pr-5 pt-5 shadow-sm ring-teal-200 hover:shadow-md hover:ring-teal-300',
 		]}
 	>
 	<div class="relative">
-		<!-- Offset outline, behind the photo -->
-		<div
-			class:list={[
-				'contorno pointer-events-none absolute inset-0 rounded-[2rem] border-2 transition-transform duration-300',
-				paid ? 'border-amber-400' : 'border-teal-300',
-			]}
-			aria-hidden="true"
-		>
-		</div>
+		{/* Offset outline, behind the photo (free card only: the paid one has just the box border) */}
+		{!paid && <div class="contorno pointer-events-none absolute inset-0 rounded-[2rem] border-2 border-teal-300 transition-transform duration-300" aria-hidden="true"></div>}
 
 		<div class:list={['foto relative aspect-[4/3] overflow-hidden sm:aspect-square rounded-[2rem]', gallery.length === 0 ? 'bg-teal-800' : 'skeleton']}>
 			{
@@ -307,12 +301,9 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 	.contorno {
 		transform: translate(0.6rem, -0.6rem);
 	}
-	/* Full profile (paid): amber background and outline. Not "featured": featured will be an ad (future). */
+	/* Full profile (paid): amber background. Not "featured": featured will be an ad (future). */
 	.perfil-completo {
 		--fundo: var(--color-amber-50);
-	}
-	.perfil-completo .contorno {
-		border-width: 3px;
 	}
 	/* "Compact" full profile: takes 1 column (so it leaves no hole in the grid), with the free card layout
 	   and the paid card colors and buttons. The page sets the class. The CSS here beats the utility classes. */
@@ -479,7 +470,8 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 		const previous = el.querySelector<HTMLButtonElement>('[data-anterior]')!;
 		const nextOne = el.querySelector<HTMLButtonElement>('[data-proxima]')!;
 		const total = dots.length;
-		const current = () => Math.round(rail.scrollLeft / rail.clientWidth);
+		// A card on another page has no width yet.
+		const current = () => Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth));
 		const ir = (i: number) => rail.scrollTo({ left: ((i + total) % total) * rail.clientWidth });
 		const mark = () => {
 			const i = current();
@@ -502,6 +494,8 @@ const whats = whatsappUrl(p.whatsapp, `${greeting(p.name, SITE_NAME)}.`);
 		};
 
 		rail.addEventListener('scroll', mark, { passive: true });
+		// Shown again after being hidden (another page or search): dots and arrows follow the photo on screen.
+		new ResizeObserver(mark).observe(rail);
 		// Touched by hand: restarts the countdown so it does not switch right away.
 		const manual = (i: number) => {
 			ir(i);

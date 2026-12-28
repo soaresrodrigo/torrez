@@ -1,0 +1,81 @@
+---
+// "Voltar ao topo": one floating button for every page (Layout.astro). Rules in lib/ui/back-to-top.ts.
+// Dialogs and popovers open with showModal, so they stay above it. It hides while the cookie banner is open,
+// and climbs above the quote bar (guide) and the sticky "Pedir orçamento" (provider page, data-desvia-topo).
+---
+
+<button
+	type="button"
+	id="voltar-topo"
+	hidden
+	aria-label="Voltar ao topo"
+	class="anima-entrar fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 grid size-12 cursor-pointer place-items-center rounded-full bg-teal-700 text-white shadow-lg ring-2 shadow-slate-900/30 ring-white/85 transition-colors hover:bg-teal-800 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-amber-400 sm:right-6 print:hidden"
+>
+	<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+</button>
+
+<style>
+	/* Focus goes to the start of the content after the tap: no ring around the whole page. */
+	:global(main#conteudo:focus) {
+		outline: none;
+	}
+</style>
+
+<script>
+	import { backToTopBottom, inTheWay, showBackToTop, type Obstacle } from '../lib/ui/back-to-top.ts';
+
+	const button = document.querySelector<HTMLButtonElement>('#voltar-topo')!;
+	const banner = document.querySelector<HTMLElement>('#aviso-cookies');
+	const bar = document.querySelector<HTMLElement>('#orcar-barra');
+	const sticky = document.querySelector<HTMLElement>('[data-desvia-topo]');
+
+	function obstacles(): Obstacle[] {
+		const list: Obstacle[] = [];
+		// Fixed bar: its own height and offset (placeBar in scripts/provider-cards.ts already keeps it above the banner).
+		if (bar && !bar.hidden) list.push({ offset: parseFloat(getComputedStyle(bar).bottom) || 0, height: bar.offsetHeight });
+		if (sticky) {
+			const screen = document.documentElement;
+			const style = getComputedStyle(button);
+			const right = screen.clientWidth - (parseFloat(style.right) || 0);
+			// Resting place: the bottom corner, without any lift.
+			const bottom = screen.clientHeight;
+			const rect = sticky.getBoundingClientRect();
+			if (inTheWay(rect, { left: right - button.offsetWidth, right, top: bottom - button.offsetHeight - 16, bottom })) {
+				list.push({ offset: screen.clientHeight - rect.bottom, height: rect.height });
+			}
+		}
+		return list;
+	}
+
+	function place() {
+		button.hidden = !showBackToTop(scrollY, innerHeight, !!banner && !banner.hidden);
+		if (button.hidden) return;
+		button.style.bottom = '';
+		button.style.bottom = backToTopBottom(obstacles());
+	}
+	let waiting = false;
+	function schedule() {
+		if (waiting) return;
+		waiting = true;
+		requestAnimationFrame(() => {
+			waiting = false;
+			place();
+		});
+	}
+	addEventListener('scroll', schedule, { passive: true });
+	addEventListener('resize', schedule);
+	// The sticky button's text (and width) changes with the checked services.
+	document.addEventListener('change', schedule);
+	for (const el of [banner, bar]) if (el) new MutationObserver(schedule).observe(el, { attributes: true, attributeFilter: ['hidden', 'style'] });
+	if (bar) new ResizeObserver(schedule).observe(bar);
+	schedule();
+
+	button.addEventListener('click', () => {
+		scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+		// Focus to the start of the content, without a second jump. No "#" link: the address stays as it is.
+		const content = document.querySelector<HTMLElement>('main#conteudo');
+		if (!content) return;
+		content.tabIndex = -1;
+		content.focus({ preventScroll: true });
+	});
+</script>
