@@ -664,6 +664,18 @@ const data = [
 		consentedAt: '2026-12-22',
 		tier: 'gratis',
 	},
+	{
+		slug: 'adeilto-e-advaldo',
+		name: 'Adeilto e Advaldo',
+		categories: ['pedreiro', 'piso', 'eletrica', 'hidraulica', 'ar-condicionado', 'reparos'],
+		description: 'Construções e reformas em geral: pedreiro, piso, porcelanato, elétrica, hidráulica, ar-condicionado e pequenos reparos.',
+		cities: ['salvador'],
+		whatsapp: '5571987175059',
+		tags: ['construcoes', 'reformas em geral', 'porcelanato'],
+		status: 'ativo',
+		consentedAt: '2026-12-28',
+		tier: 'gratis',
+	},
 ];
 
 // `photoAlt` describes the photo to screen readers (without it, the photo is treated as decoration).
