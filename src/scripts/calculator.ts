@@ -41,6 +41,7 @@ import { tagLink } from '../lib/traffic-source.ts';
 import { htmlCoverings, MAX_COVERINGS } from '../lib/ui/coverings.ts';
 import { htmlMeasurementRows, htmlDots, htmlSlides } from '../lib/ui/panels.ts';
 import { SCALE, planSvg } from '../lib/ui/plan-svg.ts';
+import { scrollToServices } from '../lib/ui/scroll-to-services.ts';
 import type { Frame } from '../lib/ui/plan-svg.ts';
 
 const data = JSON.parse(document.getElementById('dados-reforma')!.textContent!) as {
@@ -77,6 +78,9 @@ const legend = document.querySelector<HTMLElement>('#planta-legenda')!;
 const defaultLegend = legend.textContent!.trim();
 const svgClass = drawing.querySelector('svg')!.getAttribute('class')!.replace('planta-svg', '').trim();
 const slides = document.querySelector<HTMLElement>('#slides')!;
+const servicesSection = slides.closest('section')!;
+// Title + total preview: sticks to the top on phones.
+const stickyHeader = document.querySelector<HTMLElement>('#conteudo > header')!;
 const dotsEl = document.querySelector<HTMLElement>('#pontos')!;
 const counter = document.querySelector<HTMLElement>('#contador')!;
 const MAX_DOTS = 8;
@@ -247,7 +251,9 @@ const targetIndex = (target: EventTarget | null) => {
 };
 drawing.addEventListener('click', (e) => {
 	const i = targetIndex(e.target);
-	if (i >= 0) goTo(i);
+	if (i < 0) return;
+	goTo(i);
+	scrollToServices(servicesSection, stickyHeader, (query) => matchMedia(query).matches);
 });
 drawing.addEventListener('keydown', (e) => {
 	const i = targetIndex(e.target);
