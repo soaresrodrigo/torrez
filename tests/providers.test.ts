@@ -72,6 +72,13 @@ describe('squareZoom', () => {
 	});
 });
 
+describe('photoFit', () => {
+	it('is optional: the only value is contain, and providers without it fill the frame', () => {
+		assert.ok(providers.every((p) => p.photoFit === undefined || p.photoFit === 'contain'));
+		assert.ok(providers.some((p) => !p.photoFit));
+	});
+});
+
 describe('photoPosition', () => {
 	it('is optional: the only value is top, and providers without it keep the default crop', () => {
 		assert.ok(providers.every((p) => p.photoPosition === undefined || p.photoPosition === 'top'));

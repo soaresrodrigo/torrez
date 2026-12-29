@@ -748,6 +748,21 @@ const data = [
 		consentedAt: '2026-12-28',
 		tier: 'gratis',
 	},
+	{
+		slug: 'aco-reforma-e-construcao',
+		name: 'ACO Reforma e Construção',
+		categories: ['pintura', 'gesso', 'eletrica', 'piso', 'pedreiro', 'hidraulica', 'ar-condicionado', 'marmoraria'],
+		description: 'Reforma e Construção em geral, do piso ao teto.',
+		cities: ['salvador', 'lauro-de-freitas'],
+		whatsapp: '5571987469565',
+		photo: 'prestadores/aco-reforma-e-construcao.webp',
+		fullPhoto: 'prestadores/aco-reforma-e-construcao-original.webp',
+		photoFit: 'contain',
+		tags: ['aco', 'reforma', 'construcao', 'reformas em geral'],
+		status: 'ativo',
+		consentedAt: '2026-12-29',
+		tier: 'gratis',
+	},
 ];
 
 // `photoAlt` describes the photo to screen readers (without it, the photo is treated as decoration).
@@ -779,6 +794,8 @@ const providerSchema = z
 		photoPosition: z.enum(['top']).optional(),
 		// Carousel cards: zooms `photo` from the top center in the square frame (sm and up), leaving its bottom edge out.
 		squareZoom: z.boolean().optional(),
+		// Logo with text near the edges: the card shows the whole image (white sides on phones), so nothing hides behind the WhatsApp button.
+		photoFit: z.enum(['contain']).optional(),
 		tags: z.array(z.string()).default([]),
 		// 'pendente' = draft (no authorization yet): only shows in `astro dev`, never on the production site.
 		status: z.enum(['pendente', 'ativo']),
