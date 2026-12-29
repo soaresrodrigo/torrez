@@ -521,6 +521,12 @@ const data = [
 		categories: ['sites'],
 		cities: ['salvador', 'lauro-de-freitas'],
 		description: 'Fiz este site. Faço sites, landing pages e sistemas para o seu negócio.',
+		headline: 'Sites para pequenos negócios em Salvador e Lauro de Freitas',
+		pageDescription:
+			'Faço o site do seu negócio para o cliente ver o que você oferece e chamar direto no WhatsApp. Cardápio online, página de serviços ou site completo com endereço próprio (.com.br). Criei o Torre Z do zero, e você pode testar agora.',
+		seoTitle: 'Sites para pequenos negócios em Salvador | Torre Z',
+		seoDescription:
+			'Faço o site do seu negócio para o cliente ver o que você oferece e chamar direto no WhatsApp. Cardápio online, página de serviços ou site completo (.com.br).',
 		whatsapp: '5571987784959',
 		// Same file as the /sobre/ page. Top alignment keeps the face visible in the 4:3 frames.
 		photo: 'sobre-rodrigo.webp',
@@ -558,9 +564,75 @@ const data = [
 		projects: [
 			{
 				title: 'Torre Z',
-				text: 'Este site: guia de prestadores de Salvador e Lauro de Freitas e calculadora de reforma para casa e apartamento. Feito do zero, grátis para quem usa.',
+				text: 'Este site, feito do zero: guia de prestadores e calculadora de reforma.',
 				link: 'https://torrez.com.br/',
-				photo: 'og/torre-z.png',
+				photo: 'prestadores/trabalho-torre-z.webp',
+				photoAlt: 'Tela do Torre Z no computador: menu do site, calculadora de reforma com a planta do apartamento, serviços marcados e a estimativa de mão de obra',
+			},
+			// Examples: made-up businesses, no link. Images come from scripts/generate-examples.mjs.
+			{
+				title: 'Página para confeitaria',
+				text: 'Cardápio da semana com preços e botão para chamar no WhatsApp.',
+				badges: ['Página no Torre Z'],
+				photo: 'prestadores/exemplo-flor-de-mel.webp',
+				photoAlt: 'Modelo de página no Torre Z da confeitaria Flor de Mel, com foto de um bolo, cardápio com preços e botão de WhatsApp',
+				example: true,
+			},
+			{
+				title: 'Promoção para salão de beleza',
+				text: 'Oferta da semana com horários para marcar e contagem regressiva.',
+				badges: ['Landing page'],
+				photo: 'prestadores/exemplo-bela-aurora.webp',
+				photoAlt: 'Modelo de landing page do salão Bela Aurora, com promoção de R$ 79, horários para marcar e contagem regressiva',
+				example: true,
+			},
+			{
+				title: 'Site para clínica',
+				text: 'Tratamentos, equipe e agendamento, no computador e no celular.',
+				badges: ['Site'],
+				photo: 'prestadores/exemplo-passo-leve.webp',
+				photoAlt: 'Modelo de site da clínica Passo Leve, mostrado no computador e no celular',
+				example: true,
+			},
+			{
+				title: 'Cardápio para lanchonete',
+				text: 'Carrinho com total e envio do pedido pelo WhatsApp.',
+				badges: ['Sistema'],
+				photo: 'prestadores/exemplo-brasa-mansa.webp',
+				photoAlt: 'Modelo de cardápio da lanchonete Brasa Mansa, com carrinho: 2 X-salada, 1 batata frita e 2 sucos, total de R$ 64',
+				example: true,
+			},
+			{
+				title: 'Site para lava-jato',
+				text: 'Tabela de preços atualizada, com o antes e o depois.',
+				badges: ['Site', 'Manutenção'],
+				photo: 'prestadores/exemplo-espuma-azul.webp',
+				photoAlt: 'Modelo de site do lava-jato Espuma Azul, com a tabela de preços antes e depois da atualização',
+				example: true,
+			},
+			{
+				title: 'Página para barbearia',
+				text: 'Preços de corte e barba e horários livres para marcar.',
+				badges: ['Landing page'],
+				photo: 'prestadores/exemplo-dois-pentes.webp',
+				photoAlt: 'Modelo de landing page da barbearia Dois Pentes, com preços de corte e barba e horários livres',
+				example: true,
+			},
+			{
+				title: 'Site para pet shop',
+				text: 'Banho e tosa com hora marcada e loja com sacola.',
+				badges: ['Site', 'Sistema'],
+				photo: 'prestadores/exemplo-quintal-do-bicho.webp',
+				photoAlt: 'Modelo de site do pet shop Quintal do Bicho, com foto de um cachorro, serviços de banho e tosa e loja',
+				example: true,
+			},
+			{
+				title: 'Sistema de academia',
+				text: 'Reserva de aulas, lotação por hora e vagas em tempo real.',
+				badges: ['Sistema'],
+				photo: 'prestadores/exemplo-ritmo-norte.webp',
+				photoAlt: 'Modelo de área do aluno da academia Ritmo Norte, com gráfico de lotação por hora e lista de aulas',
+				example: true,
 			},
 		],
 		questions: [
@@ -684,7 +756,8 @@ const service = z.object({ title: z.string().min(1), text: z.string().min(1), ph
 const link = z.object({ label: z.string().min(1), url: z.url() });
 // Model B (services): service stages, portfolio projects and FAQ of the own page.
 const stage = z.object({ title: z.string().min(1), text: z.string().min(1) });
-const project = z.object({ title: z.string().min(1), text: z.string().min(1), link: z.url().optional(), photo: z.string().optional() });
+// `example`: made-up business, shown with a "Modelo" tag. `badges`: kind of service. Without `photoAlt`, the alt is "Projeto <title>".
+const project = z.object({ title: z.string().min(1), text: z.string().min(1), link: z.url().optional(), photo: z.string().optional(), photoAlt: z.string().min(1).optional(), example: z.boolean().optional(), badges: z.array(z.enum(['Site', 'Landing page', 'Sistema', 'Manutenção', 'Página no Torre Z'])).min(1).optional() });
 const question = z.object({ question: z.string().min(1), answer: z.string().min(1) });
 
 const providerSchema = z
@@ -715,6 +788,11 @@ const providerSchema = z
 		instagram: z.string().optional(),
 		linkedin: z.url().optional(),
 		site: z.url().optional(),
+		// Own page only; without them the page uses `name`, `description` and the automatic search texts.
+		headline: z.string().min(1).optional(),
+		pageDescription: z.string().min(1).optional(),
+		seoTitle: z.string().min(1).max(65).optional(),
+		seoDescription: z.string().min(1).max(160).optional(),
 		// In the popover, *snippet* becomes bold and line breaks are kept.
 		longDescription: z.string().optional(),
 		services: z.array(service).optional(),

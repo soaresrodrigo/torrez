@@ -5,6 +5,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { existsSync } from 'node:fs';
 import Menu from '../../components/Menu.astro';
+import WorkViewer from '../../components/guide/WorkViewer.astro';
 import { categoryName } from '../../data/categories.ts';
 import { visibleProviders, type Provider } from '../../data/providers.ts';
 import { SITE_NAME, sitePath } from '../../site.ts';
@@ -21,7 +22,18 @@ export function getStaticPaths() {
 
 const { p } = Astro.props as { p: Provider };
 
+const pageDescription = p.pageDescription ?? p.description;
 const url = (f: string) => (/^https?:/.test(f) ? f : sitePath(f));
+// Work thumbnails: the 1200 px file plus its -400 version, when there is one.
+const workSrcset = (f: string) => {
+	const small = f.replace(/\.webp$/, '-400.webp');
+	return small !== f && existsSync(`public/${small}`) ? `${url(small)} 400w, ${url(f)} 1200w` : undefined;
+};
+// Full screen image: the larger version in ampliado/, when there is one. Only downloaded on opening.
+const workZoom = (f: string) => {
+	const large = f.replace(/^prestadores\//, 'prestadores/ampliado/');
+	return url(large !== f && existsSync(`public/${large}`) ? large : f);
+};
 // Top carousel: cover first, then the other photos (no repeats).
 const gallery = [...new Set([p.photo, ...(p.photos ?? [])].filter((f): f is string => !!f))].map(url);
 const firstName = (p.person ?? p.name).split(' ')[0];
@@ -63,7 +75,7 @@ const jsonLd = {
 	'@context': 'https://schema.org',
 	'@type': 'ProfessionalService',
 	name: p.name,
-	description: p.description,
+	description: pageDescription,
 	url: Astro.url.href,
 	...(gallery[0] ? { image: new URL(gallery[0], Astro.site).href } : {}),
 	areaServed: p.serviceArea ?? p.neighborhood ?? 'Salvador, BA',
@@ -83,8 +95,8 @@ const shareImage = existsSync(`public/${shareImagePath(p.slug)}`) ? shareImagePa
 ---
 
 <Layout
-	title={providerTitle(p.name, categories[0], p.cities.map(cityName), SITE_NAME)}
-	description={trimText(`${p.description} Veja os serviços e chame direto pelo WhatsApp.`, 160)}
+	title={p.seoTitle ?? providerTitle(p.name, categories[0], p.cities.map(cityName), SITE_NAME)}
+	description={p.seoDescription ?? trimText(`${p.description} Veja os serviços e chame direto pelo WhatsApp.`, 160)}
 	noIndex={p.status !== 'ativo'}
 	image={shareImage}
 	imageAlt={shareImage && `Imagem de ${p.name}`}
@@ -102,8 +114,9 @@ const shareImage = existsSync(`public/${shareImagePath(p.slug)}`) ? shareImagePa
 					<ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Categorias">
 						{categories.map((c) => <li class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">{c}</li>)}
 					</ul>
-					<h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">{p.name}</h1>
-					<p class="mt-3 text-lg leading-7 text-slate-600">{p.description}</p>
+					{p.headline && <p class="mt-3 text-sm font-semibold text-teal-700">{p.name}</p>}
+					<h1 class:list={[p.headline ? 'mt-1' : 'mt-3', 'text-3xl font-bold tracking-tight text-slate-900 md:text-4xl']}>{p.headline ?? p.name}</h1>
+					<p class="mt-3 text-lg leading-7 text-slate-600">{pageDescription}</p>
 					{p.neighborhood && <p class="mt-2 text-sm text-slate-500">Atende: {p.neighborhood}</p>}
 					<div class="mt-6 flex flex-wrap items-center gap-2">
 						<a
@@ -257,38 +270,103 @@ const shareImage = existsSync(`public/${shareImagePath(p.slug)}`) ? shareImagePa
 			)
 		}
 
-		<!-- Work: a photo of each project -->
+		<!-- Work: one card per project, side by side. Without JavaScript it is a plain sideways scroll. -->
 		{
 			p.projects && p.projects.length > 0 && (
 				<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6" aria-labelledby="h-portfolio">
 					<h2 id="h-portfolio" class="text-2xl font-bold tracking-tight text-slate-900">Trabalhos</h2>
-					<ul class="mt-6 grid gap-5 sm:grid-cols-2">
-						{p.projects.map((pr) => (
-							<li class="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-								<div class="aspect-[1200/630] overflow-hidden bg-teal-800">
-									{pr.photo ? (
-										<img src={url(pr.photo)} alt={`Projeto ${pr.title}`} width="1200" height="630" loading="lazy" class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
-									) : (
-										<div class="sem-foto grid size-full place-items-center" aria-hidden="true">
-											<span class="text-5xl font-extrabold text-amber-300">{initials}</span>
+					<div data-vitrine class="mt-5" role="region" aria-roledescription="carrossel" aria-label="Lista de trabalhos">
+						<ul data-vitrine-trilho class="vitrine-trilho relative flex snap-x snap-mandatory gap-5 overflow-x-auto p-px pb-2">
+							{p.projects.map((pr, i) => (
+								<li data-vitrine-card class="flex w-full shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
+									<div class="p-2 pb-0">
+										<div class="relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+											{pr.photo ? (
+												<>
+													<img
+														src={url(pr.photo)}
+														srcset={workSrcset(pr.photo)}
+														sizes="(min-width: 1152px) 354px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, calc(100vw - 50px)"
+														alt={pr.photoAlt ?? `Projeto ${pr.title}`}
+														width="1200"
+														height="750"
+														loading={i === 0 ? 'eager' : 'lazy'}
+														draggable="false"
+														class="size-full object-cover"
+													/>
+													{/* Covers the thumbnail. Hidden until the script runs, so without JavaScript there is no dead button. */}
+													<button
+														type="button"
+														data-ampliar-trabalho={i}
+														data-imagem={workZoom(pr.photo)}
+														data-titulo={pr.title}
+														data-modelo={pr.example ? '' : undefined}
+														aria-label={`Ampliar imagem: ${pr.title}`}
+														class="vitrine-ampliar absolute inset-0 rounded-xl"
+														hidden
+													>
+														<span class="absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-slate-900/70 text-white" aria-hidden="true">
+															<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6" /></svg>
+														</span>
+													</button>
+												</>
+											) : (
+												<div class="sem-foto grid size-full place-items-center bg-teal-800" aria-hidden="true">
+													<span class="text-5xl font-extrabold text-amber-300">{initials}</span>
+												</div>
+											)}
 										</div>
-									)}
+									</div>
+									<div class="flex flex-1 flex-col px-4 pb-4 pt-3">
+										<div class="flex items-start justify-between gap-2">
+											<h3 class="min-w-0 text-lg font-semibold leading-6 text-slate-900">{pr.title}</h3>
+											{pr.example && (
+												<span class="shrink-0 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-950">Modelo</span>
+											)}
+										</div>
+										<p class="mt-1 text-sm leading-6 text-slate-600">{pr.text}</p>
+										{pr.badges && (
+											<ul class="mt-auto flex flex-wrap gap-1.5 pt-3" aria-label="Tipo de serviço">
+												{pr.badges.map((badge) => (
+													<li class="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{badge}</li>
+												))}
+											</ul>
+										)}
+										{pr.link && (
+											<a href={pr.link} target="_blank" rel="noopener" class="mt-auto inline-flex min-h-11 items-center gap-1 self-start pt-1 text-sm font-semibold text-teal-700 underline-offset-2 hover:underline">
+												Ver o projeto <span aria-hidden="true">→</span>
+											</a>
+										)}
+									</div>
+								</li>
+							))}
+						</ul>
+						{p.projects.length > 1 && (
+							<div data-vitrine-controles class="mt-3 flex flex-wrap items-center justify-center gap-x-2" hidden>
+								<div class="order-first flex w-full justify-center sm:order-none sm:w-auto">
+									{p.projects.map((pr, i) => (
+										<button type="button" data-vitrine-ponto={i} aria-label={`Ir para o trabalho ${i + 1}: ${pr.title}`} aria-current={i === 0 ? 'true' : undefined} class="group grid h-11 w-[38px] place-items-center rounded-full sm:order-2 sm:w-11">
+											<span class="h-2.5 w-2.5 rounded-full bg-slate-300 transition-all group-aria-[current=true]:w-6 group-aria-[current=true]:bg-teal-700 motion-reduce:transition-none" />
+										</button>
+									))}
 								</div>
-								<div class="p-5">
-									<h3 class="text-lg font-semibold text-slate-900">{pr.title}</h3>
-									<p class="mt-2 text-sm leading-6 text-slate-600">{pr.text}</p>
-									{pr.link && (
-										<a href={pr.link} target="_blank" rel="noopener" class="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-teal-700 underline-offset-2 hover:underline">
-											Ver o projeto <span aria-hidden="true">→</span>
-										</a>
-									)}
-								</div>
-							</li>
-						))}
-					</ul>
+								<button type="button" data-vitrine-anterior aria-label="Trabalho anterior" class="vitrine-botao sm:order-first">
+									<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+								</button>
+								<button type="button" data-vitrine-pausa aria-label="Pausar o avanço automático" class="vitrine-botao sm:order-last">
+									<svg data-icone-pausa class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+									<svg data-icone-tocar class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M8 5l11 7-11 7z" /></svg>
+								</button>
+								<button type="button" data-vitrine-proximo aria-label="Próximo trabalho" class="vitrine-botao">
+									<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+								</button>
+							</div>
+						)}
+					</div>
 				</section>
 			)
 		}
+		{p.projects?.some((pr) => pr.photo) && <WorkViewer />}
 
 		<!-- About and service area: the template layout, each provider's own text -->
 		{
@@ -411,6 +489,30 @@ const shareImage = existsSync(`public/${shareImagePath(p.slug)}`) ? shareImagePa
 			scroll-behavior: auto;
 		}
 	}
+	/* "Trabalhos": the scrollbar only shows without JavaScript, when it is the way to move. */
+	[data-vitrine].ativo .vitrine-trilho {
+		scrollbar-width: none;
+	}
+	.vitrine-botao {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		place-items: center;
+		border-radius: 9999px;
+		border: 1px solid var(--color-slate-300);
+		background: white;
+		color: var(--color-slate-700);
+	}
+	.vitrine-botao:hover {
+		border-color: var(--color-teal-600);
+		color: var(--color-teal-800);
+	}
+	/* Ring drawn inward: the thumbnail box cuts what goes outside. */
+	.vitrine-ampliar:focus-visible {
+		outline: 3px solid var(--color-teal-600);
+		outline-offset: -3px;
+		box-shadow: inset 0 0 0 5px white;
+	}
 	.sem-foto {
 		background:
 			radial-gradient(rgb(251 191 36 / 0.25) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
@@ -527,6 +629,103 @@ const shareImage = existsSync(`public/${shareImagePath(p.slug)}`) ? shareImagePa
 		new IntersectionObserver(([e]) => ((visible = e.isIntersecting), play()), { threshold: 0.3 }).observe(el);
 		mark();
 		play();
+	}
+
+	// "Trabalhos": moves one card every 6 s. Stops with the mouse over it, keyboard focus inside, a finger
+	// on it, an image open in full screen, hidden tab, off screen and for reduced motion.
+	// The pause button wins over everything.
+	// Nothing is announced on its own and only the list scrolls, never the page.
+	const work = document.querySelector<HTMLElement>('[data-vitrine]');
+	const controls = work?.querySelector<HTMLElement>('[data-vitrine-controles]');
+	if (work && controls) {
+		const list = work.querySelector<HTMLElement>('[data-vitrine-trilho]')!;
+		const cards = [...list.querySelectorAll<HTMLElement>('[data-vitrine-card]')];
+		const points = [...work.querySelectorAll<HTMLButtonElement>('[data-vitrine-ponto]')];
+		const toggle = work.querySelector<HTMLButtonElement>('[data-vitrine-pausa]')!;
+		const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+		const inView = () => Math.max(1, Math.round(list.clientWidth / step()));
+		const last = () => cards.length - inView();
+		const at = () => Math.min(last(), Math.max(0, Math.round(list.scrollLeft / step())));
+		const show = (i: number) => {
+			const n = last() + 1;
+			list.scrollTo({ left: ((i + n) % n) * step(), behavior: reducedMotion ? 'auto' : 'smooth' });
+		};
+		// Current dot, and cards out of view leave the tab order.
+		const update = () => {
+			const i = at();
+			const n = inView();
+			points.forEach((point, j) => {
+				point.hidden = j > last();
+				if (j === i) point.setAttribute('aria-current', 'true');
+				else point.removeAttribute('aria-current');
+			});
+			cards.forEach((card, j) => (card.inert = j < i || j >= i + n));
+		};
+		let timer: number | undefined;
+		let paused = false;
+		let hover = false;
+		let focus = false;
+		let touch = false;
+		let visible = false;
+		let viewing = false;
+		const play = () => {
+			clearInterval(timer);
+			if (reducedMotion || paused || hover || focus || touch || viewing || !visible || document.hidden) return;
+			timer = window.setInterval(() => show(at() + 1), 6000);
+		};
+		const manual = (i: number) => (show(i), play());
+		list.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		work.querySelector('[data-vitrine-anterior]')!.addEventListener('click', () => manual(at() - 1));
+		work.querySelector('[data-vitrine-proximo]')!.addEventListener('click', () => manual(at() + 1));
+		points.forEach((point, i) => point.addEventListener('click', () => manual(i)));
+		toggle.addEventListener('click', () => {
+			paused = !paused;
+			toggle.setAttribute('aria-label', paused ? 'Continuar o avanço automático' : 'Pausar o avanço automático');
+			toggle.querySelector('[data-icone-pausa]')!.toggleAttribute('hidden', paused);
+			toggle.querySelector('[data-icone-tocar]')!.toggleAttribute('hidden', !paused);
+			play();
+		});
+		const mouse = (over: boolean) => (e: PointerEvent) => {
+			if (e.pointerType !== 'mouse') return;
+			hover = over;
+			play();
+		};
+		work.addEventListener('pointerenter', mouse(true));
+		work.addEventListener('pointerleave', mouse(false));
+		// Only keyboard focus counts, and not on the pause button itself (it has its own state).
+		const checkFocus = () => {
+			const target = document.activeElement;
+			focus = !!target && target !== toggle && work.contains(target) && target.matches(':focus-visible');
+			play();
+		};
+		// Full screen image (scripts/work-viewer.ts). On closing, the card shown there comes into view,
+		// and only a close made with the keyboard counts as keyboard focus.
+		work.addEventListener('vitrine:mostrar', (e) => {
+			const i = (e as CustomEvent<number>).detail;
+			const first = at();
+			const n = inView();
+			if (i < first || i >= first + n) list.scrollTo({ left: Math.min(last(), i < first ? i : i - n + 1) * step(), behavior: 'instant' });
+			update();
+		});
+		work.addEventListener('vitrine:ampliada', (e) => {
+			const { open, keyboard } = (e as CustomEvent<{ open: boolean; keyboard?: boolean }>).detail;
+			viewing = open;
+			if (!open) focus = !!keyboard;
+			play();
+		});
+		work.addEventListener('focusin', checkFocus);
+		work.addEventListener('focusout', () => setTimeout(checkFocus));
+		const finger = (down: boolean) => () => ((touch = down), play());
+		work.addEventListener('touchstart', finger(true), { passive: true });
+		work.addEventListener('touchend', finger(false), { passive: true });
+		work.addEventListener('touchcancel', finger(false), { passive: true });
+		document.addEventListener('visibilitychange', play);
+		new IntersectionObserver(([e]) => ((visible = e.isIntersecting), play()), { threshold: 0.3 }).observe(list);
+		work.classList.add('ativo');
+		controls.hidden = false;
+		toggle.hidden = reducedMotion;
+		update();
 	}
 
 	// Quote: a single button, with the message built from the checked services.
