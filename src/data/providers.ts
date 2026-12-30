@@ -763,6 +763,28 @@ const data = [
 		consentedAt: '2026-12-29',
 		tier: 'gratis',
 	},
+	{
+		slug: 'adila-araujo-pilates',
+		name: 'Ádila Araújo Mat Pilates e Fisioterapia',
+		categories: ['aulas'],
+		description: 'Aulas online de Mat Pilates (pilates no solo), com avaliação individual e planejamento personalizado.',
+		cities: ['salvador', 'lauro-de-freitas'],
+		whatsapp: '5571989539259',
+		photo: 'prestadores/adila-araujo-pilates.webp',
+		fullPhoto: 'prestadores/adila-araujo-pilates-original.webp',
+		photoPosition: 'face',
+		longDescription: [
+			'Aulas *online* de *Mat Pilates* (pilates no solo), para pessoas de todas as idades, com foco em fortalecimento muscular, postura, flexibilidade, equilíbrio e mobilidade.',
+			'',
+			'Antes de começar, é feita uma avaliação individual para conhecer as necessidades, as condições físicas, as limitações e os objetivos de cada aluno. A partir dela, é montado um planejamento personalizado.',
+			'',
+			'As aulas são orientadas e adaptadas para cada pessoa, no conforto da sua casa.',
+		].join('\n'),
+		tags: ['pilates', 'mat pilates', 'pilates no solo', 'fisioterapia', 'aulas online'],
+		status: 'ativo',
+		consentedAt: '2026-12-30',
+		tier: 'gratis',
+	},
 ];
 
 // `photoAlt` describes the photo to screen readers (without it, the photo is treated as decoration).
@@ -791,7 +813,8 @@ const providerSchema = z
 		// Full photo, without the card's square crop: shows when tapping the photo (popover). Without it, `photo` is used.
 		fullPhoto: z.string().optional(),
 		// Portrait photo or art (flyer): the card photo fills the frame and is aligned to the top, so the face or title stays visible. Without it, the default crop.
-		photoPosition: z.enum(['top']).optional(),
+		// 'face': very tall photo with the face a bit below the top; object-position 50% 21% (21% of the leftover height is cut from the top).
+		photoPosition: z.enum(['top', 'face']).optional(),
 		// Carousel cards: zooms `photo` from the top center in the square frame (sm and up), leaving its bottom edge out.
 		squareZoom: z.boolean().optional(),
 		// Logo with text near the edges: the card shows the whole image (white sides on phones), so nothing hides behind the WhatsApp button.

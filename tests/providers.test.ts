@@ -80,8 +80,8 @@ describe('photoFit', () => {
 });
 
 describe('photoPosition', () => {
-	it('is optional: the only value is top, and providers without it keep the default crop', () => {
-		assert.ok(providers.every((p) => p.photoPosition === undefined || p.photoPosition === 'top'));
+	it('is optional: the only values are top and face, and providers without it keep the default crop', () => {
+		assert.ok(providers.every((p) => p.photoPosition === undefined || p.photoPosition === 'top' || p.photoPosition === 'face'));
 		assert.ok(providers.some((p) => !p.photoPosition));
 	});
 	it('photoContain no longer exists', () => {
